@@ -1,0 +1,21 @@
+package com.antonyza.duned.effect;
+
+import com.antonyza.duned.DunedMod;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public class ModEffects{
+    public static final DeferredRegister<MobEffect> EFFECTS =
+            DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, DunedMod.MOD_ID);
+
+    public static final RegistryObject<MobEffect> PHOSPHOR = EFFECTS.register("phosphor",
+            () -> new PhosphorEffect(MobEffectCategory.HARMFUL, 0x312463));
+
+    public static void register(IEventBus eventBus) {
+        EFFECTS.register(eventBus);
+    }
+}

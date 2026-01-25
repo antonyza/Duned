@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.antonyza.duned.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "mixins.duned.refmap.json",
+  "mixins": [
+    "FoodDataMixin",
+    "ItemMixin"
+  ],
+  "client": [
+    "AppleskinMixin",
+    "ModEffectRenderMixin",
+    "SprintMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

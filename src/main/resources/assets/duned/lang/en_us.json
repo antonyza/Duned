@@ -1,0 +1,22 @@
+{
+  "item.duned.stillsuit_helmet": "Stillsuit Helmet",
+  "item.duned.stillsuit_chestplate": "Stillsuit Chestplate",
+  "item.duned.stillsuit_leggings": "Stillsuit Leggings",
+  "item.duned.stillsuit_boots": "Stillsuit Boots",
+  "item.duned.raw_spice": "Raw Spice",
+  "effect.duned.phosphor": "Dizziness",
+  "creativetab.duned_tab": "Duned",
+  "tooltip.duned.water_retention": "Water Retention",
+  "tooltip.duned.retention_time_reduction": "Process Time",
+  "tooltip.duned.stillsuit_water_capacity": "Water Capacity",
+  "tooltip.duned.hold_alt": "Hold [ALT] to view Stillsuit stats",
+  "key.category.duned": "Duned",
+  "key.duned.open_stillsuit_diagnostic": "Open Stillsuit Diagnostic",
+  "screen.duned.stillsuit_diagnostic.title": "Stillsuit Diagnostic",
+  "screen.duned.stillsuit_diagnostic.error": "Not wearing any stillsuit armor!",
+  "screen.duned.stillsuit_diagnostic.body": "Body",
+  "screen.duned.stillsuit_diagnostic.stillsuit_water": "Stillsuit Water",
+  "item.duned.sweat_bucket": "Bucket of Sweat",
+  "block.duned.sweat_block": "Sweat",
+  "block.duned.sweat": "Sweat"
+}

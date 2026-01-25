@@ -1,0 +1,66 @@
+package com.antonyza.duned.network;
+
+import com.antonyza.duned.capabilities.ModCapabilities;
+import com.antonyza.duned.thirst.ThirstData;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.network.NetworkEvent;
+import java.util.function.Supplier;
+
+public class ThirstPacketHandler {
+    private final int thirst;
+    private final int sweat;
+    private final float exhaustion;
+
+    public ThirstPacketHandler(int thirst, int sweat, float exhaustion) {
+        this.thirst = thirst;
+        this.sweat = sweat;
+        this.exhaustion = exhaustion;
+    }
+
+    public ThirstPacketHandler(FriendlyByteBuf buffer) {
+        this.thirst = buffer.readInt();
+        this.sweat = buffer.readInt();
+        this.exhaustion = buffer.readFloat();
+    }
+
+    public void encode(FriendlyByteBuf buffer) {
+        buffer.writeInt(this.thirst);
+        buffer.writeInt(this.sweat);
+        buffer.writeFloat(this.exhaustion);
+    }
+
+    public boolean handle(Supplier<NetworkEvent.Context> supplier) {
+        NetworkEvent.Context context = supplier.get();
+
+        context.enqueueWork(() -> {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
+                ClientThirstSyncMessage.handlePacket(this.thirst, this.sweat, this.exhaustion);
+            });
+        });
+
+        context.setPacketHandled(true);
+        return true;
+    }
+}
+
+@OnlyIn(Dist.CLIENT)
+class ClientThirstSyncMessage {
+    public static void handlePacket(int thirst, int sweat, float exhaustion) {
+        Player player = Minecraft.getInstance().player;
+
+        if (player != null) {
+            player.getCapability(ModCapabilities.PLAYER_THIRST).ifPresent(cap -> {
+                if (cap instanceof ThirstData thirstData) {
+                    thirstData.setThirstLevel(thirst);
+                    thirstData.setSweatLevel(sweat);
+                    thirstData.setExhaustionLevel(exhaustion);
+                }
+            });
+        }
+    }
+}

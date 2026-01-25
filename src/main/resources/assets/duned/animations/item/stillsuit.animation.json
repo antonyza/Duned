@@ -1,0 +1,28 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.stillsuit.idle": {
+      "loop": true,
+      "bones": {
+        "armorBody": {
+          "rotation": {
+            "vector": [0, 0, 0]
+          },
+          "position": {
+            "vector": [0, 0, 0]
+          }
+        }
+      }
+    },
+    "animation.stillsuit.moving": {
+      "loop": true,
+      "bones": {
+        "armorBody": {
+          "rotation": {
+            "vector": ["Math.cos(query.anim_time * 30) * 2", 0, 0]
+          }
+        }
+      }
+    }
+  }
+}
