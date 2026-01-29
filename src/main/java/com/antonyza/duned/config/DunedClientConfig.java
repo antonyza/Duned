@@ -15,7 +15,6 @@ public class DunedClientConfig {
     public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_BUTTON_Y_OFFSET;
     public static ForgeConfigSpec.ConfigValue<Boolean> SHOW_THIRST_VALUES_TOOLTIP;
     public static ForgeConfigSpec.ConfigValue<Boolean> ALWAYS_SHOW_THIRST_VALUES_TOOLTIP;
-    public static ForgeConfigSpec.ConfigValue<Boolean> DIZZINESS_WHEN_THIRSTY;
 
 
     static {
@@ -28,7 +27,6 @@ public class DunedClientConfig {
         STILLSUIT_BUTTON_Y_OFFSET = BUILDER.comment("Vertical offset for the stillsuit diagnostic inventory button.").defineInRange("stillsuitButton_yOffset", 0, -1000, 1000);
         SHOW_THIRST_VALUES_TOOLTIP = BUILDER.comment("If true, shows the thirst values of food and drinks in its tooltip while holding SHIFT.").define("showThirstValuesInTooltip", true);
         ALWAYS_SHOW_THIRST_VALUES_TOOLTIP = BUILDER.comment("If true, shows the thirst values of food and drinks in its tooltip automatically (without holding SHIFT).").define("alwaysShowThirstValuesInTooltip", true);
-        DIZZINESS_WHEN_THIRSTY = BUILDER.comment("If true, a dizziness effect will render when very thirsty.").define("thirstDizziness", true);
 
         BUILDER.pop();
         SPEC = BUILDER.build();

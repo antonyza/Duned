@@ -17,12 +17,12 @@ public interface IThirst {
     int getLastSweatLevel();
     void setSweatLevel(int sweatLevel);
     int getSweatTickTimer();
-    int getSweatProcessTimer();
+    StillsuitProcess getStillsuitProcess();
 
     boolean isThirstFull();
     boolean isThirstEmpty();
 
-    void drink(int thirstValue, ServerPlayer player);
+    void drink(ServerPlayer player, int thirstValue);
     void tick(Player player);
 
     void copyFrom(ThirstData cap);

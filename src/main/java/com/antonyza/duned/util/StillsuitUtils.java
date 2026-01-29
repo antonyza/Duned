@@ -87,7 +87,7 @@ public class StillsuitUtils {
                 total += stillsuit.getRetentionPercentage(stack);
             }
         }
-        return total;
+        return GeneralUtils.capInside(0, total, 100);
     }
 
     public static int getTotalTimeReduction(Player player){
@@ -97,7 +97,9 @@ public class StillsuitUtils {
                 total += stillsuit.getTimeReduction(stack);
             }
         }
-        return total;
+
+        int sweatProcessTime = DunedConfig.SWEAT_PROCESS_TIME.get();
+        return GeneralUtils.capInside(0, total, sweatProcessTime);
     }
 
     public static int getTotalCapacity(Player player){
@@ -107,14 +109,26 @@ public class StillsuitUtils {
                 total += stillsuit.getCapacity(stack);
             }
         }
+        return Math.max(0, total);
+    }
+
+    public static int getTotalWaterStored(Player player){
+        int total = 0;
+        for (ItemStack stack : player.getArmorSlots()){
+            if (stack.getItem() instanceof StillsuitArmorItem stillsuit){
+                total += stillsuit.getWaterStored(stack);
+            }
+        }
         return total;
     }
 
-    // ADD/REMOVE WATER TO PLAYERS STILLSUIT
-    // Adds/removes the amount of water given from bottom to top (boots -> legs -> chest -> helm).
-    // Returns actual amount of water added/removed
-    // Works for both negative and positive amounts.
+    // ADD WATER TO PLAYERS STILLSUIT
+    // Adds the amount of water given from bottom to top (boots -> legs -> chest -> helm).
+    // Returns the actual positive amount of water added
+    // amount should be positive
     public static int addStillsuitWater(Player player, int amount){
+        if (amount <= 0) return 0;
+
         EquipmentSlot[] armorSlots = {
                 EquipmentSlot.FEET,
                 EquipmentSlot.LEGS,
@@ -133,5 +147,64 @@ public class StillsuitUtils {
         }
 
         return amount - remaining;
+    }
+
+    // REMOVE WATER FROM PLAYERS STILLSUIT
+    // Difference here is order: helm -> chest -> legs -> boots
+    // amount should be positive
+    // Returns absolute (positive) value of water removed.
+    public static int removeStillsuitWater(Player player, int amount){
+        if (amount <= 0) return 0;
+        amount = -amount;
+
+        EquipmentSlot[] armorSlots = {
+                EquipmentSlot.HEAD,
+                EquipmentSlot.CHEST,
+                EquipmentSlot.LEGS,
+                EquipmentSlot.FEET
+        };
+
+        int remaining = amount;
+        for (EquipmentSlot slot : armorSlots){
+            ItemStack stack = player.getItemBySlot(slot);
+            if (!stack.isEmpty() && stack.getItem() instanceof StillsuitArmorItem stillsuit){
+                remaining = stillsuit.addWater(stack, remaining);
+
+                if (remaining == 0) break;
+            }
+        }
+
+        return Math.abs(amount - remaining);
+    }
+
+
+    // Sets the amount of water all the stillsuit armor pieces worn have.
+    // Maintains order (boots -> legs -> chest -> helm)
+    // if amount <= 0 just set to 0
+    public static void setStillsuitWater(Player player, int amount){
+        int maxCapacity = getTotalCapacity(player);
+        amount = GeneralUtils.capInside(0, amount, maxCapacity);
+
+        // Clear all first to maintain order
+        clearAllWaterStored(player);
+
+        // Add the amount
+        addStillsuitWater(player, amount);
+    }
+
+    public static void clearAllWaterStored(Player player){
+        EquipmentSlot[] armorSlots = {
+                EquipmentSlot.FEET,
+                EquipmentSlot.LEGS,
+                EquipmentSlot.CHEST,
+                EquipmentSlot.HEAD
+        };
+
+        for (EquipmentSlot slot : armorSlots){
+            ItemStack stack = player.getItemBySlot(slot);
+            if (!stack.isEmpty() && stack.getItem() instanceof StillsuitArmorItem stillsuit){
+                stillsuit.setWaterStored(stack, 0);
+            }
+        }
     }
 }

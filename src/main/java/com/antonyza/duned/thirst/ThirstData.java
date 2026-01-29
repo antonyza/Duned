@@ -1,6 +1,5 @@
 package com.antonyza.duned.thirst;
 
-import com.antonyza.duned.config.DunedClientConfig;
 import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.effect.ModEffects;
 import com.antonyza.duned.network.ModMessages;
@@ -22,70 +21,111 @@ public class ThirstData implements IThirst {
 
     private int sweatLevel = 0;
     private int lastSweatLevel = -1;
-    private int sweatTickTimer = 0;
-    private int sweatProcessTimer = 0;
+    private int sweatTickTimer = 0; // IN TICKS
+
+    private final StillsuitProcess stillsuitProcess;
 
     private float exhaustionLevel;
     private float lastExhaustionLevel = -1;
 
-    private int fireTickTimer = 0;
-    private int fireTime = 1;
+    private int fireTickTimer = 0; // IN TICKS
+    private int fireTime = 1; // IN SECONDS
     private boolean setOnFireInfinitely = false;
 
     public ThirstData() {
+        this.stillsuitProcess = new StillsuitProcess(this);
     }
 
-    private void syncThirstData(Player player){
+    public void syncData(Player player){
+        // Thirst/sweat data
         sweatLevel = min(sweatLevel, 20 - thirstLevel); // Ensure sweat + thirst <= 20 when syncing with client
-        if (player instanceof ServerPlayer serverplayer) {
-            if (this.dataChanged()) {
-                ModMessages.sendToPlayer(new ThirstPacketHandler(thirstLevel, sweatLevel, exhaustionLevel), serverplayer);
-                this.updateLastData();
+        if (player instanceof ServerPlayer serverPlayer){
+            if (dataChanged()){
+                ModMessages.sendToPlayer(new ThirstPacketHandler(thirstLevel, sweatLevel, exhaustionLevel), serverPlayer);
+                updateLastData();
             }
         }
+
+        // Stillsuit data
+        stillsuitProcess.syncStillsuitProcessData(player);
     }
 
-    public void drink(int thirstValue, ServerPlayer player) {
+    public void drink(ServerPlayer player, int thirstValue) {
         addThirstLevel(thirstValue);
-        syncThirstData(player);
+        syncData(player);
     }
 
     public void tick(Player player) {
-        // When to not tick thirst
-        Difficulty difficulty = player.level().getDifficulty();
-        if ((player.isCreative() || player.isSpectator() || difficulty == Difficulty.PEACEFUL)) {
+        // When to not tick thirst/sweat/stillsuit
+        if (!shouldTick(player)) {
             exhaustionLevel = 0.0F;
             sweatTickTimer = 0;
+            stillsuitProcess.setSweatProcessTicks(0);
+            stillsuitProcess.drinking = false;
+            stillsuitProcess.setDrinkingTicks(0);
             fireTickTimer = 0;
             fireTime = 1;
             setOnFireInfinitely = false;
-            if (difficulty == Difficulty.PEACEFUL){
+            if (player.level().getDifficulty() == Difficulty.PEACEFUL){
                 thirstLevel = 20;
                 sweatLevel = 0;
             }
 
-            syncThirstData(player);
+            syncData(player);
             return;
         }
 
+        handleExhaustion(player);
+        processThirst(player);
+        processSweat(player);
+        handleThirstEffects(player);
+
+        stillsuitProcess.tick(player); // Process stillsuit
+
+        syncData(player);
+    }
+
+
+    // HELPERS
+
+
+    private boolean shouldTick(Player player){
+        return !player.isCreative() && !player.isSpectator() && player.level().getDifficulty() != Difficulty.PEACEFUL;
+    }
+
+
+
+    // Exhaustion mechanics
+    private void handleExhaustion(Player player){
         // Anything on a tick that causes exhaustion
+        // player jump exchaustion in ForgeEvents
         if (player.isSprinting()){
             exhaustionLevel += 0.01F;
         }
         if (player.level().isDay() && player.level().canSeeSky(player.blockPosition())) {
             exhaustionLevel += 0.001F;
         }
+    }
 
-        // Process thirst
+
+
+    // Thirst mechanics
+    private void processThirst(Player player){
+        // Reduce thirst based on exhaustion (reduce exhaustion as well)
         float maxExhaustion = (float) DunedConfig.MAX_EXHAUSTION.get().doubleValue();
         if (exhaustionLevel > maxExhaustion) {
             exhaustionLevel -= maxExhaustion;
             if (thirstLevel > 0) addSweatLevel(1);
             addThirstLevel(-1);
         }
+    }
 
-        // Process sweat
-        if (sweatLevel > 0){
+
+
+    // Sweat mechanics
+    private void processSweat(Player player){
+        // EVAPORATE
+        if (sweatLevel > 0) {
             sweatTickTimer++;
             int countEquippedStillsuitArmor = StillsuitUtils.countEquippedStillSuitArmor(player);
 
@@ -94,31 +134,14 @@ public class ThirstData implements IThirst {
                 addSweatLevel(-1);
                 sweatTickTimer = 0;
             }
-
-            // Process to water
-            if (countEquippedStillsuitArmor >= 1) {
-                sweatProcessTimer++;
-                int totalReductionTime = StillsuitUtils.getTotalTimeReduction(player);
-                int totalProcessTimeInTicks = (DunedConfig.SWEAT_PROCESS_TIME.get() - totalReductionTime) * 20;
-
-                if (sweatProcessTimer >= totalProcessTimeInTicks) {
-                    sweatProcessTimer = 0;
-                    addSweatLevel(-1);
-
-                    int totalStillsuitPercentage = StillsuitUtils.getTotalRetentionPercentage(player);
-                    StillsuitUtils.addStillsuitWater(player, totalStillsuitPercentage * 10); // totalStillsuitPercentage is [0,100] so * 10 for [0, 1000] mL added
-                }
-            }else{
-                sweatProcessTimer = 0;
-            }
         }else{
             sweatTickTimer = 0;
-            sweatProcessTimer = 0;
         }
+    }
 
 
 
-        // Effects based on thirst level
+    private void handleThirstEffects(Player player){
         // if (this.thirstLevel <= STOP_REGEN_LEVEL) stop regen (written in FoodDataMixin)
 
         // No sprinting
@@ -133,13 +156,13 @@ public class ThirstData implements IThirst {
 
         // Dizziness and weakness
         if (this.thirstLevel <= 4 && this.thirstLevel > 2){
-            if (DunedClientConfig.DIZZINESS_WHEN_THIRSTY.get()) addAndMaintainEffect(player, ModEffects.PHOSPHOR.get(), 0);
+            if (DunedConfig.DIZZINESS_WHEN_THIRSTY.get()) addAndMaintainEffect(player, ModEffects.PHOSPHOR.get(), 0);
             addAndMaintainEffect(player, MobEffects.WEAKNESS, 0);
         }else if (this.thirstLevel <= 2){
-            if (DunedClientConfig.DIZZINESS_WHEN_THIRSTY.get()) addAndMaintainEffect(player, ModEffects.PHOSPHOR.get(), 1);
+            if (DunedConfig.DIZZINESS_WHEN_THIRSTY.get()) addAndMaintainEffect(player, ModEffects.PHOSPHOR.get(), 1);
             addAndMaintainEffect(player, MobEffects.WEAKNESS, 0);
         }
-        if (!DunedClientConfig.DIZZINESS_WHEN_THIRSTY.get()) { // Remove if player had it before changing config
+        if (!DunedConfig.DIZZINESS_WHEN_THIRSTY.get()) { // Remove if player had it before changing config
             if (player.hasEffect(ModEffects.PHOSPHOR.get())) {
                 player.removeEffect(ModEffects.PHOSPHOR.get());
             }
@@ -159,10 +182,9 @@ public class ThirstData implements IThirst {
             fireTime = 1;
             setOnFireInfinitely = false;
         }
-
-        // Sync
-        syncThirstData(player);
     }
+
+
 
     // Refreshes an effect
     private void addAndMaintainEffect(Player player, MobEffect effect, int amplifier){
@@ -174,24 +196,31 @@ public class ThirstData implements IThirst {
     }
 
     private boolean dataChanged(){
-        return (this.thirstLevel != this.lastThirstLevel || this.sweatLevel != this.lastSweatLevel || this.exhaustionLevel != this.lastExhaustionLevel);
+        boolean exhaustionChanged = Math.abs(exhaustionLevel - lastExhaustionLevel) > 0.1F; // Change on mid-big changes to avoid lots of packet sending
+        return (thirstLevel != lastThirstLevel || sweatLevel != lastSweatLevel || exhaustionChanged);
     }
 
     private void updateLastData(){
-        this.lastThirstLevel = this.thirstLevel;
-        this.lastSweatLevel = this.sweatLevel;
-        this.lastExhaustionLevel = this.exhaustionLevel;
+        lastThirstLevel = thirstLevel;
+        lastSweatLevel = sweatLevel;
+        lastExhaustionLevel = exhaustionLevel;
     }
+
+
+
+
+
 
     public void copyFrom(ThirstData data){
         thirstLevel = data.getThirstLevel();
         exhaustionLevel = data.getExhaustionLevel();
         sweatLevel = data.getSweatLevel();
         sweatTickTimer = data.getSweatTickTimer();
-        sweatProcessTimer = data.sweatProcessTimer;
         fireTickTimer = data.fireTickTimer;
         fireTime = data.fireTime;
         setOnFireInfinitely = data.setOnFireInfinitely;
+
+        stillsuitProcess.copyFrom(data.getStillsuitProcess());
     }
 
     public void loadNBTData(CompoundTag compound) {
@@ -200,10 +229,11 @@ public class ThirstData implements IThirst {
             this.exhaustionLevel = compound.getFloat("thirstExhaustionLevel");
             this.sweatLevel = compound.getInt("sweatLevel");
             this.sweatTickTimer = compound.getInt("sweatTickTimer");
-            this.sweatProcessTimer = compound.getInt("sweatProcessTimer");
             this.fireTickTimer = compound.getInt("fireTickTimer");
             this.fireTime = compound.getInt("fireTime");
             this.setOnFireInfinitely = compound.getBoolean("onFireInfinitely");
+
+            stillsuitProcess.loadNBT(compound);
         }
 
     }
@@ -213,11 +243,15 @@ public class ThirstData implements IThirst {
         compound.putFloat("thirstExhaustionLevel", this.exhaustionLevel);
         compound.putInt("sweatLevel", this.sweatLevel);
         compound.putInt("sweatTickTimer", this.sweatTickTimer);
-        compound.putInt("sweatProcessTimer", this.sweatProcessTimer);
         compound.putInt("fireTickTimer", this.fireTickTimer);
         compound.putInt("fireTime", this.fireTime);
         compound.putBoolean("onFireInfinitely", this.setOnFireInfinitely);
+
+        stillsuitProcess.saveNBT(compound);
     }
+
+
+
 
     public int getThirstLevel() {
         return this.thirstLevel;
@@ -276,7 +310,7 @@ public class ThirstData implements IThirst {
         return this.sweatTickTimer;
     }
 
-    public int getSweatProcessTimer() {
-        return this.sweatProcessTimer;
+    public StillsuitProcess getStillsuitProcess() {
+        return stillsuitProcess;
     }
 }

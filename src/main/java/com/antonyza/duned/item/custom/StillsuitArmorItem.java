@@ -2,6 +2,7 @@ package com.antonyza.duned.item.custom;
 
 import com.antonyza.duned.client.renderer.StillsuitRenderer;
 import com.antonyza.duned.config.DunedConfig;
+import com.antonyza.duned.util.GeneralUtils;
 import com.antonyza.duned.util.StillsuitUtils;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.nbt.CompoundTag;
@@ -84,13 +85,13 @@ public class StillsuitArmorItem extends ArmorItem implements GeoItem {
 
         // Default otherwise
         int configValue = StillsuitUtils.getDefaultPercentage(this.getType().getSlot());
-        return Math.max(0, Math.min(100, configValue));
+        return GeneralUtils.capInside(0, configValue, 100);
     }
     public void setRetentionPercentage(ItemStack stack, int percentage){
         if (stack.isEmpty()) return;
 
         CompoundTag tag = getStillsuitTag(stack);
-        tag.putInt("percentage", percentage);
+        tag.putInt("percentage", GeneralUtils.capInside(0, percentage, 100));
     }
 
 
@@ -104,13 +105,14 @@ public class StillsuitArmorItem extends ArmorItem implements GeoItem {
 
         int configValue = StillsuitUtils.getDefaultTimeReduction(this.getType().getSlot());
         int sweatProcessTime = DunedConfig.SWEAT_PROCESS_TIME.get();
-        return Math.max(0, Math.min(sweatProcessTime, configValue));
+        return GeneralUtils.capInside(0, configValue, sweatProcessTime);
     }
     public void setTimeReduction(ItemStack stack, int timeReduction){
         if (stack.isEmpty()) return;
 
         CompoundTag tag = getStillsuitTag(stack);
-        tag.putInt("timeReduction", timeReduction);
+        int sweatProcessTime = DunedConfig.SWEAT_PROCESS_TIME.get();
+        tag.putInt("timeReduction", GeneralUtils.capInside(0, timeReduction, sweatProcessTime));
     }
 
 
@@ -122,13 +124,13 @@ public class StillsuitArmorItem extends ArmorItem implements GeoItem {
             return tag.getInt("capacity");
         }
 
-        return StillsuitUtils.getDefaultCapacity(this.getType().getSlot());
+        return StillsuitUtils.getDefaultCapacity(this.getType().getSlot()); // in mL
     }
     public void setCapacity(ItemStack stack, int capacity){
         if (stack.isEmpty()) return;
 
         CompoundTag tag = getStillsuitTag(stack);
-        tag.putInt("capacity", capacity);
+        tag.putInt("capacity", Math.max(0, capacity));
     }
 
 
@@ -148,7 +150,7 @@ public class StillsuitArmorItem extends ArmorItem implements GeoItem {
         CompoundTag tag = getStillsuitTag(stack);
         int max = getCapacity(stack);
 
-        tag.putInt("waterStored", Math.max(0, Math.min(max, amount)));
+        tag.putInt("waterStored", GeneralUtils.capInside(0, amount, max));
     }
     // Returns excess amount
     // Positive = overflow, negative = underflow
@@ -159,7 +161,7 @@ public class StillsuitArmorItem extends ArmorItem implements GeoItem {
         int max = getCapacity(stack);
 
         int originalAmount = current + amount;
-        int cappedAmount = Math.max(0, Math.min(max, originalAmount));
+        int cappedAmount = GeneralUtils.capInside(0, originalAmount, max);;
 
         setWaterStored(stack, cappedAmount);
         return originalAmount - cappedAmount; // return negative as well

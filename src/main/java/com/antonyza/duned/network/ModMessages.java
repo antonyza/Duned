@@ -30,9 +30,31 @@ public class ModMessages{
                 .encoder(ThirstPacketHandler::encode)
                 .consumerMainThread(ThirstPacketHandler::handle)
                 .add();
+
+        net.messageBuilder(StillsuitPacketHandler.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(StillsuitPacketHandler::new)
+                .encoder(StillsuitPacketHandler::encode)
+                .consumerMainThread(StillsuitPacketHandler::handle)
+                .add();
+
+        net.messageBuilder(StillsuitScreenViewPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(StillsuitScreenViewPacket::new)
+                .encoder(StillsuitScreenViewPacket::encode)
+                .consumerMainThread(StillsuitScreenViewPacket::handle)
+                .add();
+
+        net.messageBuilder(StillsuitDrinkPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(StillsuitDrinkPacket::new)
+                .encoder(StillsuitDrinkPacket::encode)
+                .consumerMainThread(StillsuitDrinkPacket::handle)
+                .add();
     }
 
-    public static void sendToPlayer(ThirstPacketHandler message, ServerPlayer player){
+    public static void sendToPlayer(Object message, ServerPlayer player){
         INSTANCE.send(PacketDistributor.PLAYER.with(() -> player), message);
+    }
+
+    public static void sendToServer(Object message){
+        INSTANCE.send(PacketDistributor.SERVER.noArg(), message);
     }
 }

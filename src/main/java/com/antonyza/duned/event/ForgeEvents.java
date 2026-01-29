@@ -5,6 +5,7 @@ import com.antonyza.duned.capabilities.ModCapabilities;
 import com.antonyza.duned.capabilities.ThirstProvider;
 import com.antonyza.duned.command.ThirstCommands;
 import com.antonyza.duned.network.ModMessages;
+import com.antonyza.duned.network.StillsuitPacketHandler;
 import com.antonyza.duned.network.ThirstPacketHandler;
 import com.antonyza.duned.thirst.ThirstData;
 import com.antonyza.duned.util.ThirstUtils;
@@ -76,8 +77,18 @@ public class ForgeEvents {
         if (event.getEntity() instanceof ServerPlayer player){
             player.getCapability(ModCapabilities.PLAYER_THIRST).ifPresent(thirst -> {
                 ModMessages.sendToPlayer(new ThirstPacketHandler(thirst.getThirstLevel(), thirst.getSweatLevel(), thirst.getExhaustionLevel()), player);
+                ModMessages.sendToPlayer(new StillsuitPacketHandler(thirst.getStillsuitProcess().getSweatProcessTicks(), thirst.getStillsuitProcess().drinking, thirst.getStillsuitProcess().getDrinkingTicks()), player);
             });
         }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event){
+        event.getEntity().getCapability(ModCapabilities.PLAYER_THIRST).ifPresent(thirst -> {
+            if (thirst instanceof ThirstData thirstData){
+                thirstData.getStillsuitProcess().isScreenOpen = false; // Force close when player leaves. Variable may remain true even after closing game due to crash
+            }
+        });
     }
 
     // Use drink animation for normally not drinkable items when food is full (if they should be drinkable according to config)
@@ -121,7 +132,7 @@ public class ForgeEvents {
 
                 player.getCapability(ModCapabilities.PLAYER_THIRST).ifPresent(thirst -> {
                     if (thirst instanceof ThirstData thirstData) {
-                        thirstData.drink(thirstValue, player);
+                        thirstData.drink(player, thirstValue);
 
                         // Remove item manually if not a FoodItem or potion (in survival mode only)
                         if (item.getItem() != Items.POTION && !item.isEdible() && !player.isCreative()) {
@@ -146,13 +157,19 @@ public class ForgeEvents {
                     if (oldThirst instanceof ThirstData oldData && newThirst instanceof ThirstData newData) {
                         // If dimension change then copy old to new player data
                         if (!event.isWasDeath()) {
-                            newData.copyFrom(newData);
-                        }else{ // On death reset thirst data on client side correctly
+                            newData.copyFrom(oldData);
+                        }else{ // On death reset thirst/stillsuit data on client side correctly
                             if (newPlayer instanceof ServerPlayer serverPlayer){
                                 ModMessages.sendToPlayer(new ThirstPacketHandler(
                                         newData.getThirstLevel(),
                                         newData.getSweatLevel(),
                                         newData.getExhaustionLevel()
+                                ), serverPlayer);
+
+                                ModMessages.sendToPlayer(new StillsuitPacketHandler(
+                                        newData.getStillsuitProcess().getSweatProcessTicks(),
+                                        newData.getStillsuitProcess().drinking,
+                                        newData.getStillsuitProcess().getDrinkingTicks()
                                 ), serverPlayer);
                             }
                         }

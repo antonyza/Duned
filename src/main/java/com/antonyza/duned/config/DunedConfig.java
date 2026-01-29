@@ -15,9 +15,11 @@ public class DunedConfig {
     public static ForgeConfigSpec.ConfigValue<List<? extends Integer>> STILLSUIT_WATER_CAPACITY;
     public static ForgeConfigSpec.ConfigValue<Integer> SWEAT_EVAPORATION_TIME;
     public static ForgeConfigSpec.ConfigValue<Integer> SWEAT_PROCESS_TIME;
+    public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_DRINK_TIME;
     public static ForgeConfigSpec.DoubleValue MAX_EXHAUSTION;
     public static ForgeConfigSpec.ConfigValue<Integer> STOP_REGEN_LEVEL;
     public static ForgeConfigSpec.ConfigValue<Integer> STOP_SPRINTING_LEVEL;
+    public static ForgeConfigSpec.ConfigValue<Boolean> DIZZINESS_WHEN_THIRSTY;
 
     static {
         // THIRST
@@ -28,6 +30,7 @@ public class DunedConfig {
         STOP_SPRINTING_LEVEL = BUILDER.comment("The thirst level (0-20) at which a player cannot sprint. Input -1 to disable this and only use the vanilla mechanic with hunger.").defineInRange("stopSpringLevel", 8, -1, 20);
         MAX_EXHAUSTION = BUILDER.comment("Exhaustion threshold for a thirst drop (half a bar) to turn into sweat. Higher threshold means less water loss.").defineInRange("exhaustionThreshold", 5.0F, 0.0F, Double.MAX_VALUE);
         SWEAT_EVAPORATION_TIME = BUILDER.comment("Time in seconds for a sweat drop (half a bar) to evaporate. Sweat only evaporates when not wearing all stillsuit armor pieces.").defineInRange("sweatEvaporationTime", 60, 0, Integer.MAX_VALUE);
+        DIZZINESS_WHEN_THIRSTY = BUILDER.comment("If true, a dizziness effect will render when very thirsty.").define("thirstDizziness", true);
         BUILDER.pop();
 
         BUILDER.push("Drinkables");
@@ -158,9 +161,10 @@ public class DunedConfig {
         BUILDER.push("Stillsuit");
 
         BUILDER.push("Mechanics");
-        SWEAT_PROCESS_TIME = BUILDER.comment("Default time that a stillsuit takes to process a sweat bar into water (retention process). Recommended that it set less than or equal to sweat evaporation time for correct game behavior.").defineInRange("sweatProcessTime", 60, 0, Integer.MAX_VALUE);
+        SWEAT_PROCESS_TIME = BUILDER.comment("Default time in seconds that a stillsuit takes to process a sweat bar into water (retention process). Recommended that it set less than the sweat evaporation time for correct game behavior.").defineInRange("sweatProcessTime", 50, 0, Integer.MAX_VALUE);
+        STILLSUIT_DRINK_TIME = BUILDER.comment("Time in seconds that is needed to transfer (drink) water from the stillsuit to the player.").defineInRange("stillsuitDrinkTime", 1, 0, Integer.MAX_VALUE);
         STILLSUIT_RETENTION_PERCENTAGE = BUILDER.comment
-                        ("Water retention percentage for each Stillsuit Armor piece worn.",
+                        ("Default water retention percentage for each Stillsuit Armor piece worn.",
                                 "Sum of values should not exceed 100%",
                                 "(Order: Helmet-Chestplate-Leggings-Boots)")
                 .defineList("stillsuitRetentionPercentage", List.of(
@@ -171,7 +175,7 @@ public class DunedConfig {
                 ), entry-> entry instanceof Integer && (Integer) entry >= 0 && (Integer) entry <= 100);
 
         STILLSUIT_RETENTION_TIME = BUILDER.comment
-                        ("Retention process time reduction in seconds (upon the default sweat process time above) for each Stillsuit Armor piece worn.",
+                        ("Default retention process time reduction in seconds (upon the default sweat process time above) for each Stillsuit Armor piece worn.",
                                 "Sum of values should not exceed the default process time for correct game behavior.",
                                 "(Order: Helmet-Chestplate-Leggings-Boots)")
                 .defineList("stillsuitRetentionTime", List.of(
@@ -182,14 +186,14 @@ public class DunedConfig {
                 ), entry -> entry instanceof Integer && (Integer) entry >= 0);
 
         STILLSUIT_WATER_CAPACITY = BUILDER.comment
-                        ("Amount of water in liters (buckets) that each Stillsuit Armor piece can hold.",
+                        ("Default amount of water, in mL (1L = 1 bucket/full water bar), that each Stillsuit Armor piece can hold.",
                                 "Capacity should be >= 0 for correct game behavior.",
                                 "(Order: Helmet-Chestplate-Leggings-Boots)")
                 .defineList("stillsuitWaterCapacity", List.of(
-                        2,
-                        2,
-                        2,
-                        2
+                        2000,
+                        2000,
+                        2000,
+                        2000
                 ), entry -> entry instanceof Integer && (Integer) entry >= 0);
         BUILDER.pop();
 

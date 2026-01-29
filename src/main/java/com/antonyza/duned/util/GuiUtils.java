@@ -4,10 +4,14 @@ import com.antonyza.duned.DunedMod;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceLocation;
 
+import java.awt.*;
+
 public class GuiUtils {
-    // Thirst and sweat bar icons
+    // Thirst and sweat bar assets
     public static final ResourceLocation FULL_THIRST = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/thirst_full.png");
     public static final ResourceLocation HALF_FULL_THIRST = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/thirst_half_full.png");
     public static final ResourceLocation EMPTY_DROPLET = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/thirst_empty.png");
@@ -19,7 +23,6 @@ public class GuiUtils {
     public static final ResourceLocation NEGATIVE_HALF_FULL_THIRST = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/negative_thirst_half_full.png");
     public static final ResourceLocation NEGATIVE_THIRST_POSITIVE_THIRST = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/halfthirst_halfnegativethirst.png");
     public static final ResourceLocation HALF_SWEAT_NEGATIVE_THIRST = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/halfnegativethirst_halfsweat.png");
-
 
     // Labels
     public static class Label{
@@ -146,5 +149,67 @@ public class GuiUtils {
     // Centered
     public static void drawCenteredThirstAndSweatBars(GuiGraphics guiGraphics, int thirstLevel, int sweatLevel, int x, int yPos){
         drawThirstAndSweatBars(guiGraphics,thirstLevel, sweatLevel, x + 32, yPos);
+    }
+
+
+
+
+    // COLORS
+
+    // Set color in GuiGraphics based on the hex code
+    public static void setHexColor(GuiGraphics guiGraphics, int hexCode){
+        float red = ((hexCode >> 16) & 0xFF) / 255.0f;
+        float green = ((hexCode >> 8) & 0xFF) / 255.0f;
+        float blue = (hexCode & 0xFF) / 255.0f;
+        float alpha = 1.0f;
+
+        // Apply the color
+        guiGraphics.setColor(red, green, blue, alpha);
+    }
+
+    // Interpolate start color to end color based on progress 0.0 - 1.0
+    public static int interpolateColor(int startHex, int endHex, float progress){
+        progress = GeneralUtils.capInside(0.0f, progress, 1.0f);
+
+        // Extract ARGB (Alpha, Red, Green, Blue)
+        int a1 = (startHex >> 24) & 0xFF;
+        int r1 = (startHex >> 16) & 0xFF;
+        int g1 = (startHex >> 8) & 0xFF;
+        int b1 = startHex & 0xFF;
+
+        int a2 = (endHex >> 24) & 0xFF;
+        int r2 = (endHex >> 16) & 0xFF;
+        int g2 = (endHex >> 8) & 0xFF;
+        int b2 = endHex & 0xFF;
+
+        if (a1 == 0 && a2 == 0){ // If alpha not provided, assume opaque
+            a1 = 255;
+            a2 = 255;
+        }
+
+        // Mix
+        int a = (int) (a1 + (a2 - a1) * progress);
+        int r = (int) (r1 + (r2 - r1) * progress);
+        int g = (int) (g1 + (g2 - g1) * progress);
+        int b = (int) (b1 + (b2 - b1) * progress);
+
+        // Re-pack into a single integer
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    // Smoothly set color from startHex to endHex based on progress.
+    public static void setInterpolatedColor(GuiGraphics guiGraphics, int startHex, int endHex, float progress){
+        int color = interpolateColor(startHex, endHex, progress);
+        float r = ((color >> 16) & 0xFF) / 255.0f;
+        float g = ((color >> 8) & 0xFF)  / 255.0f;
+        float b = (color & 0xFF)         / 255.0f;
+        float a = ((color >> 24) & 0xFF) / 255.0f;
+
+        guiGraphics.setColor(r, g, b, a);
+    }
+
+    public static Style interpolateColorStyles(int startHex, int endHex, float progress){
+        int color = interpolateColor(startHex, endHex, progress);
+        return Style.EMPTY.withColor(TextColor.fromRgb(color));
     }
 }

@@ -2,6 +2,7 @@ package com.antonyza.duned.command;
 
 import com.antonyza.duned.capabilities.ModCapabilities;
 import com.antonyza.duned.thirst.ThirstData;
+import com.antonyza.duned.util.StillsuitUtils;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -10,28 +11,34 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 
 public class ThirstCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("thirst")
+        dispatcher.register(Commands.literal("water")
                 .requires(source -> source.hasPermission(2))
-                .then(Commands.literal("set")
-                        .then(Commands.argument("amount", IntegerArgumentType.integer(0, 20))
-                                .executes(ThirstCommands::setThirst)))
-                .then(Commands.literal("check")
-                        .executes(ThirstCommands::checkThirst))
+                        .then(Commands.literal("set")
+                            .then(Commands.argument("amount", IntegerArgumentType.integer(0, 20))
+                                    .executes(ThirstCommands::setBodyWater)))
         );
+
+        dispatcher.register(Commands.literal("stillsuit")
+                .requires(source -> source.hasPermission(2))
+                        .then(Commands.literal("water")
+                                .then(Commands.literal("set")
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(0))
+                                                .executes(ThirstCommands::setStillsuitWater))))
+        );
+
         dispatcher.register(Commands.literal("sweat")
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("set")
                         .then(Commands.argument("amount", IntegerArgumentType.integer(0, 20))
-                                .executes(ThirstCommands::setSweat)))
-                .then(Commands.literal("check")
-                        .executes(ThirstCommands::checkSweat))
+                                .executes(ThirstCommands::setBodySweat)))
         );
     }
 
-    private static int setThirst(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+    private static int setBodyWater(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         int amount = IntegerArgumentType.getInteger(context, "amount");
 
@@ -45,21 +52,22 @@ public class ThirstCommands {
         return 1;
     }
 
-    private static int checkThirst(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+    private static int setStillsuitWater(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
+        int amount = IntegerArgumentType.getInteger(context, "amount");
+        int maxCapacity = StillsuitUtils.getTotalCapacity(player);
 
-        player.getCapability(ModCapabilities.PLAYER_THIRST).ifPresent(thirst -> {
-            if (thirst instanceof ThirstData thirstData){
-                int current = thirstData.getThirstLevel();
-                context.getSource().sendSuccess(() -> Component.literal("Current thirst: " + current), false);
-            }
-        });
+        if (amount > maxCapacity){
+            context.getSource().sendFailure(Component.literal("Error: Amount (" + amount + "mL) exceeds maximum capacity (" + maxCapacity + "mL)!"));
+            return 0;
+        }
 
+        StillsuitUtils.setStillsuitWater(player, amount);
+        context.getSource().sendSuccess(() -> Component.literal("Set stillsuit water to " + amount), true);
         return 1;
     }
 
-
-    private static int setSweat(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+    private static int setBodySweat(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         int amount = IntegerArgumentType.getInteger(context, "amount");
 
@@ -73,16 +81,4 @@ public class ThirstCommands {
         return 1;
     }
 
-    private static int checkSweat(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        ServerPlayer player = context.getSource().getPlayerOrException();
-
-        player.getCapability(ModCapabilities.PLAYER_THIRST).ifPresent(thirst -> {
-            if (thirst instanceof ThirstData thirstData){
-                int current = thirstData.getSweatLevel();
-                context.getSource().sendSuccess(() -> Component.literal("Current sweat: " + current), false);
-            }
-        });
-
-        return 1;
-    }
 }
