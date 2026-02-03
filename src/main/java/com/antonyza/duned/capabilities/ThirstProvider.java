@@ -25,14 +25,14 @@ public class ThirstProvider implements ICapabilitySerializable<CompoundTag> {
 
     @Override
     public CompoundTag serializeNBT() {
-        CompoundTag nbt = new CompoundTag();
-        thirst.saveNBTData(nbt);
-        return nbt;
+        CompoundTag rootTag = new CompoundTag();
+        thirst.saveNBTData(rootTag);
+        return rootTag;
     }
 
     @Override
-    public void deserializeNBT(CompoundTag nbt) {
-        thirst.loadNBTData(nbt);
+    public void deserializeNBT(CompoundTag rootTag) {
+        thirst.loadNBTData(rootTag);
     }
 
 }

@@ -76,8 +76,8 @@ public class ForgeEvents {
     public static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player){
             player.getCapability(ModCapabilities.PLAYER_THIRST).ifPresent(thirst -> {
-                ModMessages.sendToPlayer(new ThirstPacketHandler(thirst.getThirstLevel(), thirst.getSweatLevel(), thirst.getExhaustionLevel()), player);
-                ModMessages.sendToPlayer(new StillsuitPacketHandler(thirst.getStillsuitProcess().getSweatProcessTicks(), thirst.getStillsuitProcess().drinking, thirst.getStillsuitProcess().getDrinkingTicks()), player);
+                ModMessages.sendToPlayer(new ThirstPacketHandler(thirst.getThirstLevel(), thirst.getSweatLevel(), thirst.getSweatEvaporationTicks(), thirst.getExhaustionLevel()), player);
+                ModMessages.sendToPlayer(new StillsuitPacketHandler(thirst.getStillsuitProcess().getSweatProcessStatus().ordinal(), thirst.getStillsuitProcess().getSweatProcessTicks(), thirst.getStillsuitProcess().isDrinking(), thirst.getStillsuitProcess().getDrinkingTicks()), player);
             });
         }
     }
@@ -86,7 +86,9 @@ public class ForgeEvents {
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event){
         event.getEntity().getCapability(ModCapabilities.PLAYER_THIRST).ifPresent(thirst -> {
             if (thirst instanceof ThirstData thirstData){
-                thirstData.getStillsuitProcess().isScreenOpen = false; // Force close when player leaves. Variable may remain true even after closing game due to crash
+                Player player = event.getEntity();
+                if (player == null) return;
+                thirstData.getStillsuitProcess().setScreenOpen(player, false); // Force close when player leaves. Variable may remain true even after closing game due to crash
             }
         });
     }
@@ -163,12 +165,14 @@ public class ForgeEvents {
                                 ModMessages.sendToPlayer(new ThirstPacketHandler(
                                         newData.getThirstLevel(),
                                         newData.getSweatLevel(),
+                                        newData.getSweatEvaporationTicks(),
                                         newData.getExhaustionLevel()
                                 ), serverPlayer);
 
                                 ModMessages.sendToPlayer(new StillsuitPacketHandler(
+                                        newData.getStillsuitProcess().getSweatProcessStatus().ordinal(),
                                         newData.getStillsuitProcess().getSweatProcessTicks(),
-                                        newData.getStillsuitProcess().drinking,
+                                        newData.getStillsuitProcess().isDrinking(),
                                         newData.getStillsuitProcess().getDrinkingTicks()
                                 ), serverPlayer);
                             }

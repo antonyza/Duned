@@ -1,14 +1,27 @@
 package com.antonyza.duned.util;
 
+import ca.weblite.objc.Client;
 import com.antonyza.duned.DunedMod;
+import com.antonyza.duned.event.ClientModEvents;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 
 import java.awt.*;
+import java.util.List;
 
 public class GuiUtils {
     // Thirst and sweat bar assets
@@ -48,14 +61,46 @@ public class GuiUtils {
 
 
 
-    public static void drawCenteredStringNoShadow(GuiGraphics guiGraphics, Font font, String string, int x, int y, int color) {
-        Component text = Component.literal(string);
+    public static void drawScaledString(GuiGraphics guiGraphics, Font font, Component text, int x, int y, float scale, int color) {
+        guiGraphics.pose().pushPose();
+
+        guiGraphics.pose().translate(x, y, 0);
+        guiGraphics.pose().scale(scale, scale, 1.0f);
+
+        guiGraphics.drawString(font, text, 0, 0, color, false);
+
+        guiGraphics.pose().popPose();
+    }
+    public static void drawScaledString(GuiGraphics guiGraphics, Font font, String string, int x, int y, float scale, int color) {
+        drawScaledString(guiGraphics, font, Component.literal(string), x, y, scale, color);
+    }
+
+    public static void drawCenteredScaledString(GuiGraphics guiGraphics, Font font, Component text, int x, int y, float scale, int color) {
+        guiGraphics.pose().pushPose();
+
+        guiGraphics.pose().translate(x, y, 0);
+        guiGraphics.pose().scale(scale, scale, 1.0f);
+
+        int textWidth = font.width(text);
+        int xOffset = -textWidth / 2;
+        int yOffset = -font.lineHeight / 2;
+
+        guiGraphics.drawString(font, text, xOffset, yOffset, color, false);
+
+        guiGraphics.pose().popPose();
+    }
+    public static void drawCenteredScaledString(GuiGraphics guiGraphics, Font font, String string, int x, int y, float scale, int color) {
+        drawCenteredScaledString(guiGraphics, font, Component.literal(string), x, y, scale, color);
+    }
+
+
+    public static void drawCenteredStringNoShadow(GuiGraphics guiGraphics, Font font, Component text, int x, int y, int color) {
         int textWidth = font.width(text);
         int textHeight = font.lineHeight;
         guiGraphics.drawString(font, text, x - (textWidth / 2), y - (textHeight / 2), color, false);
     }
-    public static void drawCenteredStringNoShadow(GuiGraphics guiGraphics, Font font, Component text, int x, int y, int color) {
-        drawCenteredStringNoShadow(guiGraphics, font, text.getString(), x, y, color);
+    public static void drawCenteredStringNoShadow(GuiGraphics guiGraphics, Font font, String string, int x, int y, int color) {
+        drawCenteredStringNoShadow(guiGraphics, font, Component.literal(string), x, y, color);
     }
 
     public static void drawStringWithLabel(GuiGraphics guiGraphics, Font font, Component text, Label label, int textX, int textY, int labelPaddingX, int labelPaddingY, int labelOffsetX, int labelOffsetY, int color){
@@ -99,6 +144,77 @@ public class GuiUtils {
     }
 
 
+    public static void drawLinesWithLabel(GuiGraphics guiGraphics, Font font, Component text, Label label, int textX, int textY, int labelPaddingX, int labelPaddingY, int labelOffsetX, int labelOffsetY, int color){
+        List<FormattedCharSequence> lines = font.split(text, 10000); // 10000 is an arbitrary "infinite" width
+
+        int maxWidth = 0;
+        for (FormattedCharSequence line : lines) {
+            int lineWidth = font.width(line);
+            if (lineWidth > maxWidth) {
+                maxWidth = lineWidth;
+            }
+        }
+        int totalTextHeight = lines.size() * font.lineHeight;
+
+        int padX = 2 + labelPaddingX;
+        int padY = 1 + labelPaddingY;
+        int labelWidth = maxWidth + padX * 2 + label.borderWidth * 2; // Width is based on the widest line
+        int labelHeight = totalTextHeight + padY * 2 + label.borderHeight * 2; // Height is based on total lines
+
+        int offsetX = labelOffsetX;
+        int offsetY = -1 + labelOffsetY;
+        int labelX = textX - padX - label.borderWidth + offsetX;
+        int labelY = textY - padY - label.borderHeight + offsetY;
+
+        guiGraphics.blitNineSliced(label.texture,
+                labelX, labelY,
+                labelWidth, labelHeight,
+                label.borderWidth, label.borderHeight,
+                label.iconWidth, label.iconHeight,
+                0, 0);
+
+        // Loop through lines
+        int currentY = textY;
+        for (FormattedCharSequence line : lines) {
+            guiGraphics.drawString(font, line, textX, currentY, color, false);
+            currentY += font.lineHeight;
+        }
+    }
+    public static void drawLinesWithLabel(GuiGraphics guiGraphics, Font font, String string, Label label, int textX, int textY, int labelPaddingX, int labelPaddingY, int labelOffsetX, int labelOffsetY, int color) {
+        drawLinesWithLabel(guiGraphics, font, Component.literal(string), label, textX, textY, labelPaddingX, labelPaddingY, labelOffsetX, labelOffsetY, color);
+    }
+
+    public static void drawCenteredLinesWithLabel(GuiGraphics guiGraphics, Font font, Component text, Label label, int x, int y, int labelPaddingX, int labelPaddingY, int labelOffsetX, int labelOffsetY, int color) {
+        List<FormattedCharSequence> lines = font.split(text, 10000);
+
+        int maxWidth = 0;
+        for (FormattedCharSequence line : lines) {
+            int w = font.width(line);
+            if (w > maxWidth) maxWidth = w;
+        }
+        int totalTextHeight = lines.size() * font.lineHeight;
+
+        int padX = 2 + labelPaddingX;
+        int padY = 1 + labelPaddingY;
+        int labelWidth = maxWidth + padX * 2 + label.borderWidth * 2;
+        int labelHeight = totalTextHeight + padY * 2 + label.borderHeight * 2;
+        int labelX = x - (labelWidth / 2) + labelOffsetX;
+        int labelY = y - (labelHeight / 2) + labelOffsetY;
+
+        guiGraphics.blitNineSliced(label.texture, labelX, labelY, labelWidth, labelHeight, label.borderWidth, label.borderHeight, label.iconWidth, label.iconHeight, 0, 0);
+
+        int currentY = y - (totalTextHeight / 2) + 1;
+        for (FormattedCharSequence line : lines) {
+            int lineWidth = font.width(line);
+            int lineX = x - (lineWidth / 2);
+
+            guiGraphics.drawString(font, line, lineX, currentY, color, false);
+            currentY += font.lineHeight;
+        }
+    }
+    public static void drawCenteredLinesWithLabel(GuiGraphics guiGraphics, Font font, String string, Label label, int x, int y, int labelPaddingX, int labelPaddingY, int labelOffsetX, int labelOffsetY, int color) {
+        drawCenteredLinesWithLabel(guiGraphics, font, Component.literal(string), label, x, y, labelPaddingX, labelPaddingY, labelOffsetX, labelOffsetY, color);
+    }
 
 
     // Draw thirst/sweat bars or both

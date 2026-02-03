@@ -14,23 +14,28 @@ import java.util.function.Supplier;
 public class ThirstPacketHandler {
     private final int thirst;
     private final int sweat;
+    private final int sweatEvaporationTicks;
     private final float exhaustion;
 
-    public ThirstPacketHandler(int thirst, int sweat, float exhaustion) {
+    public ThirstPacketHandler(int thirst, int sweat, int sweatEvaporationTicks, float exhaustion) {
         this.thirst = thirst;
         this.sweat = sweat;
+        this.sweatEvaporationTicks = sweatEvaporationTicks;
         this.exhaustion = exhaustion;
     }
 
     public ThirstPacketHandler(FriendlyByteBuf buffer) {
         this.thirst = buffer.readInt();
         this.sweat = buffer.readInt();
+        this.sweatEvaporationTicks = buffer.readInt();
         this.exhaustion = buffer.readFloat();
+
     }
 
     public void encode(FriendlyByteBuf buffer) {
         buffer.writeInt(this.thirst);
         buffer.writeInt(this.sweat);
+        buffer.writeInt(this.sweatEvaporationTicks);
         buffer.writeFloat(this.exhaustion);
     }
 
@@ -39,7 +44,7 @@ public class ThirstPacketHandler {
 
         context.enqueueWork(() -> {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
-                ClientThirstSyncMessage.handlePacket(this.thirst, this.sweat, this.exhaustion);
+                ClientThirstSyncMessage.handlePacket(this.thirst, this.sweat, this.sweatEvaporationTicks, this.exhaustion);
             });
         });
 
@@ -50,15 +55,13 @@ public class ThirstPacketHandler {
 
 @OnlyIn(Dist.CLIENT)
 class ClientThirstSyncMessage {
-    public static void handlePacket(int thirst, int sweat, float exhaustion) {
+    public static void handlePacket(int thirst, int sweat, int sweatEvaporationTicks,float exhaustion) {
         Player player = Minecraft.getInstance().player;
 
         if (player != null) {
             player.getCapability(ModCapabilities.PLAYER_THIRST).ifPresent(cap -> {
                 if (cap instanceof ThirstData thirstData) {
-                    thirstData.setThirstLevel(thirst);
-                    thirstData.setSweatLevel(sweat);
-                    thirstData.setExhaustionLevel(exhaustion);
+                    thirstData.updateFromClientPacket(thirst, sweat, sweatEvaporationTicks, exhaustion);
                 }
             });
         }

@@ -21,6 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
@@ -70,66 +71,35 @@ public class ClientEvents{
 
 
 
-    // Append stillsuit stats at the end of the tooltip by pressing ALT
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event){
+        // STILLSUIT ARMOR ALT TOOLTIP
         ItemStack stack = event.getItemStack();
-        if (!(stack.getItem() instanceof StillsuitArmorItem stillsuit)) return;
+        if (stack.getItem() instanceof StillsuitArmorItem stillsuit) {
+            List<Component> altLines = new ArrayList<>();
+            if (Screen.hasAltDown()) {
+                int retentionPercentage = stillsuit.getRetentionPercentage(stack);
+                int timeReduction = stillsuit.getTimeReduction(stack);
+                int waterCapacity = stillsuit.getCapacity(stack);
 
-        // Add alt tooltip
-        List<Component> altLines = new ArrayList<>();
-        if (Screen.hasAltDown()){
-            int retentionPercentage = stillsuit.getRetentionPercentage(stack);
-            int timeReduction = stillsuit.getTimeReduction(stack);
-            int waterCapacity = stillsuit.getCapacity(stack);
+                altLines.add(Component.literal("+" + waterCapacity + "L ")
+                        .append(Component.translatable("tooltip.duned.stillsuit_water_capacity"))
+                        .withStyle(ChatFormatting.DARK_AQUA));
 
-            altLines.add(Component.literal("+" + waterCapacity + "L ")
-                    .append(Component.translatable("tooltip.duned.stillsuit_water_capacity"))
-                    .withStyle(ChatFormatting.DARK_AQUA));
+                altLines.add(Component.literal("+" + retentionPercentage + "% ")
+                        .append(Component.translatable("tooltip.duned.water_retention"))
+                        .withStyle(ChatFormatting.AQUA));
 
-            altLines.add(Component.literal("+" + retentionPercentage + "% ")
-                    .append(Component.translatable("tooltip.duned.water_retention"))
-                    .withStyle(ChatFormatting.AQUA));
-
-            altLines.add(Component.literal("-" + timeReduction + "s ")
-                    .append(Component.translatable("tooltip.duned.retention_time_reduction"))
-                    .withStyle(ChatFormatting.YELLOW));
-        }else{
-            altLines.add(Component.translatable("tooltip.duned.hold_alt")
-                    .withStyle(ChatFormatting.DARK_GRAY).withStyle(ChatFormatting.ITALIC));
-        }
-
-
-        // Add before 'When on'
-        int insertIndex = -1;
-        String headerKey = "item.modifiers." + stack.getEquipmentSlot();
-        List<Component> tooltip = event.getToolTip();
-        for (int i = 0; i < tooltip.size(); i++){
-            Component line = tooltip.get(i);
-            if (line.getContents() instanceof TranslatableContents translatable){
-                if (translatable.getKey().equals(headerKey)){
-                    insertIndex = i;
-                    break;
-                }
+                altLines.add(Component.literal("-" + timeReduction + "s ")
+                        .append(Component.translatable("tooltip.duned.retention_time_reduction"))
+                        .withStyle(ChatFormatting.YELLOW));
+            } else {
+                altLines.add(Component.translatable("tooltip.duned.hold_alt")
+                        .withStyle(ChatFormatting.DARK_GRAY).withStyle(ChatFormatting.ITALIC));
             }
-        }
-
-        if (insertIndex != -1){
-            tooltip.addAll(insertIndex, altLines);
-        }else{ // Fallback
+            List<Component> tooltip = event.getToolTip();
             tooltip.addAll(altLines);
         }
-    }
-    private static boolean isComponentBlue(Component component){
-        if (component.getStyle().getColor() != null){
-            if (component.getStyle().getColor().equals(TextColor.fromLegacyFormat(ChatFormatting.BLUE))) return true;
-        }
-        for (Component sibling : component.getSiblings()){
-            if (sibling.getStyle().getColor() != null){
-                if (sibling.getStyle().getColor().equals(TextColor.fromLegacyFormat(ChatFormatting.BLUE))) return true;
-            }
-        }
-        return false;
     }
 
 

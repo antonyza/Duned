@@ -1,6 +1,7 @@
 package com.antonyza.duned.item;
 
 import com.antonyza.duned.DunedMod;
+import com.antonyza.duned.item.custom.SpiceMelange;
 import com.antonyza.duned.item.custom.StillsuitArmorItem;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BucketItem;
@@ -14,8 +15,10 @@ import net.minecraftforge.registries.RegistryObject;
 public class ModItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, DunedMod.MOD_ID);
 
-    public static final RegistryObject<Item> RAW_SPICE = ITEMS.register("raw_spice",
-            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> SPICE_MELANGE_FRESH = ITEMS.register("spice_melange_fresh",
+            () -> new SpiceMelange(new Item.Properties()));
+    public static final RegistryObject<Item> SPICE_MELANGE_OXIDIZED = ITEMS.register("spice_melange_oxidized",
+            () -> new SpiceMelange(new Item.Properties()));
 
     public static final RegistryObject<Item> STILLSUIT_HELMET = ITEMS.register("stillsuit_helmet",
             () -> new StillsuitArmorItem(ModArmorMaterials.STILLSUIT, ArmorItem.Type.HELMET, new Item.Properties()));

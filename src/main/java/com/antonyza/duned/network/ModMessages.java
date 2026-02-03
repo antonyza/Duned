@@ -37,17 +37,12 @@ public class ModMessages{
                 .consumerMainThread(StillsuitPacketHandler::handle)
                 .add();
 
-        net.messageBuilder(StillsuitScreenViewPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
-                .decoder(StillsuitScreenViewPacket::new)
-                .encoder(StillsuitScreenViewPacket::encode)
-                .consumerMainThread(StillsuitScreenViewPacket::handle)
+        net.messageBuilder(StillsuitActionPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(StillsuitActionPacket::new)
+                .encoder(StillsuitActionPacket::encode)
+                .consumerMainThread(StillsuitActionPacket::handle)
                 .add();
 
-        net.messageBuilder(StillsuitDrinkPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
-                .decoder(StillsuitDrinkPacket::new)
-                .encoder(StillsuitDrinkPacket::encode)
-                .consumerMainThread(StillsuitDrinkPacket::handle)
-                .add();
     }
 
     public static void sendToPlayer(Object message, ServerPlayer player){

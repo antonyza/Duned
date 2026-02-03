@@ -15,10 +15,11 @@ public class ModCreativeTabs {
 
     public static final RegistryObject<CreativeModeTab> DUNED_TAB = CREATIVE_MODE_TABS.register("duned_tab",
             () -> CreativeModeTab.builder()
-                    .icon(() -> new ItemStack(ModItems.RAW_SPICE.get()))
+                    .icon(() -> new ItemStack(ModItems.SPICE_MELANGE_FRESH.get()))
                     .title(Component.translatable("creativetab.duned_tab"))
                     .displayItems((itemDisplayParameters, output) -> {
-                        output.accept(ModItems.RAW_SPICE.get());
+                        output.accept(ModItems.SPICE_MELANGE_FRESH.get());
+                        output.accept(ModItems.SPICE_MELANGE_OXIDIZED.get());
                         output.accept(ModItems.STILLSUIT_HELMET.get());
                         output.accept(ModItems.STILLSUIT_CHESTPLATE.get());
                         output.accept(ModItems.STILLSUIT_LEGGINGS.get());

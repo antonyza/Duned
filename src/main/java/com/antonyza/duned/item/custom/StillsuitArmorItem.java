@@ -21,6 +21,7 @@ import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
+import javax.annotation.Nullable;
 import java.util.function.Consumer;
 
 public class StillsuitArmorItem extends ArmorItem implements GeoItem {
@@ -71,7 +72,17 @@ public class StillsuitArmorItem extends ArmorItem implements GeoItem {
 
     // Stillsuit stats
     private static final String STILLSUIT_NBT = "stillsuit_stats";
-    private CompoundTag getStillsuitTag(ItemStack stack){
+
+    @Nullable
+    private CompoundTag getStillsuitTag(ItemStack stack){ // FOR GETTERS
+        CompoundTag tag = stack.getTag();
+        if (tag != null && tag.contains(STILLSUIT_NBT)){
+            return tag.getCompound(STILLSUIT_NBT);
+        }
+        return null;
+    }
+
+    private CompoundTag getOrCreateStillsuitTag(ItemStack stack){ // FOR SETTERS
         return stack.getOrCreateTagElement(STILLSUIT_NBT);
     }
 
@@ -79,7 +90,7 @@ public class StillsuitArmorItem extends ArmorItem implements GeoItem {
         if (stack.isEmpty()) return 0;
 
         CompoundTag tag = getStillsuitTag(stack);
-        if (tag.contains("percentage")){
+        if (tag != null && tag.contains("percentage")){
             return tag.getInt("percentage");
         }
 
@@ -90,7 +101,7 @@ public class StillsuitArmorItem extends ArmorItem implements GeoItem {
     public void setRetentionPercentage(ItemStack stack, int percentage){
         if (stack.isEmpty()) return;
 
-        CompoundTag tag = getStillsuitTag(stack);
+        CompoundTag tag = getOrCreateStillsuitTag(stack);
         tag.putInt("percentage", GeneralUtils.capInside(0, percentage, 100));
     }
 
@@ -99,7 +110,7 @@ public class StillsuitArmorItem extends ArmorItem implements GeoItem {
         if (stack.isEmpty()) return 0;
 
         CompoundTag tag = getStillsuitTag(stack);
-        if (tag.contains("timeReduction")){
+        if (tag != null && tag.contains("timeReduction")){
             return tag.getInt("timeReduction");
         }
 
@@ -110,7 +121,7 @@ public class StillsuitArmorItem extends ArmorItem implements GeoItem {
     public void setTimeReduction(ItemStack stack, int timeReduction){
         if (stack.isEmpty()) return;
 
-        CompoundTag tag = getStillsuitTag(stack);
+        CompoundTag tag = getOrCreateStillsuitTag(stack);
         int sweatProcessTime = DunedConfig.SWEAT_PROCESS_TIME.get();
         tag.putInt("timeReduction", GeneralUtils.capInside(0, timeReduction, sweatProcessTime));
     }
@@ -120,7 +131,7 @@ public class StillsuitArmorItem extends ArmorItem implements GeoItem {
         if (stack.isEmpty()) return 0;
 
         CompoundTag tag = getStillsuitTag(stack);
-        if (tag.contains("capacity")){
+        if (tag != null && tag.contains("capacity")){
             return tag.getInt("capacity");
         }
 
@@ -129,7 +140,7 @@ public class StillsuitArmorItem extends ArmorItem implements GeoItem {
     public void setCapacity(ItemStack stack, int capacity){
         if (stack.isEmpty()) return;
 
-        CompoundTag tag = getStillsuitTag(stack);
+        CompoundTag tag = getOrCreateStillsuitTag(stack);
         tag.putInt("capacity", Math.max(0, capacity));
     }
 
@@ -138,7 +149,7 @@ public class StillsuitArmorItem extends ArmorItem implements GeoItem {
         if (stack.isEmpty()) return 0;
 
         CompoundTag tag = getStillsuitTag(stack);
-        if (tag.contains("waterStored")){
+        if (tag != null && tag.contains("waterStored")){
             return tag.getInt("waterStored");
         }
 
@@ -147,7 +158,7 @@ public class StillsuitArmorItem extends ArmorItem implements GeoItem {
     public void setWaterStored(ItemStack stack, int amount){
         if (stack.isEmpty()) return;
 
-        CompoundTag tag = getStillsuitTag(stack);
+        CompoundTag tag = getOrCreateStillsuitTag(stack);
         int max = getCapacity(stack);
 
         tag.putInt("waterStored", GeneralUtils.capInside(0, amount, max));

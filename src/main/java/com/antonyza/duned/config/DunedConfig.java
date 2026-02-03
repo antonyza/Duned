@@ -20,6 +20,7 @@ public class DunedConfig {
     public static ForgeConfigSpec.ConfigValue<Integer> STOP_REGEN_LEVEL;
     public static ForgeConfigSpec.ConfigValue<Integer> STOP_SPRINTING_LEVEL;
     public static ForgeConfigSpec.ConfigValue<Boolean> DIZZINESS_WHEN_THIRSTY;
+    public static ForgeConfigSpec.ConfigValue<Integer> SPICE_OXIDATION_DAYS;
 
     static {
         // THIRST
@@ -196,6 +197,17 @@ public class DunedConfig {
                         2000
                 ), entry -> entry instanceof Integer && (Integer) entry >= 0);
         BUILDER.pop();
+
+
+
+
+        // SPICE
+        BUILDER.push("General");
+        SPICE_OXIDATION_DAYS = BUILDER.comment("Time in days that a spice melange takes to fully oxidize when in inventory.").defineInRange("spiceOxidationTime", 1, 0, Integer.MAX_VALUE);
+
+        BUILDER.pop();
+
+
 
         BUILDER.pop();
         SPEC = BUILDER.build();

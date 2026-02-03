@@ -14,10 +14,13 @@ public interface IThirst {
     void addExhaustionLevel(float exhaustionLevel);
 
     int getSweatLevel();
-    int getLastSweatLevel();
     void setSweatLevel(int sweatLevel);
-    int getSweatTickTimer();
+    int getSweatEvaporationTicks();
+    void setSweatEvaporationTicks(int sweatEvaporationTicks);
+    boolean willEvaporateSweat(Player player);
     StillsuitProcess getStillsuitProcess();
+
+    void updateFromClientPacket(int thirst, int sweat, int sweatEvaporationTicks, float exhaustion);
 
     boolean isThirstFull();
     boolean isThirstEmpty();

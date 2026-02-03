@@ -207,4 +207,25 @@ public class StillsuitUtils {
             }
         }
     }
+
+    // How much water (mL) per 1 half sweat bar processed based on percentage
+    // Currently [0, 500]
+    public static int retentionPercentageToWater(int retentionPercentage){
+        return retentionPercentage * 10 / 2; // retentionPercentage is [0,100]. * 10 and / 2, since 1 half sweat bar = 500 mL, so [0, 500]
+    }
+
+    // Calculates if another sweat filtration process will cause an overfill based on the currently worn stillsuit armor
+    public static boolean willOverfill(Player player){
+        int totalStillsuitPercentage = StillsuitUtils.getTotalRetentionPercentage(player);
+
+        int processWater = StillsuitUtils.retentionPercentageToWater(totalStillsuitPercentage);
+        int currentWater = StillsuitUtils.getTotalWaterStored(player);
+        int capacity = StillsuitUtils.getTotalCapacity(player);
+
+        return currentWater + processWater > capacity;
+    }
+
+    public static boolean isWaterTankFull(Player player){
+        return getTotalWaterStored(player) >= getTotalCapacity(player);
+    }
 }
