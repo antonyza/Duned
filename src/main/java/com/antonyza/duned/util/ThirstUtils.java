@@ -1,5 +1,6 @@
 package com.antonyza.duned.util;
 
+import com.antonyza.duned.config.Drinkables;
 import com.antonyza.duned.config.DunedConfig;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -63,7 +64,7 @@ public class ThirstUtils {
 
 
     private static String[] getItemConfigParts(Item item) {
-        if (DunedConfig.DRINKABLE_ITEMS == null || DunedConfig.DRINKABLE_ITEMS.get() == null) {
+        if (Drinkables.DRINKABLE_ITEMS == null || Drinkables.DRINKABLE_ITEMS.get() == null) {
             return null;
         }
 
@@ -71,7 +72,7 @@ public class ThirstUtils {
         if (id == null) return null;
 
         String idString = id.toString();
-        List<? extends String> drinks = DunedConfig.DRINKABLE_ITEMS.get();
+        List<? extends String> drinks = Drinkables.DRINKABLE_ITEMS.get();
 
         for (String entry : drinks) {
             if (entry.trim().startsWith(idString + "|")) {
@@ -84,7 +85,7 @@ public class ThirstUtils {
         if (item.getItem() != Items.POTION){
             return null;
         }
-        if (DunedConfig.POTION_THIRST_VALUES == null || DunedConfig.POTION_THIRST_VALUES.get() == null) {
+        if (Drinkables.POTION_THIRST_VALUES == null || Drinkables.POTION_THIRST_VALUES.get() == null) {
             return null;
         }
         Potion potion = PotionUtils.getPotion(item);
@@ -95,7 +96,7 @@ public class ThirstUtils {
         }
 
         String idString = potionID.toString();
-        List<? extends String> potions = DunedConfig.POTION_THIRST_VALUES.get();
+        List<? extends String> potions = Drinkables.POTION_THIRST_VALUES.get();
 
         for (String entry : potions) {
             if (entry.trim().startsWith(idString + "|")) {

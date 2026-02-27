@@ -2,6 +2,7 @@ package com.antonyza.duned.util;
 
 import ca.weblite.objc.Client;
 import com.antonyza.duned.DunedMod;
+import com.antonyza.duned.config.DunedClientConfig;
 import com.antonyza.duned.event.ClientModEvents;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -31,6 +32,8 @@ public class GuiUtils {
     public static final ResourceLocation FULL_SWEAT = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/sweat_full.png");
     public static final ResourceLocation HALF_FULL_SWEAT = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/sweat_half_full.png");
     public static final ResourceLocation HALF_SWEAT_THIRST = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/halfthirst_halfsweat.png");
+
+    public static final ResourceLocation SWEAT_EVAPORATION_STEAM = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/sweat_evaporation_steam.png");
 
     public static final ResourceLocation NEGATIVE_FULL_THIRST = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/negative_thirst_full.png");
     public static final ResourceLocation NEGATIVE_HALF_FULL_THIRST = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/negative_thirst_half_full.png");
@@ -224,13 +227,15 @@ public class GuiUtils {
     public static void drawThirstBars(GuiGraphics guiGraphics, int thirstLevel, int x, int yPos, boolean drawEmpty, boolean drawInverse){
         drawBars(guiGraphics, thirstLevel, x, yPos, drawEmpty, drawInverse, FULL_THIRST, HALF_FULL_THIRST);
     }
+
+
     // Only sweat bar
     // drawInverse draws the bar in inverse (normal (false): EMPTY then SWEAT, inverse (true): SWEAT then EMPTY)
     public static void drawSweatBars(GuiGraphics guiGraphics, int sweatLevel, int x, int yPos, boolean drawEmpty, boolean drawInverse){
         drawBars(guiGraphics, sweatLevel, x, yPos, drawEmpty, drawInverse, FULL_SWEAT, HALF_FULL_SWEAT);
     }
 
-    // drawEmpty draws empty droplets
+    // drawEmpty draws the empty (gray) droplets
     private static void drawBars(GuiGraphics guiGraphics, int sweatLevel, int x, int yPos, boolean drawEmpty, boolean drawInverse, ResourceLocation fullBar, ResourceLocation halfBar) {
         for (int i = 0; i < 10; i++) {
             int j;
@@ -255,6 +260,8 @@ public class GuiUtils {
     public static void drawThirstAndSweatBars(GuiGraphics guiGraphics, int thirstLevel, int sweatLevel, int x, int yPos){
         drawThirstBars(guiGraphics, thirstLevel, x, yPos, true, false);
         drawSweatBars(guiGraphics, sweatLevel, x, yPos, false, true); // Empty droplets only from the first bar being drawn. Also inverse of water.
+
+        // Overlapping bars
         if (thirstLevel + sweatLevel >= 20 && thirstLevel % 2 == 1 && sweatLevel % 2 == 1){ // Overlap happens only on half droplets
             int overlapBar = (int) (double)(thirstLevel / 2);
 

@@ -15,6 +15,9 @@ public class ModEffects{
     public static final RegistryObject<MobEffect> PHOSPHOR = EFFECTS.register("phosphor",
             () -> new PhosphorEffect(MobEffectCategory.HARMFUL, 0x312463));
 
+    public static final RegistryObject<MobEffect> HYDRATION = EFFECTS.register("hydration",
+            () -> new HydrationEffect(MobEffectCategory.BENEFICIAL, 0x8fcdde));
+
     public static void register(IEventBus eventBus) {
         EFFECTS.register(eventBus);
     }

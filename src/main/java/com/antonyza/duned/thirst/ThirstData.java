@@ -83,7 +83,7 @@ public class ThirstData implements IThirst {
         processSweatEvaporation(player);
         handleThirstEffects(player);
 
-        stillsuitProcess.tick(player); // Process stillsuit
+        stillsuitProcess.tick(player); // Process stillsuit if wearing
 
         syncData(player);
     }
@@ -97,9 +97,21 @@ public class ThirstData implements IThirst {
     }
 
 
-
     // Exhaustion mechanics
     private void handleExhaustion(Player player){
+        // Do not tick for the grace period of a player
+        CompoundTag tag = player.getPersistentData();
+        int ticks = tag.getInt("graceTicks");
+        boolean hasDied = tag.getBoolean("hasDied");
+
+        int maxGraceTicks = hasDied ? DunedConfig.RESPAWN_GRACE_PERIOD_TICKS.get() : DunedConfig.SPAWN_GRACE_PERIOD_TICKS.get();
+        if (ticks < maxGraceTicks){
+            if (player.tickCount % 20 == 0){
+                tag.putInt("graceTicks", ticks + 20);
+            }
+            return;
+        }
+
         // Anything on a tick that causes exhaustion
         // player jump exchaustion in ForgeEvents
         if (player.isSprinting()){
@@ -111,15 +123,16 @@ public class ThirstData implements IThirst {
     }
 
 
-
     // Thirst mechanics
     private void processThirst(Player player){
         // Reduce thirst based on exhaustion (reduce exhaustion as well)
         float maxExhaustion = (float) DunedConfig.MAX_EXHAUSTION.get().doubleValue();
-        if (exhaustionLevel > maxExhaustion) {
+        if (exhaustionLevel >= maxExhaustion) {
             exhaustionLevel -= maxExhaustion;
-            if (thirstLevel > 0) addSweatLevel(1);
+
+            boolean shouldGiveSweat = this.thirstLevel > 0;
             addThirstLevel(-1);
+            if (shouldGiveSweat) addSweatLevel(1);
         }
     }
 
@@ -281,7 +294,7 @@ public class ThirstData implements IThirst {
     }
 
     public void addExhaustionLevel(float exhaustion) {
-        this.exhaustionLevel = Math.max(0, this.exhaustionLevel + exhaustion);
+        setExhaustionLevel(this.exhaustionLevel + exhaustion);
     }
 
     public float getExhaustionLevel() {
@@ -289,11 +302,10 @@ public class ThirstData implements IThirst {
     }
 
     public void addThirstLevel(int thirst){
-        this.thirstLevel = Math.max(0, Math.min(20, this.thirstLevel + thirst));
-        this.sweatLevel = Math.min(this.sweatLevel, 20 - this.thirstLevel); // Ensure thirst + sweat <= 20
+        setThirstLevel(this.thirstLevel + thirst);
     }
     public void setThirstLevel(int thirstlevel) {
-        this.thirstLevel = Math.max(0, Math.min(20, thirstlevel));
+        this.thirstLevel = GeneralUtils.capInside(0, thirstlevel, 20);
         this.sweatLevel = Math.min(this.sweatLevel, 20 - thirstlevel); // Ensure thirst + sweat <= 20
     }
 
@@ -303,11 +315,10 @@ public class ThirstData implements IThirst {
     }
 
     public void addSweatLevel(int sweat) {
-        this.sweatLevel = Math.max(0, Math.min(20, this.sweatLevel + sweat));
-        this.thirstLevel = Math.min(this.thirstLevel, 20 - this.sweatLevel);
+        setSweatLevel(this.sweatLevel + sweat);
     }
     public void setSweatLevel(int sweatlevel) {
-        this.sweatLevel = Math.max(0, Math.min(20, sweatlevel));
+        this.sweatLevel = GeneralUtils.capInside(0, sweatlevel, 20);
         this.thirstLevel = Math.min(this.thirstLevel, 20 - sweatlevel); // Ensure sweat + thirst <= 20
     }
 

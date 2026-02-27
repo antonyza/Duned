@@ -1,0 +1,66 @@
+package com.antonyza.duned.datagen;
+
+import com.antonyza.duned.DunedMod;
+import com.antonyza.duned.block.ModBlocks;
+import com.antonyza.duned.item.ModItems;
+import net.minecraft.core.Direction;
+import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraftforge.client.model.generators.ItemModelBuilder;
+import net.minecraftforge.client.model.generators.ItemModelProvider;
+import net.minecraftforge.client.model.generators.loaders.CompositeModelBuilder;
+import net.minecraftforge.common.data.ExistingFileHelper;
+import net.minecraftforge.registries.RegistryObject;
+
+public class ModItemModelProvider extends ItemModelProvider {
+
+    public ModItemModelProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
+        super(output, DunedMod.MOD_ID, existingFileHelper);
+    }
+
+    @Override
+    protected void registerModels() {
+        // FLAT TEXTURE ITEMS
+        simpleItem(ModItems.SPICE_MELANGE_FRESH);
+        simpleItem(ModItems.SPICE_MELANGE_OXIDIZED);
+        simpleItem(ModItems.SPICY_STEW_FRESH);
+        simpleItem(ModItems.BOILED_WATER_BOTTLE);
+        simpleItemFromBlock(ModBlocks.SPICY_CAMPFIRE);
+        simpleItem(ModItems.STILLSUIT_BOOTS);
+        simpleItem(ModItems.STILLSUIT_LEGGINGS);
+        simpleItem(ModItems.STILLSUIT_CHESTPLATE);
+        simpleItem(ModItems.STILLSUIT_HELMET);
+
+
+        // 2 LAYER TEXTURE ITEMS
+        withExistingParent(ModItems.SWEAT_BUCKET.getId().getPath(), mcLoc("item/generated"))
+                .texture("layer0", mcLoc("item/bucket"))
+                .texture("layer1", modLoc("item/sweat_bucket"));
+
+
+        // BOILING POT MODEL
+        getBuilder("boiling_pot")
+                .parent(getExistingFile(modLoc("block/boiling_pot"))) // Default
+                .override()
+                .predicate(ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "water_level"), 1)
+                .model(getExistingFile(modLoc("item/boiling_pot_water")))
+                .end();
+    }
+
+
+
+
+    private ItemModelBuilder simpleItem(RegistryObject<Item> item) {
+        String path = item.getId().getPath();
+
+        return withExistingParent(path, mcLoc("item/generated")).texture("layer0", modLoc("item/" + path));
+    }
+
+    private ItemModelBuilder simpleItemFromBlock(RegistryObject<Block> block) {
+        String path = block.getId().getPath();
+
+        return withExistingParent(path, mcLoc("item/generated")).texture("layer0", modLoc("item/" + path));
+    }
+}

@@ -15,6 +15,8 @@ public class SprintMixin {
     @Inject(method = "hasEnoughFoodToStartSprinting", at = @At("HEAD"), cancellable = true)
     public void duned_checkThirstForSprint(CallbackInfoReturnable<Boolean> cir) {
         LocalPlayer player = (LocalPlayer)(Object)this;
+        if (player.isCreative() || player.isSpectator()) return;
+
         var cap = player.getCapability(ModCapabilities.PLAYER_THIRST).resolve();
         if (cap.isPresent()){
             if (cap.get().getThirstLevel() <= DunedConfig.STOP_SPRINTING_LEVEL.get()){

@@ -2,9 +2,7 @@ package com.antonyza.duned.item.custom;
 
 import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.item.ModItems;
-import com.antonyza.duned.util.GeneralUtils;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -14,15 +12,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.function.Consumer;
 
 public class SpiceMelange extends Item {
-    public static final int COLOR_FRESH = 0xE85FFF;
-    public static final int COLOR_OXIDIZED = 0xb45a40;
 
     public SpiceMelange(Properties properties) {
         super(properties);
@@ -65,10 +59,8 @@ public class SpiceMelange extends Item {
                 .append(time)
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
 
-        // Mod name not displaying for some reason when in inventory (with nbt)
-        if (hasNBT(stack)){
-            GeneralUtils.addModNameToTooltip(tooltipComponents, tooltipComponents.size());
-        }
+        // Mod name not displaying for some reason when in creative inventory with nbt
+        // That tooltip is in client events
     }
 
 
@@ -88,7 +80,7 @@ public class SpiceMelange extends Item {
             return 0;
         }
         if (level == null || !hasNBT(stack)){
-            return DunedConfig.SPICE_OXIDATION_DAYS.get() * 24000; // For inventory display default
+            return DunedConfig.SPICE_OXIDATION_DAYS.get() * 24000; // For inventory, display default
         }
 
         long creationDayTicks = stack.getTag().getLong("creationDay") * 24000L; // In ticks
@@ -103,6 +95,9 @@ public class SpiceMelange extends Item {
         return stack.getItem() == ModItems.SPICE_MELANGE_OXIDIZED.get();
     }
 
+    public static boolean hasNBT(ItemStack stack){
+        return stack.hasTag() && stack.getTag() != null && stack.getTag().contains("creationDay");
+    }
 
 
 
@@ -111,10 +106,6 @@ public class SpiceMelange extends Item {
 
         CompoundTag tag = stack.getOrCreateTag();
         tag.putLong("creationDay", getCurrentDay(level));
-    }
-
-    private static boolean hasNBT(ItemStack stack){
-        return stack.hasTag() && stack.getTag() != null && stack.getTag().contains("creationDay");
     }
 
     private long getCurrentDay(Level level){

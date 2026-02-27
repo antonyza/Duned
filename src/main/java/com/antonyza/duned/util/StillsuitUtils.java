@@ -3,17 +3,20 @@ package com.antonyza.duned.util;
 import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.item.custom.StillsuitArmorItem;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+import javax.annotation.Nullable;
 import java.util.List;
 
 public class StillsuitUtils {
     // COUNT ARMOR
     public static boolean isWearingAnyStillsuitArmor(Player player){
         for (ItemStack stack : player.getArmorSlots()){
-            if (!stack.isEmpty() && stack.getItem() instanceof StillsuitArmorItem){
+            if (isStillsuit(stack)){
                 return true;
             }
         }
@@ -23,7 +26,7 @@ public class StillsuitUtils {
     public static int countEquippedStillSuitArmor(Player player){
         int count = 0;
         for (ItemStack stack : player.getArmorSlots()){
-            if (!stack.isEmpty() && stack.getItem() instanceof StillsuitArmorItem){
+            if (isStillsuit(stack)){
                 count++;
             }
         }
@@ -79,13 +82,128 @@ public class StillsuitUtils {
     }
 
 
+
+
+
+    // STILLSUIT ARMOR STUFF
+    public static final String STILLSUIT_NBT = "stillsuit_stats";
+
+    public static boolean isStillsuit(ItemStack stack){
+        if (stack.isEmpty()) return false;
+        return stack.getItem() instanceof StillsuitArmorItem || (stack.hasTag() && stack.getTag() != null && stack.getTag().contains(STILLSUIT_NBT));
+    }
+
+    @Nullable
+    public static CompoundTag getStillsuitTag(ItemStack stack){ // FOR GETTERS
+        CompoundTag tag = stack.getTag();
+        if (tag != null && tag.contains(STILLSUIT_NBT)){
+            return tag.getCompound(STILLSUIT_NBT);
+        }
+        return null;
+    }
+
+    private static CompoundTag getOrCreateStillsuitTag(ItemStack stack){ // FOR SETTERS
+        return stack.getOrCreateTagElement(STILLSUIT_NBT);
+    }
+
+    public static int getRetentionPercentage(ItemStack stack){
+        if (!isStillsuit(stack)) return 0;
+
+        CompoundTag tag = getStillsuitTag(stack);
+        if (tag != null && tag.contains("percentage")){
+            return tag.getInt("percentage");
+        }
+
+        // Default otherwise
+        int configValue = getDefaultPercentage(LivingEntity.getEquipmentSlotForItem(stack));
+        return GeneralUtils.capInside(0, configValue, 100);
+    }
+    public static void setRetentionPercentage(ItemStack stack, int percentage){
+        if (!isStillsuit(stack)) return;
+
+        CompoundTag tag = getOrCreateStillsuitTag(stack);
+        tag.putInt("percentage", GeneralUtils.capInside(0, percentage, 100));
+    }
+
+
+    public static int getTimeReduction(ItemStack stack){
+        if (!isStillsuit(stack)) return 0;
+
+        CompoundTag tag = getStillsuitTag(stack);
+        if (tag != null && tag.contains("timeReduction")){
+            return tag.getInt("timeReduction");
+        }
+
+        int configValue = StillsuitUtils.getDefaultTimeReduction(LivingEntity.getEquipmentSlotForItem(stack));
+        int sweatProcessTime = DunedConfig.SWEAT_PROCESS_TIME.get();
+        return GeneralUtils.capInside(0, configValue, sweatProcessTime);
+    }
+    public static void setTimeReduction(ItemStack stack, int timeReduction){
+        if (!isStillsuit(stack)) return;
+
+        CompoundTag tag = getOrCreateStillsuitTag(stack);
+        int sweatProcessTime = DunedConfig.SWEAT_PROCESS_TIME.get();
+        tag.putInt("timeReduction", GeneralUtils.capInside(0, timeReduction, sweatProcessTime));
+    }
+
+
+    public static int getCapacity(ItemStack stack){
+        if (!isStillsuit(stack)) return 0;
+
+        CompoundTag tag = getStillsuitTag(stack);
+        if (tag != null && tag.contains("capacity")){
+            return tag.getInt("capacity");
+        }
+
+        return StillsuitUtils.getDefaultCapacity(LivingEntity.getEquipmentSlotForItem(stack)); // in mL
+    }
+    public static void setCapacity(ItemStack stack, int capacity){
+        if (!isStillsuit(stack)) return;
+
+        CompoundTag tag = getOrCreateStillsuitTag(stack);
+        tag.putInt("capacity", Math.max(0, capacity));
+    }
+
+
+    public static int getWaterStored(ItemStack stack){
+        if (!isStillsuit(stack)) return 0;
+
+        CompoundTag tag = getStillsuitTag(stack);
+        if (tag != null && tag.contains("waterStored")){
+            return tag.getInt("waterStored");
+        }
+
+        return 0;
+    }
+    public static void setWaterStored(ItemStack stack, int amount){
+        if (!isStillsuit(stack)) return;
+
+        CompoundTag tag = getOrCreateStillsuitTag(stack);
+        int max = getCapacity(stack);
+
+        tag.putInt("waterStored", GeneralUtils.capInside(0, amount, max));
+    }
+    // Returns excess amount
+    // Positive = overflow, negative = underflow
+    public static int addWater(ItemStack stack, int amount){
+        if (!isStillsuit(stack)) return amount;
+
+        int current = getWaterStored(stack);
+        int max = getCapacity(stack);
+
+        int originalAmount = current + amount;
+        int cappedAmount = GeneralUtils.capInside(0, originalAmount, max);;
+
+        setWaterStored(stack, cappedAmount);
+        return originalAmount - cappedAmount; // return negative as well
+    }
+
+
     // GET TOTAL STATS
     public static int getTotalRetentionPercentage(Player player){
         int total = 0;
         for (ItemStack stack : player.getArmorSlots()){
-            if (stack.getItem() instanceof StillsuitArmorItem stillsuit){
-                total += stillsuit.getRetentionPercentage(stack);
-            }
+            total += getRetentionPercentage(stack);
         }
         return GeneralUtils.capInside(0, total, 100);
     }
@@ -93,9 +211,7 @@ public class StillsuitUtils {
     public static int getTotalTimeReduction(Player player){
         int total = 0;
         for (ItemStack stack : player.getArmorSlots()){
-            if (stack.getItem() instanceof StillsuitArmorItem stillsuit){
-                total += stillsuit.getTimeReduction(stack);
-            }
+            total += getTimeReduction(stack);
         }
 
         int sweatProcessTime = DunedConfig.SWEAT_PROCESS_TIME.get();
@@ -105,9 +221,7 @@ public class StillsuitUtils {
     public static int getTotalCapacity(Player player){
         int total = 0;
         for (ItemStack stack : player.getArmorSlots()){
-            if (stack.getItem() instanceof StillsuitArmorItem stillsuit){
-                total += stillsuit.getCapacity(stack);
-            }
+            total += getCapacity(stack);
         }
         return Math.max(0, total);
     }
@@ -115,9 +229,7 @@ public class StillsuitUtils {
     public static int getTotalWaterStored(Player player){
         int total = 0;
         for (ItemStack stack : player.getArmorSlots()){
-            if (stack.getItem() instanceof StillsuitArmorItem stillsuit){
-                total += stillsuit.getWaterStored(stack);
-            }
+            total += getWaterStored(stack);
         }
         return total;
     }
@@ -139,8 +251,8 @@ public class StillsuitUtils {
         int remaining = amount;
         for (EquipmentSlot slot : armorSlots){
             ItemStack stack = player.getItemBySlot(slot);
-            if (!stack.isEmpty() && stack.getItem() instanceof StillsuitArmorItem stillsuit){
-                remaining = stillsuit.addWater(stack, remaining);
+            if (isStillsuit(stack)){
+                remaining = addWater(stack, remaining);
 
                 if (remaining == 0) break;
             }
@@ -167,8 +279,8 @@ public class StillsuitUtils {
         int remaining = amount;
         for (EquipmentSlot slot : armorSlots){
             ItemStack stack = player.getItemBySlot(slot);
-            if (!stack.isEmpty() && stack.getItem() instanceof StillsuitArmorItem stillsuit){
-                remaining = stillsuit.addWater(stack, remaining);
+            if (isStillsuit(stack)){
+                remaining = addWater(stack, remaining);
 
                 if (remaining == 0) break;
             }
@@ -202,8 +314,8 @@ public class StillsuitUtils {
 
         for (EquipmentSlot slot : armorSlots){
             ItemStack stack = player.getItemBySlot(slot);
-            if (!stack.isEmpty() && stack.getItem() instanceof StillsuitArmorItem stillsuit){
-                stillsuit.setWaterStored(stack, 0);
+            if (isStillsuit(stack)){
+                setWaterStored(stack, 0);
             }
         }
     }
@@ -216,16 +328,52 @@ public class StillsuitUtils {
 
     // Calculates if another sweat filtration process will cause an overfill based on the currently worn stillsuit armor
     public static boolean willOverfill(Player player){
-        int totalStillsuitPercentage = StillsuitUtils.getTotalRetentionPercentage(player);
+        int totalStillsuitPercentage = getTotalRetentionPercentage(player);
 
-        int processWater = StillsuitUtils.retentionPercentageToWater(totalStillsuitPercentage);
-        int currentWater = StillsuitUtils.getTotalWaterStored(player);
-        int capacity = StillsuitUtils.getTotalCapacity(player);
+        int processWater = retentionPercentageToWater(totalStillsuitPercentage);
+        int currentWater = getTotalWaterStored(player);
+        int capacity = getTotalCapacity(player);
 
         return currentWater + processWater > capacity;
     }
 
     public static boolean isWaterTankFull(Player player){
         return getTotalWaterStored(player) >= getTotalCapacity(player);
+    }
+
+
+
+    // STILLSUIT BUILDER
+    public static UpgradeBuilder upgrade(ItemStack stack){
+        return new UpgradeBuilder(stack);
+    }
+
+    public static class UpgradeBuilder{
+        private final ItemStack stack;
+
+        private UpgradeBuilder(ItemStack stack){
+            this.stack = stack;
+            getOrCreateStillsuitTag(stack);
+        }
+
+        public UpgradeBuilder withRetentionPercentage(int percentage){
+            setRetentionPercentage(stack, percentage);
+            return this;
+        }
+
+        public UpgradeBuilder withTimeReduction(int timeReduction){
+            setTimeReduction(stack, timeReduction);
+            return this;
+        }
+
+        public UpgradeBuilder withCapacity(int capacity){
+            setCapacity(stack, capacity);
+            return this;
+        }
+
+        public UpgradeBuilder withWaterStored(int waterStored){
+            setWaterStored(stack, waterStored);
+            return this;
+        }
     }
 }

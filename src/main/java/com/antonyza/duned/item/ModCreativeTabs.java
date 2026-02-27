@@ -1,6 +1,7 @@
 package com.antonyza.duned.item;
 
 import com.antonyza.duned.DunedMod;
+import com.antonyza.duned.block.ModBlocks;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -20,10 +21,15 @@ public class ModCreativeTabs {
                     .displayItems((itemDisplayParameters, output) -> {
                         output.accept(ModItems.SPICE_MELANGE_FRESH.get());
                         output.accept(ModItems.SPICE_MELANGE_OXIDIZED.get());
+                        output.accept(ModItems.SPICY_STEW_FRESH.get());
+                        output.accept(ModItems.BOILED_WATER_BOTTLE.get());
                         output.accept(ModItems.STILLSUIT_HELMET.get());
                         output.accept(ModItems.STILLSUIT_CHESTPLATE.get());
                         output.accept(ModItems.STILLSUIT_LEGGINGS.get());
                         output.accept(ModItems.STILLSUIT_BOOTS.get());
+                        output.accept(ModItems.SWEAT_BUCKET.get());
+                        output.accept(ModBlocks.SPICY_CAMPFIRE.get());
+                        output.accept(ModBlocks.BOILING_POT.get());
                     })
                     .build());
 

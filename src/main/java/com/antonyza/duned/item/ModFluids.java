@@ -1,6 +1,7 @@
 package com.antonyza.duned.item;
 
 import com.antonyza.duned.DunedMod;
+import com.antonyza.duned.block.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.Direction;

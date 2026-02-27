@@ -4,6 +4,7 @@ import com.antonyza.duned.capabilities.ModCapabilities;
 import com.antonyza.duned.config.DunedClientConfig;
 import com.antonyza.duned.util.GuiUtils;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,10 +17,13 @@ public class ThirstHudOverlay {
 
         int thirst = 0;
         int sweat = 0;
-        var cap = gui.getMinecraft().player.getCapability(ModCapabilities.PLAYER_THIRST).resolve();
+        boolean evaporatingSweat = false;
+        Player player = gui.getMinecraft().player;
+        var cap = player.getCapability(ModCapabilities.PLAYER_THIRST).resolve();
         if (cap.isPresent()){
             thirst = cap.get().getThirstLevel();
             sweat = cap.get().getSweatLevel();
+            evaporatingSweat = cap.get().willEvaporateSweat(player);
         }
 
         int x = screenWidth / 2;

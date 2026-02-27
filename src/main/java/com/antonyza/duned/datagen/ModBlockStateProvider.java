@@ -1,0 +1,141 @@
+package com.antonyza.duned.datagen;
+
+import com.antonyza.duned.DunedMod;
+import com.antonyza.duned.block.BoilingPotBlock;
+import com.antonyza.duned.block.CampfirePotBlock;
+import com.antonyza.duned.block.ModBlocks;
+import net.minecraft.core.Direction;
+import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraftforge.client.model.generators.BlockModelBuilder;
+import net.minecraftforge.client.model.generators.BlockStateProvider;
+import net.minecraftforge.client.model.generators.ConfiguredModel;
+import net.minecraftforge.client.model.generators.ModelFile;
+import net.minecraftforge.common.data.ExistingFileHelper;
+
+public class ModBlockStateProvider extends BlockStateProvider {
+
+    public ModBlockStateProvider(PackOutput output, ExistingFileHelper exFileHelper) {
+        super(output, DunedMod.MOD_ID, exFileHelper);
+    }
+
+    @Override
+    protected void registerStatesAndModels() {
+        // SPICY CAMPFIRE
+        ResourceLocation spicyLog = modLoc("block/spicy_campfire_log");
+        ResourceLocation spicyLogLit = modLoc("block/spicy_campfire_log_lit");
+        ResourceLocation spicyFire = modLoc("block/spicy_campfire_fire");
+
+        BlockModelBuilder spicyCampfireOff = models().withExistingParent("spicy_campfire_off", mcLoc("block/campfire_off"))
+                .texture("log", spicyLog)
+                .texture("particle", spicyLog);
+        BlockModelBuilder spicyCampfireOn =  models().withExistingParent("spicy_campfire", mcLoc("block/template_campfire"))
+                .texture("fire", spicyFire)
+                .texture("log", spicyLog)
+                .texture("lit_log", spicyLogLit)
+                .texture("particle", spicyLog)
+                .renderType("cutout");
+
+        getVariantBuilder(ModBlocks.SPICY_CAMPFIRE.get()).forAllStates(state -> {
+            boolean lit = state.getValue(CampfireBlock.LIT);
+            Direction facing = state.getValue(CampfireBlock.FACING);
+
+            BlockModelBuilder model = lit ? spicyCampfireOn : spicyCampfireOff;
+
+            return ConfiguredModel.builder()
+                    .modelFile(model)
+                    .rotationY((int) facing.toYRot())
+                    .build();
+        });
+
+        // POT BLOCK
+        ModelFile potModel = models().getExistingFile(modLoc("block/boiling_pot"));
+        ModelFile potWater = createWaterModel( "boiling_pot_water", 7f);
+
+        var potBuilder = getMultipartBuilder(ModBlocks.BOILING_POT.get());
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            int rotationY = (int) (dir.toYRot() + 90) % 360;
+            potBuilder.part()
+                    .modelFile(potModel)
+                    .rotationY(rotationY)
+                    .addModel()
+                    .condition(BoilingPotBlock.FACING, dir)
+                    .end();
+        }
+        potBuilder.part().modelFile(potWater).addModel().condition(BoilingPotBlock.LEVEL, 1).end();
+
+
+        // CAMPFIRE POT
+        ResourceLocation vanillaLog = mcLoc("block/campfire_log");
+        ResourceLocation vanillaLogLit = mcLoc("block/campfire_log_lit");
+        ResourceLocation vanillaFire = mcLoc("block/campfire_fire");
+
+        BlockModelBuilder spicyLitModel = models().withExistingParent("spicy_campfire_pot_lit", modLoc("block/template_campfire_pot"))
+                .texture("log", spicyLog)
+                .texture("lit_log", spicyLogLit)
+                .texture("fire", spicyFire)
+                .texture("particle", spicyLog);
+        BlockModelBuilder spicyOffModel = models().withExistingParent("spicy_campfire_pot_off", modLoc("block/template_campfire_pot_off"))
+                .texture("log", spicyLog)
+                .texture("particle", spicyLog);
+
+        BlockModelBuilder vanillaLitModel = models().withExistingParent("vanilla_campfire_pot_lit", modLoc("block/template_campfire_pot"))
+                .texture("log", vanillaLog)
+                .texture("lit_log", vanillaLogLit)
+                .texture("fire", vanillaFire)
+                .texture("particle", vanillaLog);
+        BlockModelBuilder vanillaOffModel = models().withExistingParent("vanilla_campfire_pot_off", modLoc("block/template_campfire_pot_off"))
+                .texture("log", vanillaLog)
+                .texture("particle", vanillaLog);
+
+        var campfirePotBuilder = getMultipartBuilder(ModBlocks.CAMPFIRE_POT.get());
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            int rotationY = (int) (dir.toYRot());
+
+            // Spicy Lit
+            campfirePotBuilder.part().modelFile(spicyLitModel).rotationY(rotationY).addModel()
+                    .condition(CampfirePotBlock.FACING, dir)
+                    .condition(CampfirePotBlock.SPICY_FIRE, true)
+                    .condition(CampfirePotBlock.LIT, true)
+                    .end();
+
+            // Spicy Off
+            campfirePotBuilder.part().modelFile(spicyOffModel).rotationY(rotationY).addModel()
+                    .condition(CampfirePotBlock.FACING, dir)
+                    .condition(CampfirePotBlock.SPICY_FIRE, true)
+                    .condition(CampfirePotBlock.LIT, false)
+                    .end();
+
+            // Vanilla Lit
+            campfirePotBuilder.part().modelFile(vanillaLitModel).rotationY(rotationY).addModel()
+                    .condition(CampfirePotBlock.FACING, dir)
+                    .condition(CampfirePotBlock.SPICY_FIRE, false)
+                    .condition(CampfirePotBlock.LIT, true)
+                    .end();
+
+            // Vanilla Off
+            campfirePotBuilder.part().modelFile(vanillaOffModel).rotationY(rotationY).addModel()
+                    .condition(CampfirePotBlock.FACING, dir)
+                    .condition(CampfirePotBlock.SPICY_FIRE, false)
+                    .condition(CampfirePotBlock.LIT, false)
+                    .end();
+        }
+    }
+
+
+    private ModelFile createWaterModel(String name, float height) {
+        return models().getBuilder(name)
+                .texture("water", mcLoc("block/water_still"))
+                .renderType("translucent")
+                .element()
+                .from(4, height, 4)
+                .to(12, height, 12)
+                .face(Direction.UP)
+                .uvs(0, 0, 16, 16)
+                .texture("#water")
+                .tintindex(0)
+                .end()
+                .end();
+    }
+}

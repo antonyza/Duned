@@ -1,12 +1,12 @@
 package com.antonyza.duned.item;
 
 import com.antonyza.duned.DunedMod;
+import com.antonyza.duned.item.custom.BoiledWaterBottle;
 import com.antonyza.duned.item.custom.SpiceMelange;
 import com.antonyza.duned.item.custom.StillsuitArmorItem;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.BucketItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -19,6 +19,16 @@ public class ModItems {
             () -> new SpiceMelange(new Item.Properties()));
     public static final RegistryObject<Item> SPICE_MELANGE_OXIDIZED = ITEMS.register("spice_melange_oxidized",
             () -> new SpiceMelange(new Item.Properties()));
+    public static final RegistryObject<Item> SPICY_STEW_FRESH = ITEMS.register("spicy_stew_fresh",
+            () -> new BowlFoodItem(new Item.Properties()
+                    .stacksTo(1)
+                    .food(new FoodProperties.Builder()
+                            .nutrition(0)
+                            .saturationMod(0.0f)
+                            .build())));
+
+    public static final RegistryObject<Item> BOILED_WATER_BOTTLE = ITEMS.register("boiled_water_bottle",
+            () -> new BoiledWaterBottle(new Item.Properties().stacksTo(16)));
 
     public static final RegistryObject<Item> STILLSUIT_HELMET = ITEMS.register("stillsuit_helmet",
             () -> new StillsuitArmorItem(ModArmorMaterials.STILLSUIT, ArmorItem.Type.HELMET, new Item.Properties()));
