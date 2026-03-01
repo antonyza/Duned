@@ -4,22 +4,21 @@ import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.client.KeyBinding;
 import com.antonyza.duned.client.StillsuitButton;
 import com.antonyza.duned.client.StillsuitScreen;
+import com.antonyza.duned.client.StillsuitTooltipData;
 import com.antonyza.duned.config.DunedClientConfig;
-import com.antonyza.duned.item.custom.SpiceMelange;
-import com.antonyza.duned.util.GeneralUtils;
 import com.antonyza.duned.util.StillsuitUtils;
+import com.mojang.datafixers.util.Either;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionUtils;
-import net.minecraft.world.item.alchemy.Potions;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.RenderTooltipEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -27,6 +26,7 @@ import net.minecraftforge.fml.common.Mod;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Mod.EventBusSubscriber(modid = DunedMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class ClientEvents {
@@ -60,32 +60,70 @@ public class ClientEvents {
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event){
         List<Component> tooltip = event.getToolTip();
-
-        // ALT TOOLTIP
         ItemStack stack = event.getItemStack();
+
         if (StillsuitUtils.isStillsuit(stack)) {
+            tooltip.add(1, Component.translatable("tooltip.duned.is_stillsuit").withStyle(ChatFormatting.GREEN)); // below item name
+
             List<Component> altLines = new ArrayList<>();
-            if (Screen.hasAltDown()) {
-                int retentionPercentage = StillsuitUtils.getRetentionPercentage(stack);
-                int timeReduction = StillsuitUtils.getTimeReduction(stack);
-                int waterCapacity = StillsuitUtils.getCapacity(stack);
+            int retentionPercentage = StillsuitUtils.getRetentionPercentage(stack);
+            int timeReduction = StillsuitUtils.getTimeReduction(stack);
 
-                altLines.add(Component.literal("+" + waterCapacity + "L ")
-                        .append(Component.translatable("tooltip.duned.stillsuit_water_capacity"))
-                        .withStyle(ChatFormatting.DARK_AQUA));
+            altLines.add(Component.empty());
+            altLines.add(Component.translatable("tooltip.duned.stillsuit_stats").withStyle(ChatFormatting.GRAY));
+            altLines.add(Component.literal("+" + retentionPercentage + "% ")
+                    .append(Component.translatable("tooltip.duned.water_retention"))
+                    .withStyle(ChatFormatting.AQUA));
 
-                altLines.add(Component.literal("+" + retentionPercentage + "% ")
-                        .append(Component.translatable("tooltip.duned.water_retention"))
-                        .withStyle(ChatFormatting.AQUA));
+            altLines.add(Component.literal("-" + timeReduction + "s ")
+                    .append(Component.translatable("tooltip.duned.retention_time_reduction"))
+                    .withStyle(ChatFormatting.YELLOW));
+            altLines.add(Component.literal("[WATER_BAR]").withStyle(ChatFormatting.BLACK)); // anchor for water tank render
 
-                altLines.add(Component.literal("-" + timeReduction + "s ")
-                        .append(Component.translatable("tooltip.duned.retention_time_reduction"))
-                        .withStyle(ChatFormatting.YELLOW));
-            } else {
-                altLines.add(Component.translatable("tooltip.duned.hold_alt")
-                        .withStyle(ChatFormatting.DARK_GRAY).withStyle(ChatFormatting.ITALIC));
+            // Add above advanced tooltip text
+            int insertIndex = tooltip.size();
+            if (event.getFlags().isAdvanced()){
+                int advancedLines = 1; // id name
+                if (stack.isDamaged()) advancedLines++; // durability
+                if (stack.hasTag()) advancedLines++; // nbt data
+
+                insertIndex = Math.max(0, tooltip.size() - advancedLines);
             }
-            tooltip.addAll(altLines);
+            tooltip.addAll(insertIndex, altLines);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onGatherTooltipComponents(RenderTooltipEvent.GatherComponents event) {
+        ItemStack stack = event.getItemStack();
+
+        if (StillsuitUtils.isStillsuit(stack)) {
+            int water = StillsuitUtils.getWaterStored(stack);
+            int capacity = StillsuitUtils.getCapacity(stack);
+
+            // tooltip width and find anchor
+            Font font = Minecraft.getInstance().font;
+            int maxWidth = 0;
+            int targetIndex = -1;
+            int i = 0;
+            for (var element : event.getTooltipElements()){
+                if (element.left().isPresent()){
+                    String text = element.left().get().getString();
+                    if (!text.contains("[WATER_BAR]")){
+                        maxWidth = Math.max(maxWidth, font.width(element.left().get()));
+                    }else{
+                        targetIndex = i;
+                    }
+                }
+                i++;
+            }
+
+            StillsuitTooltipData data = new StillsuitTooltipData(water, capacity, maxWidth);
+            if (targetIndex != -1) {
+                event.getTooltipElements().set(targetIndex, Either.right(data));
+            }else{
+                event.getTooltipElements().add(Either.right(data)); // fallback
+            }
         }
     }
 }

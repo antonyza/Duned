@@ -11,6 +11,7 @@ public class DunedConfig {
     public static ForgeConfigSpec.ConfigValue<List<? extends Integer>> STILLSUIT_RETENTION_PERCENTAGE;
     public static ForgeConfigSpec.ConfigValue<List<? extends Integer>> STILLSUIT_RETENTION_TIME;
     public static ForgeConfigSpec.ConfigValue<List<? extends Integer>> STILLSUIT_WATER_CAPACITY;
+    public static ForgeConfigSpec.ConfigValue<List<? extends String>> UPGRADED_VANILLA_STILLSUITS_NERF;
     public static ForgeConfigSpec.ConfigValue<Integer> SWEAT_EVAPORATION_TIME;
     public static ForgeConfigSpec.ConfigValue<Integer> SWEAT_PROCESS_TIME;
     public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_DRINK_TIME;
@@ -24,6 +25,7 @@ public class DunedConfig {
     public static ForgeConfigSpec.ConfigValue<Integer> POT_BOIL_TIME;
     public static ForgeConfigSpec.DoubleValue SPICY_POT_SPEEDUP;
     public static ForgeConfigSpec.ConfigValue<Integer> SPICY_CAMPFIRE_BURN_TIME;
+    public static ForgeConfigSpec.ConfigValue<Boolean> OXIDIZE_SPICE_IN_CREATIVE;
 
     static {
         // THIRST
@@ -52,7 +54,7 @@ public class DunedConfig {
         SWEAT_PROCESS_TIME = BUILDER.comment("Default time in seconds that a stillsuit takes to process a sweat bar into water (retention process). Recommended that it set less than the sweat evaporation time for correct game behavior.").defineInRange("sweatProcessTime", 50, 0, Integer.MAX_VALUE);
         STILLSUIT_DRINK_TIME = BUILDER.comment("Time in seconds that is needed to transfer (drink) water from the stillsuit to the player.").defineInRange("stillsuitDrinkTime", 1, 0, Integer.MAX_VALUE);
         STILLSUIT_RETENTION_PERCENTAGE = BUILDER.comment
-                        ("Default water retention percentage for each Stillsuit Armor piece worn.",
+                        ("Default water retention percentage for each original Stillsuit Armor piece worn.",
                                 "Sum of values should not exceed 100%",
                                 "(Order: Helmet-Chestplate-Leggings-Boots)")
                 .defineList("stillsuitRetentionPercentage", List.of(
@@ -62,7 +64,7 @@ public class DunedConfig {
                         20
                 ), entry-> entry instanceof Integer && (Integer) entry >= 0 && (Integer) entry <= 100);
         STILLSUIT_RETENTION_TIME = BUILDER.comment
-                        ("Default retention process time reduction in seconds (upon the default sweat process time above) for each Stillsuit Armor piece worn.",
+                        ("Default retention process time reduction in seconds (upon the default sweat process time above) for each original Stillsuit Armor piece worn.",
                                 "Sum of values should not exceed the default process time for correct game behavior.",
                                 "(Order: Helmet-Chestplate-Leggings-Boots)")
                 .defineList("stillsuitRetentionTime", List.of(
@@ -72,7 +74,7 @@ public class DunedConfig {
                         5
                 ), entry -> entry instanceof Integer && (Integer) entry >= 0);
         STILLSUIT_WATER_CAPACITY = BUILDER.comment
-                        ("Default amount of water, in mL (1L = 1 bucket/full water bar), that each Stillsuit Armor piece can hold.",
+                        ("Default amount of water, in mL (1L = 1 bucket/full water bar), that each original Stillsuit Armor piece can hold.",
                                 "Capacity should be >= 0 for correct game behavior.",
                                 "(Order: Helmet-Chestplate-Leggings-Boots)")
                 .defineList("stillsuitWaterCapacity", List.of(
@@ -81,16 +83,32 @@ public class DunedConfig {
                         2000,
                         2000
                 ), entry -> entry instanceof Integer && (Integer) entry >= 0);
+        UPGRADED_VANILLA_STILLSUITS_NERF = BUILDER.comment
+                        ("Factor by which a non-stillsuit armor, upgraded to a stillsuit, has its above stats reduced.",
+                                "Range should be 0.0 - 1.0 (e.g. 0.2 is 80% less of all the above stats).",
+                                "Format: 'modid:material|factor' ('default' is for unspecified armors)",
+                                "(Make sure to add any other stillsuit-upgradeable armors to the CAN_BECOME_STILLSUIT tag to work)")
+                .defineList("upgradedStillsuitFactorReduction", List.of(
+                        "default|0.2",
+                        "minecraft:leather|0.6",
+                        "minecraft:chainmail|0.1",
+                        "minecraft:iron|0.4",
+                        "minecraft:gold|0.4",
+                        "minecraft:diamond|0.6",
+                        "minecraft:netherite|0.75",
+                        "minecraft:turtle|0.5"
+                ), entry -> entry instanceof String && ((String)entry).contains("|"));
         BUILDER.pop();
 
         BUILDER.pop();
 
 
         // SPICE
-        BUILDER.push("Misc");
+        BUILDER.push("Spice");
 
         SPICE_OXIDATION_DAYS = BUILDER.comment("Time in days that a spice melange takes to fully oxidize when in inventory.").defineInRange("spiceOxidationTime", 1, 0, Integer.MAX_VALUE);
         SPICY_CAMPFIRE_BURN_TIME = BUILDER.comment("Time in seconds that a spicy campfire will stay lit until it burns out.").defineInRange("spicyCampfireBurnTime", 300, 0, Integer.MAX_VALUE);
+        OXIDIZE_SPICE_IN_CREATIVE = BUILDER.comment("Should Fresh Spice Melange continue oxidizing when in creative/spectator mode?").define("oxidizeInCreative", false);
 
         BUILDER.pop();
 

@@ -26,8 +26,10 @@ public class DataGenerators {
         gen.addProvider(event.includeClient(), new ModItemModelProvider(packOutput, existingFileHelper));
 
         // SERVER
+        gen.addProvider(event.includeServer(), new ModRecipeProvider(packOutput));
         gen.addProvider(event.includeServer(), ModBlockLootTableProvider.create(packOutput));
-        gen.addProvider(event.includeServer(), new ModBlockTagProvider(packOutput, lookupProvider, existingFileHelper));
+        ModBlockTagProvider blockTagProvider = gen.addProvider(event.includeServer(), new ModBlockTagProvider(packOutput, lookupProvider, existingFileHelper));
+        gen.addProvider(event.includeServer(), new ModItemTagProvider(packOutput, lookupProvider, blockTagProvider.contentsGetter(), existingFileHelper));
         gen.addProvider(event.includeServer(), new ModFluidTagsProvider(packOutput, lookupProvider, existingFileHelper));
     }
 }

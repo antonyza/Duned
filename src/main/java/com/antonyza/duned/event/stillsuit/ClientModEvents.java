@@ -2,7 +2,10 @@ package com.antonyza.duned.event.stillsuit;
 
 import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.client.KeyBinding;
+import com.antonyza.duned.client.StillsuitTooltipData;
+import com.antonyza.duned.client.renderer.StillsuitTooltipRenderer;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -13,5 +16,10 @@ public class ClientModEvents {
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(KeyBinding.OPEN_STILLSUIT_DIAGNOSTIC);
+    }
+
+    @SubscribeEvent
+    public static void registerTooltipComponents(RegisterClientTooltipComponentFactoriesEvent event) {
+        event.register(StillsuitTooltipData.class, StillsuitTooltipRenderer::new);
     }
 }

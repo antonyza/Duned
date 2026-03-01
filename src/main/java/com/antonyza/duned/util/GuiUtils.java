@@ -289,6 +289,15 @@ public class GuiUtils {
         // Apply the color
         guiGraphics.setColor(red, green, blue, alpha);
     }
+    public static void setHexColorWithAlpha(GuiGraphics guiGraphics, int hexCode){
+        float red = ((hexCode >> 16) & 0xFF) / 255.0f;
+        float green = ((hexCode >> 8) & 0xFF) / 255.0f;
+        float blue = (hexCode & 0xFF) / 255.0f;
+        float alpha = ((hexCode >> 24) & 0xFF) / 255.0f;
+
+        // Apply the color
+        guiGraphics.setColor(red, green, blue, alpha);
+    }
 
     // Interpolate start color to end color based on progress 0.0 - 1.0
     public static int interpolateColor(int startHex, int endHex, float progress){

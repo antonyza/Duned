@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -168,9 +169,16 @@ public class BoilingPotBlock extends AbstractCauldronBlock implements SimpleWate
     @Override
     public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltip, TooltipFlag flag) {
         if (stack.hasTag() && stack.getTag() != null && stack.getTag().contains("waterLevel")) {
-            int currentLevel = stack.getTag().getInt("waterLevel");
+            CompoundTag tag = stack.getTag();
+
+            int currentLevel = tag.getInt("waterLevel");
             if (currentLevel > 0) {
-                tooltip.add(Component.translatable("tooltip.duned.boiling_pot.full").withStyle(ChatFormatting.DARK_AQUA));
+                if (tag.contains("boiled") && tag.getBoolean("boiled")) {
+                    tooltip.add(Component.translatable("tooltip.duned.boiling_pot.boiled").withStyle(Style.EMPTY.withColor(BOILED_WATER_COLOR)));
+                }else{
+                    tooltip.add(Component.translatable("tooltip.duned.boiling_pot.unboiled").withStyle(Style.EMPTY.withColor(UNBOILED_WATER_COLOR)));
+                }
+
                 super.appendHoverText(stack, level, tooltip, flag);
                 return;
             }

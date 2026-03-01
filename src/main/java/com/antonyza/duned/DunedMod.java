@@ -11,6 +11,7 @@ import com.antonyza.duned.item.ModFluids;
 import com.antonyza.duned.item.ModItems;
 import com.antonyza.duned.network.ModMessages;
 import com.antonyza.duned.particle.ModParticles;
+import com.antonyza.duned.recipe.ModRecipes;
 import com.mojang.logging.LogUtils;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.server.ServerStartingEvent;
@@ -41,6 +42,7 @@ public class DunedMod
         ModItems.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModBlockEntities.register(modEventBus);
+        ModRecipes.register(modEventBus);
         ModFluids.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
 

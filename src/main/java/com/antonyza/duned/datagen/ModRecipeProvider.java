@@ -1,0 +1,69 @@
+package com.antonyza.duned.datagen;
+
+import com.antonyza.duned.DunedMod;
+import com.antonyza.duned.item.ModItems;
+import com.antonyza.duned.recipe.ModRecipes;
+import com.google.gson.JsonObject;
+import net.minecraft.data.DataGenerator;
+import net.minecraft.data.PackOutput;
+import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.data.recipes.SpecialRecipeBuilder;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Consumer;
+
+public class ModRecipeProvider extends RecipeProvider {
+    public ModRecipeProvider(PackOutput packOutput) {
+        super(packOutput);
+    }
+
+    @Override
+    protected void buildRecipes(@NotNull Consumer<FinishedRecipe> consumer){
+
+        // STILLSUIT UPGRADE
+        consumer.accept(new FinishedRecipe() {
+            @Override
+            public void serializeRecipeData(@NotNull JsonObject json) {
+                json.add("template", Ingredient.of(ModItems.STILLSUIT_TEMPLATE.get()).toJson());
+
+                JsonObject baseObj = new JsonObject();
+                baseObj.addProperty("tag", "duned:can_become_stillsuit");
+                json.add("base", baseObj);
+
+                json.add("addition", Ingredient.of(ModItems.SPICE_MELANGE_FRESH.get()).toJson());
+
+                JsonObject resultObj = new JsonObject();
+                resultObj.addProperty("item", "minecraft:egg"); // dummy item (look assemble())
+                json.add("result", resultObj);
+            }
+
+            @Override
+            public @NotNull ResourceLocation getId() {
+                return ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "stillsuit_upgrade");
+            }
+
+            @Override
+            public @NotNull RecipeSerializer<?> getType() {
+                return ModRecipes.STILLSUIT_UPGRADE_SERIALIZER.get();
+            }
+
+            @Override
+            public @Nullable JsonObject serializeAdvancement() {
+                return null;
+            }
+
+            @Override
+            public @Nullable ResourceLocation getAdvancementId() {
+                return null;
+            }
+        });
+
+        // STILLSUIT REMOVAL
+        SpecialRecipeBuilder.special(ModRecipes.STILLSUIT_REMOVAL.get()).save(consumer, DunedMod.MOD_ID + ":stillsuit_removal");
+    }
+}

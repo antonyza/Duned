@@ -13,6 +13,9 @@ public class GeneralUtils {
     public static float capInside(float min, float x, float max){
         return Math.max(min, Math.min(max, x));
     }
+    public static double capInside(double min, double x, double max){
+        return Math.max(min, Math.min(max, x));
+    }
 
     public static void addModNameToTooltip(List<Component> tooltipComponents, int index){
         tooltipComponents.add(index, Component.literal("Duned")

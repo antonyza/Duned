@@ -27,6 +27,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.STILLSUIT_CHESTPLATE.get());
                         output.accept(ModItems.STILLSUIT_LEGGINGS.get());
                         output.accept(ModItems.STILLSUIT_BOOTS.get());
+                        output.accept(ModItems.STILLSUIT_TEMPLATE.get());
                         output.accept(ModItems.SWEAT_BUCKET.get());
                         output.accept(ModBlocks.SPICY_CAMPFIRE.get());
                         output.accept(ModBlocks.BOILING_POT.get());

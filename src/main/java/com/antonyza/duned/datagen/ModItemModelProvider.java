@@ -32,6 +32,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleItem(ModItems.STILLSUIT_LEGGINGS);
         simpleItem(ModItems.STILLSUIT_CHESTPLATE);
         simpleItem(ModItems.STILLSUIT_HELMET);
+        simpleItem(ModItems.STILLSUIT_TEMPLATE);
 
 
         // 2 LAYER TEXTURE ITEMS

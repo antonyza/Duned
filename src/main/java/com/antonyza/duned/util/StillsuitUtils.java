@@ -2,11 +2,13 @@ package com.antonyza.duned.util;
 
 import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.config.DunedConfig;
+import com.antonyza.duned.datagen.ModTags;
 import com.antonyza.duned.item.custom.StillsuitArmorItem;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
@@ -81,6 +83,34 @@ public class StillsuitUtils {
         return getConfigValue(slot, capacity);
     }
 
+    public static double getNerfFactor(String itemName){
+        if (!itemName.contains(":")){ // Turn vanilla armor items to minecraft:material
+            itemName = "minecraft:" + itemName;
+        }
+
+        double defaultFactor = 0.4; // fallback if default doesnt exist
+        for (String entry : DunedConfig.UPGRADED_VANILLA_STILLSUITS_NERF.get()){
+            String[] split = entry.split("\\|");
+            if (split.length != 2) continue;
+
+            String key = split[0].trim();
+            double value;
+            try {
+                value = Double.parseDouble(split[1].trim());
+            }catch (NumberFormatException e){
+                continue;
+            }
+
+            if (key.equalsIgnoreCase(itemName)){
+                return GeneralUtils.capInside(0.0, value, 1.0);
+            }
+            if (key.equalsIgnoreCase("default")){
+                defaultFactor = value;
+            }
+        }
+
+        return GeneralUtils.capInside(0.0, defaultFactor, 1.0); // not found
+    }
 
 
 
@@ -91,6 +121,12 @@ public class StillsuitUtils {
     public static boolean isStillsuit(ItemStack stack){
         if (stack.isEmpty()) return false;
         return stack.getItem() instanceof StillsuitArmorItem || (stack.hasTag() && stack.getTag() != null && stack.getTag().contains(STILLSUIT_NBT));
+    }
+    public static boolean canBecomeStillsuit(ItemStack stack){
+        return !stack.isEmpty() && stack.is(ModTags.Items.CAN_BECOME_STILLSUIT) && stack.getItem() instanceof Equipable;
+    }
+    public static boolean canRemoveStillsuit(ItemStack stack){
+        return isStillsuit(stack) && !(stack.getItem() instanceof StillsuitArmorItem);
     }
 
     @Nullable
@@ -344,35 +380,48 @@ public class StillsuitUtils {
 
 
     // STILLSUIT BUILDER
-    public static UpgradeBuilder upgrade(ItemStack stack){
+    public static UpgradeBuilder makeStillsuit(ItemStack stack){
         return new UpgradeBuilder(stack);
+    }
+    public static void removeStillsuit(ItemStack stack){
+        if (!canRemoveStillsuit(stack)) return;
+
+        CompoundTag tag = stack.getTag();
+        assert tag != null;
+        tag.remove(STILLSUIT_NBT);
+
+        if (tag.isEmpty()){
+            stack.setTag(null);
+        }
     }
 
     public static class UpgradeBuilder{
         private final ItemStack stack;
+        private final boolean isValid;
 
         private UpgradeBuilder(ItemStack stack){
             this.stack = stack;
-            getOrCreateStillsuitTag(stack);
+            this.isValid = canBecomeStillsuit(stack);
+            if (isValid) getOrCreateStillsuitTag(stack);
         }
 
         public UpgradeBuilder withRetentionPercentage(int percentage){
-            setRetentionPercentage(stack, percentage);
+            if (isValid) setRetentionPercentage(stack, percentage);
             return this;
         }
 
         public UpgradeBuilder withTimeReduction(int timeReduction){
-            setTimeReduction(stack, timeReduction);
+            if (isValid) setTimeReduction(stack, timeReduction);
             return this;
         }
 
         public UpgradeBuilder withCapacity(int capacity){
-            setCapacity(stack, capacity);
+            if (isValid) setCapacity(stack, capacity);
             return this;
         }
 
         public UpgradeBuilder withWaterStored(int waterStored){
-            setWaterStored(stack, waterStored);
+            if (isValid) setWaterStored(stack, waterStored);
             return this;
         }
     }

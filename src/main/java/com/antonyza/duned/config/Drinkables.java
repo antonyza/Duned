@@ -51,7 +51,7 @@ public class Drinkables {
                         "minecraft:honey_bottle|1",
                         "duned:boiled_water_bottle|2",
                         "duned:spicy_stew_fresh|-1"
-                ), entry -> entry instanceof String);
+                ), entry -> entry instanceof String && ((String)entry).contains("|"));
 
         POTION_THIRST_VALUES = BUILDER.comment("List of potions that can restore thirst.", "Format: 'modid:potion|thirst_value'")
                 .defineList("potionThirstValues", List.of(
@@ -131,7 +131,7 @@ public class Drinkables {
                         "minecraft:slow_falling|-1",
                         "minecraft:long_slow_falling|-1"
 
-                ), entry -> entry instanceof String);
+                ), entry -> entry instanceof String && ((String)entry).contains("|"));
         BUILDER.pop();
         SPEC = BUILDER.build();
     }

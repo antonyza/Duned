@@ -4,6 +4,7 @@ import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.item.custom.BoiledWaterBottle;
 import com.antonyza.duned.item.custom.SpiceMelange;
 import com.antonyza.duned.item.custom.StillsuitArmorItem;
+import com.antonyza.duned.item.custom.StillsuitSmithingTemplateItem;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.material.Fluids;
@@ -38,6 +39,9 @@ public class ModItems {
             () -> new StillsuitArmorItem(ModArmorMaterials.STILLSUIT, ArmorItem.Type.LEGGINGS, new Item.Properties()));
     public static final RegistryObject<Item> STILLSUIT_BOOTS = ITEMS.register("stillsuit_boots",
             () -> new StillsuitArmorItem(ModArmorMaterials.STILLSUIT, ArmorItem.Type.BOOTS, new Item.Properties()));
+
+    public static final RegistryObject<Item> STILLSUIT_TEMPLATE = ITEMS.register("stillsuit_template",
+            StillsuitSmithingTemplateItem::new);
 
     public static final RegistryObject<Item> SWEAT_BUCKET = ITEMS.register("sweat_bucket",
             () -> new BucketItem(ModFluids.SWEAT_SOURCE, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));

@@ -12,6 +12,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -24,14 +25,18 @@ public class SpiceMelange extends Item {
 
 
     @Override
-    public void onCraftedBy(ItemStack stack, Level level, Player player){
-        initFreshSpiceTag(stack, level);
+    public void onCraftedBy(@NotNull ItemStack stack, @NotNull Level level, @NotNull Player player){
+        if (shouldOxidize(stack, player)) initFreshSpiceTag(stack, level);
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected){
+    public void inventoryTick(@NotNull ItemStack stack, Level level, @NotNull Entity entity, int slotId, boolean isSelected){
         if (level.isClientSide) return;
-        initFreshSpiceTag(stack, level); // Ensure tag exists for fresh spice
+        if (!shouldOxidize(stack, entity)) { // Remove if a creative player has it
+            removeFreshSpiceTag(stack);
+            return;
+        }
+        initFreshSpiceTag(stack, level); // Re-init if gamemode is now survival
 
         if (!isOxidized(stack)){
             if (getTicksToOxidation(stack, level) <= 0){
@@ -41,9 +46,9 @@ public class SpiceMelange extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag isAdvanced){
+    public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltipComponents, @NotNull TooltipFlag isAdvanced){
         super.appendHoverText(stack, level, tooltipComponents, isAdvanced);
-        if (isOxidized(stack)) return;
+        if (isOxidized(stack) || !hasNBT(stack)) return;
 
         long ticksToOxidation = getTicksToOxidation(stack, level);
         Component time;
@@ -64,6 +69,15 @@ public class SpiceMelange extends Item {
     }
 
 
+    public static boolean shouldOxidize(ItemStack stack, Entity entity){
+        if (isOxidized(stack)) return false;
+
+        if (entity instanceof Player player){
+            return DunedConfig.OXIDIZE_SPICE_IN_CREATIVE.get() || !player.getAbilities().instabuild;
+        }
+        return true; // for other entities
+    }
+
     public static void oxidize(ItemStack freshStack, Entity entity, int slotId){
         if (freshStack.isEmpty() || slotId < 0) return;
         if (entity instanceof Player player){
@@ -76,11 +90,11 @@ public class SpiceMelange extends Item {
     }
 
     public static long getTicksToOxidation(ItemStack stack, Level level){
-        if (stack.isEmpty() || isOxidized(stack)){
+        if (isOxidized(stack)){
             return 0;
         }
         if (level == null || !hasNBT(stack)){
-            return DunedConfig.SPICE_OXIDATION_DAYS.get() * 24000; // For inventory, display default
+            return DunedConfig.SPICE_OXIDATION_DAYS.get() * 24000; // For inventory display default
         }
 
         long creationDayTicks = stack.getTag().getLong("creationDay") * 24000L; // In ticks
@@ -106,6 +120,16 @@ public class SpiceMelange extends Item {
 
         CompoundTag tag = stack.getOrCreateTag();
         tag.putLong("creationDay", getCurrentDay(level));
+    }
+    private void removeFreshSpiceTag(ItemStack stack){
+        if (!hasNBT(stack)) return;
+
+        CompoundTag tag = stack.getTag();
+        assert tag != null;
+        tag.remove("creationDay");
+        if (tag.isEmpty()){
+            stack.setTag(null);
+        }
     }
 
     private long getCurrentDay(Level level){
