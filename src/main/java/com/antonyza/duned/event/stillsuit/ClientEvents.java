@@ -2,8 +2,8 @@ package com.antonyza.duned.event.stillsuit;
 
 import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.client.KeyBinding;
-import com.antonyza.duned.client.screen.StillsuitButton;
-import com.antonyza.duned.client.screen.StillsuitScreen;
+import com.antonyza.duned.client.screen.StillsuitDiagnosticButton;
+import com.antonyza.duned.client.screen.StillsuitDiagnosticScreen;
 import com.antonyza.duned.client.StillsuitTooltipData;
 import com.antonyza.duned.config.DunedClientConfig;
 import com.antonyza.duned.util.StillsuitUtils;
@@ -36,7 +36,7 @@ public class ClientEvents {
             int x = inventoryScreen.getGuiLeft() + 28 + DunedClientConfig.STILLSUIT_BUTTON_X_OFFSET.get();
             int y = inventoryScreen.getGuiTop() + 66 + DunedClientConfig.STILLSUIT_BUTTON_Y_OFFSET.get();
 
-            event.addListener(new StillsuitButton(x, y));
+            event.addListener(new StillsuitDiagnosticButton(x, y));
         }
     }
 
@@ -46,7 +46,7 @@ public class ClientEvents {
             Player player = Minecraft.getInstance().player;
             if (player != null && !player.isCreative() && !player.isSpectator() && StillsuitUtils.isWearingAnyStillsuitArmor(Minecraft.getInstance().player)) {
                 Minecraft mc = Minecraft.getInstance();
-                mc.setScreen(new StillsuitScreen(mc.screen));
+                mc.setScreen(new StillsuitDiagnosticScreen(mc.screen));
             }
         }
     }

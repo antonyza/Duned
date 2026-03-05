@@ -38,10 +38,6 @@ public class PauseButton extends ImageButton {
     public void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         // Position anchor through constructor
 
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, BUTTON_TEXTURE);
-        RenderSystem.enableDepthTest();
-
         int xOffset = this.xTexStart;
         int yOffset = this.yTexStart;
         if (this.isActive()){
@@ -55,8 +51,6 @@ public class PauseButton extends ImageButton {
             xOffset += BUTTON_WIDTH;
             yOffset += 2*BUTTON_HEIGHT;
         }
-
-
 
         guiGraphics.blit(BUTTON_TEXTURE,
                 this.getX(), this.getY(),

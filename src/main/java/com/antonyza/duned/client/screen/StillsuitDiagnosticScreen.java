@@ -29,26 +29,52 @@ import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 
-public class StillsuitScreen extends Screen {
-    private static final ResourceLocation DIAGNOSTICS_BACKGROUND = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/screen/stillsuit_diagnostics_gui.png");
-    private static final int diagnosticsBackgroundWidth = 176;
-    private static final int diagnosticsBackgroundHeight = 176;
+public class StillsuitDiagnosticScreen extends Screen {
 
-    private static final ResourceLocation STATS_BACKGROUND = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/screen/stillsuit_stats_gui.png");
-    private final int statsBackgroundWidth = 100;
-    private final int statsBackgroundHeight = 176;
+    // TEXTURES
+    public static ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/screen/stillsuit_diagnostic.png");
+    public static int TEXTURE_WIDTH = 512;
+    public static int TEXTURE_HEIGHT = 512;
+    public enum Sprite {
+        MAIN_GUI(0, 0, 176, 176),
+        STATS_GUI(176, 0, 100, 176),
+        STATS_BUTTON(276, 0, 16, 16),
+        MAIN_BUTTON(276, 32, 10, 10),
+        FILTER(18, 176, 9, 7),
+        FILTER_SWEAT_PIPE(0, 176, 9, 21),
+        FILTER_WATER_PIPE(9, 176, 9, 21),
+        DRINK_WATER_PIPE(27, 176, 8, 55),
+        WATER_TANK_OVERLAY(35, 176, 86, 9);
 
-    private static final ResourceLocation PIPES = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/screen/pipes_sprite.png");
-    private static final int pipeWidth = 9;
-    private static final int pipeHeight = 21;
-    private static final int longPipeWidth = 8;
-    private static final int longPipeHeight = 55;
-    private static final int filterWidth = 9;
-    private static final int filterHeight = 7;
-    private static final int waterTankWidth = 86;
-    private static final int waterTankHeight = 9;
-    private static final int spriteWidth = 121;
-    private static final int spriteHeight = 55;
+
+        public final int u, v, width, height;
+        Sprite(int u, int v, int width, int height) {
+            this.u = u;
+            this.v = v;
+            this.width = width;
+            this.height = height;
+        }
+    }
+    public static void drawSprite(GuiGraphics guiGraphics, Sprite sprite, int x, int y){
+        guiGraphics.blit(TEXTURE, x, y, sprite.u, sprite.v, sprite.width, sprite.height, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+    }
+    public static void drawSpritePartialVertical(GuiGraphics guiGraphics, Sprite sprite, int x, int y, float fillRatio, boolean fillFromBottom){
+        int filledHeight = (int) (sprite.height * fillRatio);
+        if (filledHeight <= 0) return;
+
+        if (fillFromBottom){
+            int yOffset = sprite.height - filledHeight;
+            guiGraphics.blit(TEXTURE, x, y + yOffset, sprite.u, sprite.v + yOffset, sprite.width, filledHeight, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+        }else{
+            guiGraphics.blit(TEXTURE, x, y, sprite.u, sprite.v, sprite.width, filledHeight, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+        }
+    }
+
+
+
+
+
+
 
     private int leftPos, topPos;
 
@@ -56,14 +82,14 @@ public class StillsuitScreen extends Screen {
     private Button backButton;
     private Button drinkButton;
     private PauseButton pauseButton;
-    private StillsuitStatsButton statsButton;
+    private StillsuitDiagnosticStatsButton statsButton;
 
     private final StatsPanel statsPanel = new StatsPanel(this);
     private boolean isStatsOpen = false;
 
     private boolean sendingPackets = false;
 
-    public StillsuitScreen(Screen parent) {
+    public StillsuitDiagnosticScreen(Screen parent) {
         super(Component.translatable("screen.duned.stillsuit_diagnostic.title"));
         this.parentScreen = parent;
     }
@@ -73,23 +99,23 @@ public class StillsuitScreen extends Screen {
         this.clearWidgets();
         super.init();
 
-        this.leftPos = (this.width - diagnosticsBackgroundWidth) / 2;
-        this.topPos = (this.height - diagnosticsBackgroundHeight) / 2;
+        this.leftPos = (this.width - Sprite.MAIN_GUI.width) / 2;
+        this.topPos = (this.height - Sprite.MAIN_GUI.height) / 2;
 
         // Stats panel
         if (isStatsOpen){
-            this.statsPanel.init(this.leftPos - statsBackgroundWidth / 2 - 1, this.topPos);
-            this.leftPos += this.statsBackgroundWidth / 2 + 1; // recalculate
+            this.statsPanel.init(this.leftPos - Sprite.STATS_GUI.width / 2 - 1, this.topPos);
+            this.leftPos += Sprite.STATS_GUI.width / 2 + 1; // recalculate
             // total 2 pixels padding
         }
 
         // Stats button
-        statsButton = new StillsuitStatsButton(this.leftPos + 3, this.topPos + 157, (button) -> toggleStatsPanel(), () -> this.isStatsOpen);
+        statsButton = new StillsuitDiagnosticStatsButton(this.leftPos + 3, this.topPos + 157, (button) -> toggleStatsPanel(), () -> this.isStatsOpen);
         this.addRenderableWidget(statsButton);
 
         // Back button
         backButton = Button.builder(Component.translatable("screen.duned.stillsuit_diagnostic.back"), (button) -> this.onClose())
-                .bounds(this.leftPos + diagnosticsBackgroundWidth - 45, this.topPos + 150, 30, 15)
+                .bounds(this.leftPos + Sprite.MAIN_GUI.width - 45, this.topPos + 150, 30, 15)
                 .build();
         this.addRenderableWidget(backButton);
 
@@ -99,7 +125,7 @@ public class StillsuitScreen extends Screen {
             button.setFocused(false);
             this.setFocused(null);
                 })
-                .bounds(this.leftPos + diagnosticsBackgroundWidth / 2 - 15, this.topPos + 130, 30, 15)
+                .bounds(this.leftPos + Sprite.MAIN_GUI.width / 2 - 15, this.topPos + 130, 30, 15)
                 .build();
         this.addRenderableWidget(drinkButton);
 
@@ -140,15 +166,25 @@ public class StillsuitScreen extends Screen {
         }
     }
 
+
+
+
+
+
+
+
+
     @Override
     public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         // BACKGROUND
         this.renderBackground(guiGraphics);
-        guiGraphics.blit(DIAGNOSTICS_BACKGROUND, this.leftPos, this.topPos, 0, 0, diagnosticsBackgroundWidth, diagnosticsBackgroundHeight, diagnosticsBackgroundWidth, diagnosticsBackgroundHeight);
+        drawSprite(guiGraphics, Sprite.MAIN_GUI, this.leftPos, this.topPos);
+
 
         // TITLE
-        int middleX = this.leftPos + diagnosticsBackgroundWidth / 2;
+        int middleX = this.leftPos + Sprite.MAIN_GUI.width / 2;
         GuiUtils.drawCenteredStringWithLabel(guiGraphics, this.font, this.title, GuiUtils.TitleLabel, middleX, this.topPos + 12, 0, 0, 0, 0, 0x000000);
+
 
         // ENSURE THAT PLAYER IS WEARING STILLSUIT ARMOR
         assert this.minecraft != null;
@@ -179,11 +215,7 @@ public class StillsuitScreen extends Screen {
                     // LAYER TANK ON TOP FOR CORRECT RENDERING
                     final int waterTankX = leftPos + 45;
                     final int waterTankY = topPos + 97;
-                    guiGraphics.blit(PIPES,
-                            waterTankX, waterTankY,
-                            2 * pipeWidth + filterWidth + longPipeWidth, 0,
-                            waterTankWidth, waterTankHeight,
-                            spriteWidth, spriteHeight);
+                    drawSprite(guiGraphics, Sprite.WATER_TANK_OVERLAY, waterTankX, waterTankY);
                 }
 
                 // BODY SWEAT TO STILLSUIT WATER PROCESS + TOOLTIP
@@ -255,7 +287,7 @@ public class StillsuitScreen extends Screen {
 
         float fillRatio = (float)waterStored / (float)capacity; // 0.0-1.0
         fillRatio = GeneralUtils.capInside(0.0f, fillRatio, 1.0f);
-        int filledWidth = (int) (waterTankWidth * fillRatio);
+        int filledWidth = (int) (Sprite.WATER_TANK_OVERLAY.width * fillRatio);
         if (filledWidth <= 0) return;
 
         assert this.minecraft != null;
@@ -280,8 +312,8 @@ public class StillsuitScreen extends Screen {
             int segWidth = Math.min(16, filledWidth - xOffset);
 
             int yOffset = 0;
-            while (yOffset < waterTankHeight) {
-                int segHeight = Math.min(16, waterTankHeight - yOffset);
+            while (yOffset < Sprite.WATER_TANK_OVERLAY.height) {
+                int segHeight = Math.min(16, Sprite.WATER_TANK_OVERLAY.height - yOffset);
 
                 float u0 = sprite.getU(0);
                 float u1 = sprite.getU(segWidth);
@@ -310,7 +342,7 @@ public class StillsuitScreen extends Screen {
         // FLUID TOOLTIP
         if (waterStored <= 0) return;
         if (mouseX >= fluidX && mouseX <= fluidX + filledWidth &&
-            mouseY >= fluidY && mouseY <= fluidY + waterTankHeight) {
+            mouseY >= fluidY && mouseY <= fluidY + Sprite.WATER_TANK_OVERLAY.height) {
 
             Component tooltip = Component.literal(waterStored + "/" + capacity + " mB").withStyle(ChatFormatting.DARK_AQUA);
             guiGraphics.renderTooltip(this.font, tooltip, mouseX, mouseY);
@@ -327,34 +359,22 @@ public class StillsuitScreen extends Screen {
 
         if (progress <= 10) { // 0-10% SWEAT PIPE
             float localProgress = progress / 10.0f; // 0.0-1.0
-            int filledHeight = (int) (pipeHeight * localProgress);
-            if (filledHeight > 0) {
-                guiGraphics.blit(PIPES,
-                        sweatPipeX, sweatPipeY,
-                        0, 0,
-                        pipeWidth, filledHeight,
-                        spriteWidth, spriteHeight);
-            }
+
+            // SWEAT PIPE
+            drawSpritePartialVertical(guiGraphics, Sprite.FILTER_SWEAT_PIPE, sweatPipeX, sweatPipeY, localProgress, false);
+
         }else if (progress <= 20) { // 10-20% TRANSITION TO FILTER (+ FULL SWEAT PIPE)
             float localProgress = (progress - 10) / 10.0f;
 
             // FULL SWEAT PIPE
-            guiGraphics.blit(PIPES,
-                    sweatPipeX, sweatPipeY,
-                    0, 0,
-                    pipeWidth, pipeHeight,
-                    spriteWidth, spriteHeight);
+            drawSprite(guiGraphics, Sprite.FILTER_SWEAT_PIPE, sweatPipeX, sweatPipeY);
 
             // FILTER (WHITE TO YELLOW)
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             GuiUtils.setInterpolatedColor(guiGraphics, 0xFFFFFF, 0xF8FF77, localProgress);
 
-            guiGraphics.blit(PIPES,
-                    filterX, filterY,
-                    2*pipeWidth, 0,
-                    filterWidth, filterHeight,
-                    spriteWidth, spriteHeight);
+            drawSprite(guiGraphics, Sprite.FILTER, filterX, filterY);
 
             guiGraphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
             RenderSystem.disableBlend();
@@ -363,93 +383,58 @@ public class StillsuitScreen extends Screen {
             float localProgress = (progress - 20) / 60.0f;
 
             // FULL SWEAT PIPE
-            guiGraphics.blit(PIPES,
-                    sweatPipeX, sweatPipeY,
-                    0, 0,
-                    pipeWidth, pipeHeight,
-                    spriteWidth, spriteHeight);
+            drawSprite(guiGraphics, Sprite.FILTER_SWEAT_PIPE, sweatPipeX, sweatPipeY);
 
             // FILTER (YELLOW TO BLUE)
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             GuiUtils.setInterpolatedColor(guiGraphics, 0xF8FF77, 0x8DCBDC, localProgress);
 
-            guiGraphics.blit(PIPES,
-                    filterX, filterY,
-                    2*pipeWidth, 0,
-                    filterWidth, filterHeight,
-                    spriteWidth, spriteHeight);
+            drawSprite(guiGraphics, Sprite.FILTER, filterX, filterY);
 
             guiGraphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
             RenderSystem.disableBlend();
+
         }else if (progress <= 90){ // 80-90% WATER PIPE (+ FILTER - FULL SWEAT PIPE)
             float localProgress = (progress - 80) / 10.0f;
 
             // "REMOVE" SWEAT PIPE SMOOTHLY
-            int sweatFilledHeight = (int) (pipeHeight * (1.0f - localProgress)); // reverse
-            int sweatPipeOffset = pipeHeight - sweatFilledHeight;
-            if (sweatFilledHeight > 0) {
-                guiGraphics.blit(PIPES,
-                        sweatPipeX, sweatPipeY + sweatPipeOffset,
-                        0, sweatPipeOffset,
-                        pipeWidth, sweatFilledHeight,
-                        spriteWidth, spriteHeight);
-            }
+            drawSpritePartialVertical(guiGraphics, Sprite.FILTER_SWEAT_PIPE, sweatPipeX, sweatPipeY, 1.0F - localProgress, true);
 
             // FILTER
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             GuiUtils.setHexColor(guiGraphics, 0x8DCBDC);
 
-            guiGraphics.blit(PIPES,
-                    filterX, filterY,
-                    2*pipeWidth, 0,
-                    filterWidth, filterHeight,
-                    spriteWidth, spriteHeight);
+            drawSprite(guiGraphics, Sprite.FILTER, filterX, filterY);
 
             guiGraphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
             RenderSystem.disableBlend();
 
             // WATER PIPE
-            int waterFilledHeight = (int) (pipeHeight * localProgress);
-            if (waterFilledHeight > 0) {
-                guiGraphics.blit(PIPES,
-                        waterPipeX, waterPipeY,
-                        pipeWidth, 0,
-                        pipeWidth, waterFilledHeight,
-                        spriteWidth, spriteHeight);
-            }
+            drawSpritePartialVertical(guiGraphics, Sprite.FILTER_WATER_PIPE, waterPipeX, waterPipeY, localProgress, false);
+
         }else{ // 90-100 // "REMOVE" WATER PIPE AND FILTER SMOOTHLY
-            // WATER PIPE
             float localProgress = (progress - 90) / 10.0f;
-            int waterFilledHeight = (int) (pipeHeight * (1.0f - localProgress)); // reverse
-            int waterPipeOffset = pipeHeight - waterFilledHeight;
-            if (waterFilledHeight > 0) {
-                guiGraphics.blit(PIPES,
-                        waterPipeX, waterPipeY + waterPipeOffset,
-                        pipeWidth, waterPipeOffset,
-                        pipeWidth, waterFilledHeight,
-                        spriteWidth, spriteHeight);
-            }
+
+            // WATER PIPE
+            drawSpritePartialVertical(guiGraphics, Sprite.FILTER_WATER_PIPE, waterPipeX, waterPipeY, 1.0f - localProgress, true);
+
 
             // FILTER (BLUE TO WHITE)
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             GuiUtils.setInterpolatedColor(guiGraphics, 0x8DCBDC, 0xFFFFFF, localProgress);
 
-            guiGraphics.blit(PIPES,
-                    filterX, filterY,
-                    2*pipeWidth, 0,
-                    filterWidth, filterHeight,
-                    spriteWidth, spriteHeight);
+            drawSprite(guiGraphics, Sprite.FILTER, filterX, filterY);
 
             guiGraphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
             RenderSystem.disableBlend();
         }
 
         // FILTER TOOLTIP
-        if (mouseX >= filterX - 2 && mouseX <= filterX - 2 + filterWidth + 4 &&
-                mouseY >= filterY - 2 && mouseY <= filterY - 2 + filterHeight + 4) {
+        if (mouseX >= filterX - 2 && mouseX <= filterX - 2 + Sprite.FILTER.width + 4 &&
+                mouseY >= filterY - 2 && mouseY <= filterY - 2 + Sprite.FILTER.height + 4) {
 
             Style style;
             if (progress <= 20){
@@ -466,32 +451,27 @@ public class StillsuitScreen extends Screen {
     }
 
     private void drawStillsuitToBodyWater(GuiGraphics guiGraphics, float progress){
-        int longWaterPipeX = leftPos + 132;
-        int longWaterPipeY = topPos + 48;
+        int drinkWaterPipeX = leftPos + 132;
+        int drinkWaterPipeY = topPos + 48;
 
         if (progress <= 50){ // 0-50% MAKE IT FULL
             float localProgress = progress / 50.0f;
-            int waterFilledHeight = (int) (longPipeHeight * localProgress);
-            int waterPipeOffset = longPipeHeight - waterFilledHeight;
-            if (waterFilledHeight > 0) {
-                guiGraphics.blit(PIPES,
-                        longWaterPipeX, longWaterPipeY + waterPipeOffset,
-                        2*pipeWidth + filterWidth, waterPipeOffset,
-                        longPipeWidth, waterFilledHeight,
-                        spriteWidth, spriteHeight);
-            }
+
+            drawSpritePartialVertical(guiGraphics, Sprite.DRINK_WATER_PIPE, drinkWaterPipeX, drinkWaterPipeY, localProgress, true);
         }else{ // 50-100% START REMOVING
             float localProgress = (progress - 50) / 50.0f;
-            int waterFilledHeight = (int) (longPipeHeight * (1.0f - localProgress));
-            if (waterFilledHeight > 0) {
-                guiGraphics.blit(PIPES,
-                        longWaterPipeX, longWaterPipeY,
-                        2*pipeWidth + filterWidth, 0,
-                        longPipeWidth, waterFilledHeight,
-                        spriteWidth, spriteHeight);
-            }
+
+            drawSpritePartialVertical(guiGraphics, Sprite.DRINK_WATER_PIPE, drinkWaterPipeX, drinkWaterPipeY, 1.0f - localProgress, false);
         }
     }
+
+
+
+
+
+
+
+
 
 
     @Override
@@ -517,16 +497,19 @@ public class StillsuitScreen extends Screen {
 
 
 
+
+
+
     // STATS PANEL
     private void toggleStatsPanel(){
         isStatsOpen = !isStatsOpen;
         this.init(); // restart with correct (leftPos) calculations
     }
-    public class StatsPanel{
-        private final StillsuitScreen parent;
+    public static class StatsPanel{
+        private final StillsuitDiagnosticScreen parent;
         private int leftPos, topPos;
 
-        public StatsPanel(StillsuitScreen parent){
+        public StatsPanel(StillsuitDiagnosticScreen parent){
             this.parent = parent;
         }
 
@@ -537,8 +520,7 @@ public class StillsuitScreen extends Screen {
 
         public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick){
             // BACKGROUND
-            RenderSystem.setShaderTexture(0, STATS_BACKGROUND);
-            guiGraphics.blit(STATS_BACKGROUND, this.leftPos, this.topPos, 0, 0, statsBackgroundWidth, statsBackgroundHeight, statsBackgroundWidth, statsBackgroundHeight);
+            drawSprite(guiGraphics, Sprite.STATS_GUI, this.leftPos, this.topPos);
 
             assert parent.minecraft != null;
             Player player = parent.minecraft.player;
@@ -549,7 +531,7 @@ public class StillsuitScreen extends Screen {
             player.getCapability(ModCapabilities.PLAYER_THIRST).ifPresent(thirst -> {
                 if (thirst instanceof ThirstData thirstData) {
                     // STATS
-                    int middleX = this.leftPos + statsBackgroundWidth / 2;
+                    int middleX = this.leftPos + Sprite.STATS_GUI.width / 2;
                     GuiUtils.drawCenteredStringWithLabel(guiGraphics, parent.font, Component.translatable("screen.duned.stillsuit_diagnostic.stats"), GuiUtils.TitleLabel, middleX, this.topPos + 12, 0, 0, 0, 0, 0x000000);
 
                     int waterStored = StillsuitUtils.getTotalWaterStored(player);

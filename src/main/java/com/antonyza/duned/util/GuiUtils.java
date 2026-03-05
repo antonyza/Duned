@@ -33,34 +33,11 @@ public class GuiUtils {
     public static final ResourceLocation HALF_FULL_SWEAT = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/sweat_half_full.png");
     public static final ResourceLocation HALF_SWEAT_THIRST = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/halfthirst_halfsweat.png");
 
-    public static final ResourceLocation SWEAT_EVAPORATION_STEAM = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/sweat_evaporation_steam.png");
-
     public static final ResourceLocation NEGATIVE_FULL_THIRST = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/negative_thirst_full.png");
     public static final ResourceLocation NEGATIVE_HALF_FULL_THIRST = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/negative_thirst_half_full.png");
     public static final ResourceLocation NEGATIVE_THIRST_POSITIVE_THIRST = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/halfthirst_halfnegativethirst.png");
     public static final ResourceLocation HALF_SWEAT_NEGATIVE_THIRST = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/halfnegativethirst_halfsweat.png");
 
-
-    // Sprites
-    public enum Sprites {
-        // STILLSUIT DIAGNOSTICS
-        STILLSUIT_DIAGNOSTICS_GUI(0, 0, 176, 176);
-
-
-
-
-        public final int u;
-        public final int v;
-        public final int width;
-        public final int height;
-
-        Sprites(int u, int v, int width, int height){
-            this.u = u;
-            this.v = v;
-            this.width = width;
-            this.height = height;
-        }
-    }
 
 
     // Labels
