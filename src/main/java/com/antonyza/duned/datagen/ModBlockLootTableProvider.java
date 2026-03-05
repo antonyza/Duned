@@ -51,6 +51,7 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
                 )
         );
         this.add(ModBlocks.CAMPFIRE_POT.get(), this::createCampfirePotTable);
+        this.dropSelf(ModBlocks.STILLSUIT_UPGRADER.get());
 
     }
 

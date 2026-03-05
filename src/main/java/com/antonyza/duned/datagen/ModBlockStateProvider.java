@@ -121,6 +121,11 @@ public class ModBlockStateProvider extends BlockStateProvider {
                     .condition(CampfirePotBlock.LIT, false)
                     .end();
         }
+
+
+        // STILLSUIT UPGRADER
+        ModelFile stillsuitUpgrader = new ModelFile.UncheckedModelFile(modLoc("block/stillsuit_upgrader"));
+        horizontalBlock(ModBlocks.STILLSUIT_UPGRADER.get(), stillsuitUpgrader);
     }
 
 

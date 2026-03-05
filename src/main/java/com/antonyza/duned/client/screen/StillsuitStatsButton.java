@@ -1,18 +1,13 @@
-package com.antonyza.duned.client;
+package com.antonyza.duned.client.screen;
 
 import com.antonyza.duned.DunedMod;
-import com.antonyza.duned.config.DunedClientConfig;
-import com.antonyza.duned.util.StillsuitUtils;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ImageButton;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;

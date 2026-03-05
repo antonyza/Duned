@@ -1,4 +1,4 @@
-package com.antonyza.duned.client;
+package com.antonyza.duned.client.screen;
 
 import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.config.DunedClientConfig;

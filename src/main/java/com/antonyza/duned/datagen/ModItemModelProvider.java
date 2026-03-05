@@ -34,6 +34,8 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleItem(ModItems.STILLSUIT_HELMET);
         simpleItem(ModItems.STILLSUIT_TEMPLATE);
 
+        simpleBlockItem(ModBlocks.STILLSUIT_UPGRADER);
+
 
         // 2 LAYER TEXTURE ITEMS
         withExistingParent(ModItems.SWEAT_BUCKET.getId().getPath(), mcLoc("item/generated"))
@@ -63,5 +65,11 @@ public class ModItemModelProvider extends ItemModelProvider {
         String path = block.getId().getPath();
 
         return withExistingParent(path, mcLoc("item/generated")).texture("layer0", modLoc("item/" + path));
+    }
+
+    private ItemModelBuilder simpleBlockItem(RegistryObject<Block> block){
+        String path = block.getId().getPath();
+
+        return withExistingParent(path, modLoc("block/" + path));
     }
 }

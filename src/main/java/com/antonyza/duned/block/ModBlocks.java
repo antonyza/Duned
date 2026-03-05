@@ -40,7 +40,8 @@ public class ModBlocks {
     public static final RegistryObject<Block> CAMPFIRE_POT = BLOCKS.register("campfire_pot",
             () -> new CampfirePotBlock(BlockBehaviour.Properties.copy(Blocks.CAMPFIRE).noOcclusion()));
 
-
+    public static final RegistryObject<Block> STILLSUIT_UPGRADER = registerBlockAndItem("stillsuit_upgrader",
+            () -> new StillsuitUpgraderBlock(BlockBehaviour.Properties.copy(Blocks.STONE_BRICKS).noOcclusion()));
 
 
 

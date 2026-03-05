@@ -40,6 +40,29 @@ public class GuiUtils {
     public static final ResourceLocation NEGATIVE_THIRST_POSITIVE_THIRST = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/halfthirst_halfnegativethirst.png");
     public static final ResourceLocation HALF_SWEAT_NEGATIVE_THIRST = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/thirst/halfnegativethirst_halfsweat.png");
 
+
+    // Sprites
+    public enum Sprites {
+        // STILLSUIT DIAGNOSTICS
+        STILLSUIT_DIAGNOSTICS_GUI(0, 0, 176, 176);
+
+
+
+
+        public final int u;
+        public final int v;
+        public final int width;
+        public final int height;
+
+        Sprites(int u, int v, int width, int height){
+            this.u = u;
+            this.v = v;
+            this.width = width;
+            this.height = height;
+        }
+    }
+
+
     // Labels
     public static class Label{
         public final ResourceLocation texture;
@@ -60,6 +83,7 @@ public class GuiUtils {
         }
     }
     public static final Label TitleLabel = new Label(ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/screen/title_label.png"));
+
 
 
 

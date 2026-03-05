@@ -1,4 +1,4 @@
-package com.antonyza.duned.client;
+package com.antonyza.duned.client.screen;
 
 import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.capabilities.ModCapabilities;
@@ -28,8 +28,6 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
-
-import java.util.concurrent.atomic.AtomicBoolean;
 
 public class StillsuitScreen extends Screen {
     private static final ResourceLocation DIAGNOSTICS_BACKGROUND = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/screen/stillsuit_diagnostics_gui.png");

@@ -2,8 +2,8 @@ package com.antonyza.duned.event.stillsuit;
 
 import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.client.KeyBinding;
-import com.antonyza.duned.client.StillsuitButton;
-import com.antonyza.duned.client.StillsuitScreen;
+import com.antonyza.duned.client.screen.StillsuitButton;
+import com.antonyza.duned.client.screen.StillsuitScreen;
 import com.antonyza.duned.client.StillsuitTooltipData;
 import com.antonyza.duned.config.DunedClientConfig;
 import com.antonyza.duned.util.StillsuitUtils;
@@ -11,7 +11,6 @@ import com.mojang.datafixers.util.Either;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -26,7 +25,6 @@ import net.minecraftforge.fml.common.Mod;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @Mod.EventBusSubscriber(modid = DunedMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class ClientEvents {
