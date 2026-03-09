@@ -26,6 +26,7 @@ public class DunedConfig {
     public static ForgeConfigSpec.DoubleValue SPICY_POT_SPEEDUP;
     public static ForgeConfigSpec.ConfigValue<Integer> SPICY_CAMPFIRE_BURN_TIME;
     public static ForgeConfigSpec.ConfigValue<Boolean> OXIDIZE_SPICE_IN_CREATIVE;
+    public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_UPGRADER_TIME;
 
     static {
         // THIRST
@@ -50,7 +51,7 @@ public class DunedConfig {
         // STILLSUIT
         BUILDER.push("Stillsuit");
 
-        BUILDER.push("Mechanics");
+        BUILDER.push("Armor");
         SWEAT_PROCESS_TIME = BUILDER.comment("Default time in seconds that a stillsuit takes to process a sweat bar into water (retention process). Recommended that it set less than the sweat evaporation time for correct game behavior.").defineInRange("sweatProcessTime", 50, 0, Integer.MAX_VALUE);
         STILLSUIT_DRINK_TIME = BUILDER.comment("Time in seconds that is needed to transfer (drink) water from the stillsuit to the player.").defineInRange("stillsuitDrinkTime", 1, 0, Integer.MAX_VALUE);
         STILLSUIT_RETENTION_PERCENTAGE = BUILDER.comment
@@ -98,6 +99,10 @@ public class DunedConfig {
                         "minecraft:netherite|0.75",
                         "minecraft:turtle|0.5"
                 ), entry -> entry instanceof String && ((String)entry).contains("|"));
+        BUILDER.pop();
+
+        BUILDER.push("Upgrader");
+            STILLSUIT_UPGRADER_TIME = BUILDER.comment("Time in seconds that it takes to upgrade a stillsuit (in a stillsuit upgrader) with an upgrade.").defineInRange("stillsuit_upgrader_time", 20, 0, Integer.MAX_VALUE);
         BUILDER.pop();
 
         BUILDER.pop();

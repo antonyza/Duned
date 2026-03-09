@@ -4,6 +4,7 @@ import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.datagen.ModTags;
 import com.antonyza.duned.item.custom.StillsuitArmorItem;
+import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.Objects;
 
 public class StillsuitUtils {
     // COUNT ARMOR
@@ -131,11 +133,10 @@ public class StillsuitUtils {
 
     @Nullable
     public static CompoundTag getStillsuitTag(ItemStack stack){ // FOR GETTERS
-        CompoundTag tag = stack.getTag();
-        if (tag != null && tag.contains(STILLSUIT_NBT)){
-            return tag.getCompound(STILLSUIT_NBT);
-        }
-        return null;
+        if (!isStillsuit(stack)) return null;
+
+        assert stack.getTag() != null;
+        return stack.getTag().getCompound(STILLSUIT_NBT);
     }
 
     private static CompoundTag getOrCreateStillsuitTag(ItemStack stack){ // FOR SETTERS
@@ -379,7 +380,7 @@ public class StillsuitUtils {
 
 
 
-    // STILLSUIT BUILDER
+    // STILLSUIT BUILDER (turning to stillsuit + upgrades)
     public static UpgradeBuilder makeStillsuit(ItemStack stack){
         return new UpgradeBuilder(stack);
     }
@@ -395,33 +396,81 @@ public class StillsuitUtils {
         }
     }
 
+
+    public static final String STILLSUIT_UPGRADES_NBT = "upgrades";
+    @Nullable
+    public static CompoundTag getStillsuitUpgradesTag(ItemStack stack){ // FOR GETTERS
+        return hasStillsuitUpgradesTag(stack) ? Objects.requireNonNull(getStillsuitTag(stack)).getCompound(STILLSUIT_UPGRADES_NBT) : null;
+    }
+
+    @Nullable
+    public static CompoundTag getOrCreateStillsuitUpgradesTag(ItemStack stack){
+        if (hasStillsuitUpgradesTag(stack)) return getStillsuitUpgradesTag(stack); // get if it exists
+
+        // else create if its a stillsuit
+        CompoundTag stillsuitTag = getStillsuitTag(stack);
+        if (stillsuitTag == null) return null;
+
+        CompoundTag upgradesTag = new CompoundTag();
+        stillsuitTag.put(STILLSUIT_NBT, upgradesTag);
+        return upgradesTag;
+    }
+
+    public static boolean hasStillsuitUpgradesTag(ItemStack stack){
+        CompoundTag stillsuitTag = getStillsuitTag(stack);
+        return stillsuitTag != null && stillsuitTag.contains(STILLSUIT_UPGRADES_NBT);
+    }
+
+
+    public static boolean canUpgradeStillsuit(ItemStack stillsuit, ItemStack upgrade){
+        if (!isStillsuit(stillsuit) || !StillsuitUpgradeItem.isUpgradeItem(upgrade)){
+            return false;
+        }
+
+        // Do not downgrade
+        CompoundTag upgradesTag = getStillsuitUpgradesTag(stillsuit);
+        if (upgradesTag != null) {
+            StillsuitUpgradeItem upgradeItem = (StillsuitUpgradeItem) upgrade.getItem();
+            if (upgradesTag.contains(upgradeItem.type.nbtKey)) {
+                int currentTier = upgradesTag.getInt(upgradeItem.type.nbtKey);
+                return upgradeItem.tier.ordinal() > currentTier;
+            }
+        }
+        return true; // doesnt have any upgrades if null or doesnt contain specific nbt key
+    }
+    public static void setUpgrade(ItemStack stillsuit, ItemStack upgrade){
+        CompoundTag upgradesTag = getOrCreateStillsuitUpgradesTag(stillsuit);
+        if (upgradesTag == null) return;
+
+        StillsuitUpgradeItem upgradeItem = (StillsuitUpgradeItem) upgrade.getItem();
+        upgradesTag.putInt(upgradeItem.type.nbtKey, upgradeItem.tier.ordinal());
+    }
+
     public static class UpgradeBuilder{
         private final ItemStack stack;
-        private final boolean isValid;
 
         private UpgradeBuilder(ItemStack stack){
             this.stack = stack;
-            this.isValid = canBecomeStillsuit(stack);
-            if (isValid) getOrCreateStillsuitTag(stack);
+            if (canBecomeStillsuit(stack)) getOrCreateStillsuitTag(stack); // Turn to stillsuit with nbt tag
         }
 
         public UpgradeBuilder withRetentionPercentage(int percentage){
-            if (isValid) setRetentionPercentage(stack, percentage);
+            setRetentionPercentage(stack, percentage); // Setters wont set anything if item stack wasnt able to turn into a stillsuit
             return this;
         }
 
         public UpgradeBuilder withTimeReduction(int timeReduction){
-            if (isValid) setTimeReduction(stack, timeReduction);
+            setTimeReduction(stack, timeReduction);
             return this;
         }
 
         public UpgradeBuilder withCapacity(int capacity){
-            if (isValid) setCapacity(stack, capacity);
+            setCapacity(stack, capacity);
             return this;
         }
 
         public UpgradeBuilder withWaterStored(int waterStored){
-            if (isValid) setWaterStored(stack, waterStored);
+            setWaterStored(stack, waterStored);
             return this;
         }
     }

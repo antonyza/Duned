@@ -33,6 +33,11 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleItem(ModItems.STILLSUIT_CHESTPLATE);
         simpleItem(ModItems.STILLSUIT_HELMET);
         simpleItem(ModItems.STILLSUIT_TEMPLATE);
+        simpleItem(ModItems.STILLSUIT_UPGRADE_TEMPLATE);
+        simpleItem(ModItems.STILLSUIT_UPGRADE_PERCENTAGE_IRON);
+        simpleItem(ModItems.STILLSUIT_UPGRADE_PERCENTAGE_GOLD);
+        simpleItem(ModItems.STILLSUIT_UPGRADE_PERCENTAGE_DIAMOND);
+        simpleItem(ModItems.STILLSUIT_UPGRADE_PERCENTAGE_NETHERITE);
 
         simpleBlockItem(ModBlocks.STILLSUIT_UPGRADER);
 

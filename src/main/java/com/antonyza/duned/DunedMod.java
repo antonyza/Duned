@@ -2,6 +2,7 @@ package com.antonyza.duned;
 
 import com.antonyza.duned.block.entity.ModBlockEntities;
 import com.antonyza.duned.block.ModBlocks;
+import com.antonyza.duned.client.screen.StillsuitUpgraderScreen;
 import com.antonyza.duned.config.Drinkables;
 import com.antonyza.duned.config.DunedClientConfig;
 import com.antonyza.duned.config.DunedConfig;
@@ -9,10 +10,13 @@ import com.antonyza.duned.effect.ModEffects;
 import com.antonyza.duned.item.ModCreativeTabs;
 import com.antonyza.duned.item.ModFluids;
 import com.antonyza.duned.item.ModItems;
+import com.antonyza.duned.menu.ModMenuTypes;
+import com.antonyza.duned.menu.StillsuitUpgraderMenu;
 import com.antonyza.duned.network.ModMessages;
 import com.antonyza.duned.particle.ModParticles;
 import com.antonyza.duned.recipe.ModRecipes;
 import com.mojang.logging.LogUtils;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -42,6 +46,7 @@ public class DunedMod
         ModItems.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModBlockEntities.register(modEventBus);
+        ModMenuTypes.register(modEventBus);
         ModRecipes.register(modEventBus);
         ModFluids.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
@@ -56,7 +61,12 @@ public class DunedMod
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
-        event.enqueueWork(ModMessages::register);
+        event.enqueueWork(() -> {
+            ModMessages.register();
+            MenuScreens.<StillsuitUpgraderMenu, StillsuitUpgraderScreen>register(
+                    ModMenuTypes.STILLSUIT_UPGRADER_MENU.get(),
+                    StillsuitUpgraderScreen::new);
+        });
     }
 
 

@@ -29,6 +29,11 @@ public class ModCreativeTabs {
                         output.accept(ModItems.STILLSUIT_BOOTS.get());
                         output.accept(ModItems.STILLSUIT_TEMPLATE.get());
                         output.accept(ModBlocks.STILLSUIT_UPGRADER.get());
+                        output.accept(ModItems.STILLSUIT_UPGRADE_TEMPLATE.get());
+                        output.accept(ModItems.STILLSUIT_UPGRADE_PERCENTAGE_IRON.get());
+                        output.accept(ModItems.STILLSUIT_UPGRADE_PERCENTAGE_GOLD.get());
+                        output.accept(ModItems.STILLSUIT_UPGRADE_PERCENTAGE_DIAMOND.get());
+                        output.accept(ModItems.STILLSUIT_UPGRADE_PERCENTAGE_NETHERITE.get());
                         output.accept(ModItems.SWEAT_BUCKET.get());
                         output.accept(ModBlocks.SPICY_CAMPFIRE.get());
                         output.accept(ModBlocks.BOILING_POT.get());

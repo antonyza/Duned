@@ -1,10 +1,7 @@
 package com.antonyza.duned.item;
 
 import com.antonyza.duned.DunedMod;
-import com.antonyza.duned.item.custom.BoiledWaterBottle;
-import com.antonyza.duned.item.custom.SpiceMelange;
-import com.antonyza.duned.item.custom.StillsuitArmorItem;
-import com.antonyza.duned.item.custom.StillsuitSmithingTemplateItem;
+import com.antonyza.duned.item.custom.*;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.material.Fluids;
@@ -42,6 +39,22 @@ public class ModItems {
 
     public static final RegistryObject<Item> STILLSUIT_TEMPLATE = ITEMS.register("stillsuit_template",
             StillsuitSmithingTemplateItem::new);
+    public static final RegistryObject<Item> STILLSUIT_UPGRADE_TEMPLATE = ITEMS.register("stillsuit_upgrade_template",
+            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(16), StillsuitUpgradeItem.Type.TEMPLATE, StillsuitUpgradeItem.Tier.NONE));
+
+    // STILLSUIT UPGRADES
+    public static final RegistryObject<Item> STILLSUIT_UPGRADE_PERCENTAGE_IRON = ITEMS.register("stillsuit_upgrade_percentage_iron",
+            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(16), StillsuitUpgradeItem.Type.RETENTION_PERCENTAGE, StillsuitUpgradeItem.Tier.IRON));
+    public static final RegistryObject<Item> STILLSUIT_UPGRADE_PERCENTAGE_GOLD = ITEMS.register("stillsuit_upgrade_percentage_gold",
+            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(16), StillsuitUpgradeItem.Type.RETENTION_PERCENTAGE, StillsuitUpgradeItem.Tier.GOLD));
+    public static final RegistryObject<Item> STILLSUIT_UPGRADE_PERCENTAGE_DIAMOND = ITEMS.register("stillsuit_upgrade_percentage_diamond",
+            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(16), StillsuitUpgradeItem.Type.RETENTION_PERCENTAGE, StillsuitUpgradeItem.Tier.DIAMOND));
+    public static final RegistryObject<Item> STILLSUIT_UPGRADE_PERCENTAGE_NETHERITE = ITEMS.register("stillsuit_upgrade_percentage_netherite",
+            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(16), StillsuitUpgradeItem.Type.RETENTION_PERCENTAGE, StillsuitUpgradeItem.Tier.NETHERITE));
+
+
+
+
 
     public static final RegistryObject<Item> SWEAT_BUCKET = ITEMS.register("sweat_bucket",
             () -> new BucketItem(ModFluids.SWEAT_SOURCE, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));

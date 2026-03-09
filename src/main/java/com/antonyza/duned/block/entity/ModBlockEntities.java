@@ -21,6 +21,10 @@ public class ModBlockEntities {
             BLOCK_ENTITIES.register("spicy_campfire_pot_be", () ->
                     BlockEntityType.Builder.of(CampfirePotBlockEntity::new, ModBlocks.CAMPFIRE_POT.get()).build((Type<?>) null));
 
+    public static final RegistryObject<BlockEntityType<StillsuitUpgraderBlockEntity>> STILLSUIT_UPGRADER_BE =
+            BLOCK_ENTITIES.register("stillsuit_upgrader_be", () ->
+                    BlockEntityType.Builder.of(StillsuitUpgraderBlockEntity::new, ModBlocks.STILLSUIT_UPGRADER.get()).build((Type<?>) null));
+
     public static void register(IEventBus eventBus){
         BLOCK_ENTITIES.register(eventBus);
     }
