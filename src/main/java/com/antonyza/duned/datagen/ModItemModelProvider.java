@@ -38,6 +38,15 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleItem(ModItems.STILLSUIT_UPGRADE_PERCENTAGE_GOLD);
         simpleItem(ModItems.STILLSUIT_UPGRADE_PERCENTAGE_DIAMOND);
         simpleItem(ModItems.STILLSUIT_UPGRADE_PERCENTAGE_NETHERITE);
+        simpleItem(ModItems.STILLSUIT_UPGRADE_WATER_CAPACITY_IRON);
+        simpleItem(ModItems.STILLSUIT_UPGRADE_WATER_CAPACITY_GOLD);
+        simpleItem(ModItems.STILLSUIT_UPGRADE_WATER_CAPACITY_DIAMOND);
+        simpleItem(ModItems.STILLSUIT_UPGRADE_WATER_CAPACITY_NETHERITE);
+        simpleItem(ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_IRON);
+        simpleItem(ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_GOLD);
+        simpleItem(ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_DIAMOND);
+        simpleItem(ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_NETHERITE);
+
 
         simpleBlockItem(ModBlocks.STILLSUIT_UPGRADER);
 

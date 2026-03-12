@@ -41,27 +41,29 @@ public class GuiUtils {
 
 
     // Labels
-    public static class Label{
-        public final ResourceLocation texture;
+    public static final ResourceLocation LABELS_TEXTURE = ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/screen/labels.png");
+    public enum Label{
+        TITLE_LABEL(0, 0),
+        DUNE_LABEL(0, 16);
+
         public final int iconWidth;
         public final int iconHeight;
         public final int borderWidth;
         public final int borderHeight;
-
-        private Label(ResourceLocation labelTexture, int iconWidth, int iconHeight, int borderWidth, int borderHeight) {
-            this.texture = labelTexture;
+        public final int u;
+        public final int v;
+        Label(int iconWidth, int iconHeight, int borderWidth, int borderHeight, int u, int v) {
             this.iconWidth = iconWidth;
             this.iconHeight = iconHeight;
             this.borderWidth = borderWidth;
             this.borderHeight = borderHeight;
+            this.u = u;
+            this.v = v;
         }
-        private Label(ResourceLocation labelTexture) { // Default
-            this(labelTexture, 16, 16, 2, 2);
+        Label(int u, int v) { // Default
+            this(16, 16, 2, 2, u, v);
         }
     }
-    public static final Label TitleLabel = new Label(ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "textures/gui/screen/title_label.png"));
-
-
 
 
 
@@ -124,12 +126,13 @@ public class GuiUtils {
         int labelY = textY - padY - label.borderHeight + offsetY;
 
         // Draw label
-        guiGraphics.blitNineSliced(label.texture,
+        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        guiGraphics.blitNineSliced(LABELS_TEXTURE,
                 labelX, labelY,
                 labelWidth, labelHeight,
-                label.borderWidth, label.borderHeight,
+                label.borderWidth, label.borderHeight, label.borderWidth, label.borderHeight,
                 label.iconWidth, label.iconHeight,
-                0, 0);
+                label.u, label.v);
 
         // Draw text inside
         guiGraphics.drawString(font, text, textX, textY, color, false);
@@ -170,12 +173,13 @@ public class GuiUtils {
         int labelX = textX - padX - label.borderWidth + offsetX;
         int labelY = textY - padY - label.borderHeight + offsetY;
 
-        guiGraphics.blitNineSliced(label.texture,
+        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        guiGraphics.blitNineSliced(LABELS_TEXTURE,
                 labelX, labelY,
                 labelWidth, labelHeight,
-                label.borderWidth, label.borderHeight,
+                label.borderWidth, label.borderHeight, label.borderWidth, label.borderHeight,
                 label.iconWidth, label.iconHeight,
-                0, 0);
+                label.u, label.v);
 
         // Loop through lines
         int currentY = textY;
@@ -205,7 +209,13 @@ public class GuiUtils {
         int labelX = x - (labelWidth / 2) + labelOffsetX;
         int labelY = y - (labelHeight / 2) + labelOffsetY;
 
-        guiGraphics.blitNineSliced(label.texture, labelX, labelY, labelWidth, labelHeight, label.borderWidth, label.borderHeight, label.iconWidth, label.iconHeight, 0, 0);
+        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        guiGraphics.blitNineSliced(LABELS_TEXTURE,
+                labelX, labelY,
+                labelWidth, labelHeight,
+                label.borderWidth, label.borderHeight, label.borderWidth, label.borderHeight,
+                label.iconWidth, label.iconHeight,
+                label.u, label.v);
 
         int currentY = y - (totalTextHeight / 2) + 1;
         for (FormattedCharSequence line : lines) {

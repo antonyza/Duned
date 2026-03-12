@@ -1,7 +1,11 @@
 package com.antonyza.duned.item.custom;
 
+import com.antonyza.duned.DunedMod;
+import com.antonyza.duned.util.StillsuitUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -13,17 +17,21 @@ import java.util.List;
 
 public class StillsuitUpgradeItem extends Item {
     public enum Type{
-        RETENTION_PERCENTAGE("tooltip.duned.stillsuit_upgrade.retention_percentage", "retention_percentage", ChatFormatting.AQUA),
-        TIME_REDUCTION("tooltip.duned.stillsuit_upgrade.time_reduction", "time_reduction", ChatFormatting.YELLOW),
-        WATER_CAPACITY("tooltip.duned.stillsuit_upgrade.water_capacity", "water_capacity", ChatFormatting.DARK_AQUA),
-        TEMPLATE("tooltip.duned.stillsuit_upgrade.template", "", ChatFormatting.GRAY);
+        RETENTION_PERCENTAGE("tooltip.duned.stillsuit_upgrade.retention_percentage", "retention_percentage", "%", ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "item/empty_slot_percentage"), ChatFormatting.AQUA),
+        TIME_REDUCTION("tooltip.duned.stillsuit_upgrade.time_reduction", "time_reduction", "s", ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "item/empty_slot_time_reduction"), ChatFormatting.YELLOW),
+        WATER_CAPACITY("tooltip.duned.stillsuit_upgrade.water_capacity", "water_capacity", "mL", ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "item/empty_slot_capacity"), ChatFormatting.DARK_AQUA),
+        TEMPLATE("tooltip.duned.stillsuit_upgrade.template", "", "", ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "item/empty_slot_stillsuit_upgrade"), ChatFormatting.GRAY);
 
         public final String translationKey;
         public final String nbtKey;
+        public final String unit;
+        public final ResourceLocation emptyTexture;
         public final ChatFormatting color;
-        Type(String translationKey, String nbtKey, ChatFormatting color) {
+        Type(String translationKey, String nbtKey, String unit, ResourceLocation emptyTexture, ChatFormatting color) {
             this.translationKey = translationKey;
             this.nbtKey = nbtKey;
+            this.unit = unit;
+            this.emptyTexture = emptyTexture;
             this.color = color;
         }
     }
@@ -57,16 +65,6 @@ public class StillsuitUpgradeItem extends Item {
         return !stack.isEmpty() && stack.getItem() instanceof StillsuitUpgradeItem upgradeItem && upgradeItem.type != Type.TEMPLATE;
     }
 
-    // Tier difference between items upgrade1 and upgrade2
-    // Returns positive integer if upgrade1 is a higher tier than upgrade2, 0 if same tier, negative else
-    // Returns -1000 if either item is not an upgrade item
-    public static int tierDifference(ItemStack upgrade1, ItemStack upgrade2){
-        if (!isUpgradeItem(upgrade1) || !isUpgradeItem(upgrade2)) return -1000;
-
-        StillsuitUpgradeItem item1 = (StillsuitUpgradeItem) upgrade1.getItem();
-        StillsuitUpgradeItem item2 = (StillsuitUpgradeItem) upgrade2.getItem();
-        return item1.tier.ordinal() - item2.tier.ordinal();
-    }
 
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltipComponents, @NotNull TooltipFlag isAdvanced) {
@@ -74,7 +72,13 @@ public class StillsuitUpgradeItem extends Item {
         if (this.tier != Tier.NONE) {
             tooltipComponents.add(Component.empty());
             tooltipComponents.add(Component.translatable("tooltip.duned.stillsuit_upgrade.tier").append(Component.literal(":")).withStyle(ChatFormatting.GRAY));
-            tooltipComponents.add(Component.literal(" ").append(Component.translatable(this.tier.translationKey).withStyle(this.tier.color)));
+
+            // upgrade value
+            int upgradeValue = StillsuitUtils.getUpgradeValue(this.type, this.tier);
+            MutableComponent tierText = Component.literal(" ").append(Component.translatable(this.tier.translationKey)); // name
+            String sign = this.type == Type.TIME_REDUCTION ? "-" : "+"; // sign
+            tierText.append(Component.literal(" (" + sign + upgradeValue + this.type.unit + ")")); // value
+            tooltipComponents.add(tierText.withStyle(this.tier.color));
         }
 
         super.appendHoverText(stack, level, tooltipComponents, isAdvanced);

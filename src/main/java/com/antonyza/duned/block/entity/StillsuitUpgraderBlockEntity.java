@@ -10,11 +10,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -30,7 +34,11 @@ public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuPro
         protected void onContentsChanged(int slot) {
             setChanged();
             if (level != null && !level.isClientSide) {
-                level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
+                level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3); // for rendering armor on block
+            }
+
+            if (slot == 0 || slot == 1){ // Reset upgrade ticks if armor/upgrade changed midway
+                StillsuitUpgraderBlockEntity.this.resetUpgradeTicks();
             }
         }
 
@@ -38,17 +46,19 @@ public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuPro
         public boolean isItemValid(int slot, @NotNull ItemStack stack){
             if (slot == 0){
                 return StillsuitUtils.isStillsuit(stack);
-            }else{
+            }else if (slot == 1){
                 return StillsuitUpgradeItem.isUpgradeItem(stack);
+            }else{
+                return false; // preview slots
             }
         }
 
         @Override
         public int getSlotLimit(int slot){
-            if (slot == 0){
+            if (slot == 0 || slot == 1){
                 return 1;
             }else{
-                return 1;
+                return 0; // preview slots
             }
         }
     };
@@ -93,16 +103,26 @@ public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuPro
             if (be.upgradeTicks >= DunedConfig.STILLSUIT_UPGRADER_TIME.get() * 20){
                 be.upgradeTicks = 0;
 
+                // get old upgrade
+                StillsuitUpgradeItem newUpgradeItem = (StillsuitUpgradeItem) upgrade.getItem();
+                StillsuitUpgradeItem.Type type = newUpgradeItem.type;
+                ItemStack oldUpgradeStack = StillsuitUtils.createUpgradeStack(type, StillsuitUtils.getUpgradeTier(stillsuit, type));
+
+                // set new upgrade
                 StillsuitUtils.setUpgrade(stillsuit, upgrade);
                 upgrade.shrink(1);
                 be.getItemHandler().setStackInSlot(1, upgrade);
+
+                // move old upgrade to upgrade slot
+                if (!oldUpgradeStack.isEmpty()){
+                    be.getItemHandler().setStackInSlot(1, oldUpgradeStack);
+                }
+
+                level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.5F, 1.0F);
             }
             be.setChanged();
         }else{
-            if (be.upgradeTicks > 0){
-                be.upgradeTicks = 0;
-                be.setChanged();
-            }
+            be.resetUpgradeTicks();
         }
     }
 
@@ -110,9 +130,17 @@ public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuPro
         return this.itemHandler;
     }
 
+    public void resetUpgradeTicks(){
+        if (upgradeTicks > 0){
+            upgradeTicks = 0;
+            setChanged();
+        }
+    }
+
     @Override
     public void saveAdditional(CompoundTag tag){
         tag.put("inventory", itemHandler.serializeNBT());
+        tag.putInt("upgradeTicks", upgradeTicks);
         super.saveAdditional(tag);
     }
 
@@ -120,6 +148,7 @@ public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuPro
     public void load(@NotNull CompoundTag tag){
         super.load(tag);
         itemHandler.deserializeNBT(tag.getCompound("inventory"));
+        upgradeTicks = tag.getInt("upgradeTicks");
     }
 
     @Override

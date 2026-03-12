@@ -3,15 +3,18 @@ package com.antonyza.duned.menu;
 import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.block.ModBlocks;
 import com.antonyza.duned.block.entity.StillsuitUpgraderBlockEntity;
+import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
 import com.antonyza.duned.util.StillsuitUtils;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.SlotItemHandler;
@@ -82,14 +85,14 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
         this.addSlot(new UpgradeInsertionSlot(this.blockEntity.getItemHandler(), 1, 107, 75));
 
         // UPGRADES
-        this.addSlot(new PreviewSlot(this.blockEntity.getItemHandler(), 2, 53, 28));
-        this.addSlot(new PreviewSlot(this.blockEntity.getItemHandler(), 3, 71, 28));
-        this.addSlot(new PreviewSlot(this.blockEntity.getItemHandler(), 4, 53, 46));
-        this.addSlot(new PreviewSlot(this.blockEntity.getItemHandler(), 5, 71, 46));
+        this.addSlot(new UpgradePreviewSlot(StillsuitUpgradeItem.Type.RETENTION_PERCENTAGE, this.blockEntity.getItemHandler(), 2, 53, 28));
+        this.addSlot(new UpgradePreviewSlot(StillsuitUpgradeItem.Type.TIME_REDUCTION, this.blockEntity.getItemHandler(), 3, 71, 28));
+        this.addSlot(new UpgradePreviewSlot(StillsuitUpgradeItem.Type.WATER_CAPACITY, this.blockEntity.getItemHandler(), 4, 53, 46));
+        this.addSlot(new UpgradePreviewSlot(StillsuitUpgradeItem.Type.TEMPLATE, this.blockEntity.getItemHandler(), 5, 71, 46));
 
         // ATTACHMENTS
-        this.addSlot(new PreviewSlot(this.blockEntity.getItemHandler(), 6, 152, 28));
-        this.addSlot(new PreviewSlot(this.blockEntity.getItemHandler(), 7, 152, 46));
+        //this.addSlot(new PreviewSlot(this.blockEntity.getItemHandler(), 6, 152, 28));
+        //this.addSlot(new PreviewSlot(this.blockEntity.getItemHandler(), 7, 152, 46));
     }
     private void addPlayerArmorSlots(Inventory inventory) {
         for (int row = 0; row < 4; row++) {
@@ -253,13 +256,16 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
 
         @Override
         public Pair<ResourceLocation, ResourceLocation> getNoItemIcon(){
-            return Pair.of(InventoryMenu.BLOCK_ATLAS, ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "item/empty_slot_stillsuit_upgrade"));
+            return Pair.of(InventoryMenu.BLOCK_ATLAS, StillsuitUpgradeItem.Type.TEMPLATE.emptyTexture);
         }
     }
 
-    private class PreviewSlot extends SlotItemHandler {
-        public PreviewSlot(IItemHandler itemHandler, int index, int xPosition, int yPosition) {
+    private class UpgradePreviewSlot extends SlotItemHandler {
+        StillsuitUpgradeItem.Type type;
+
+        public UpgradePreviewSlot(StillsuitUpgradeItem.Type type, IItemHandler itemHandler, int index, int xPosition, int yPosition) {
             super(itemHandler, index, xPosition, yPosition);
+            this.type = type;
         }
 
         @Override
@@ -270,6 +276,47 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
         @Override
         public boolean mayPlace(@NotNull ItemStack stack){
             return false;
+        }
+
+        @Override
+        public boolean mayPickup(Player player){
+            return true;
+        }
+
+        @Override
+        public boolean hasItem(){
+            return !getItem().isEmpty();
+        }
+
+        @Override
+        public void set(@NotNull ItemStack stack){
+            // empty
+        }
+
+        @Override
+        public @NotNull ItemStack remove(int amount){
+            return getItem();
+        }
+
+        @Override
+        public @NotNull ItemStack getItem(){
+            ItemStack stillsuit = StillsuitUpgraderMenu.this.getUpgraderSlotStack(0);
+            return StillsuitUtils.createUpgradeStack(type, StillsuitUtils.getUpgradeTier(stillsuit, type));
+        }
+
+        @Override
+        public void onTake(@NotNull Player player, @NotNull ItemStack stack){
+            ItemStack stillsuit = StillsuitUpgraderMenu.this.getUpgraderSlotStack(0);
+            StillsuitUtils.removeUpgrade(stillsuit, type);
+            StillsuitUpgraderMenu.this.blockEntity.setChanged();
+            player.playSound(SoundEvents.ITEM_FRAME_REMOVE_ITEM, 1.0f, 1.0f);
+            super.onTake(player, stack);
+        }
+
+        @Override
+        public Pair<ResourceLocation, ResourceLocation> getNoItemIcon(){
+            if (type != StillsuitUpgradeItem.Type.TEMPLATE) return Pair.of(InventoryMenu.BLOCK_ATLAS, type.emptyTexture);
+            return super.getNoItemIcon();
         }
     }
 }

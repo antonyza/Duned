@@ -2,6 +2,7 @@ package com.antonyza.duned.client.screen;
 
 import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.config.DunedConfig;
+import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
 import com.antonyza.duned.menu.StillsuitUpgraderMenu;
 import com.antonyza.duned.util.GuiUtils;
 import com.antonyza.duned.util.StillsuitUtils;
@@ -11,6 +12,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CyclingSlotBackground;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -26,7 +28,8 @@ public class StillsuitUpgraderScreen extends AbstractContainerScreen<StillsuitUp
     public enum Sprite {
         MAIN_GUI(0, 0, 220, 186),
         UPGRADES_GUI(0, 186, 134, 69),
-        PROGRESS_HAMMER(220, 0, 16, 16);
+        PROGRESS_HAMMER(220, 0, 14, 14),
+        ERROR_HAMMER(234, 0, 14, 14);
 
 
         public final int u, v, width, height;
@@ -48,8 +51,6 @@ public class StillsuitUpgraderScreen extends AbstractContainerScreen<StillsuitUp
             InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS
     );
     private final CyclingSlotBackground cyclingArmorIcon;
-
-
 
     public StillsuitUpgraderScreen(StillsuitUpgraderMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -90,21 +91,31 @@ public class StillsuitUpgraderScreen extends AbstractContainerScreen<StillsuitUp
         if (this.menu.hasStillsuitInserted()){
             drawSprite(guiGraphics, Sprite.UPGRADES_GUI, this.leftPos + 48, this.topPos + 23);
 
-            // PROGRESS HAMMER
-            int upgradeTicks = this.menu.getData().get(0);
-            int maxTicks = DunedConfig.STILLSUIT_UPGRADER_TIME.get() * 20;
-            if (maxTicks == 0) maxTicks = 1;
-            float progress = (float)upgradeTicks / (float)maxTicks;
-            if (progress > 0){
-                int height = Sprite.PROGRESS_HAMMER.height;
-                int pixels = (int) (progress * height);
-                int offset = height - pixels;
+            // UPGRADES/ATTACHMENTS TEXT
+            GuiUtils.drawCenteredStringWithLabel(guiGraphics, this.font, Component.translatable("tooltip.duned.stillsuit_upgrader.upgrades").withStyle(ChatFormatting.BLACK), GuiUtils.Label.DUNE_LABEL, this.leftPos + 70, this.topPos + 72, -1, -1, 0, 0, 0xFFFFFF);
+            GuiUtils.drawCenteredStringWithLabel(guiGraphics, this.font, Component.translatable("tooltip.duned.stillsuit_upgrader.attachments").withStyle(ChatFormatting.BLACK), GuiUtils.Label.DUNE_LABEL, this.leftPos + 160, this.topPos + 72, -1, -1, 0, 0, 0xFFFFFF);
 
-                guiGraphics.blit(TEXTURE, this.leftPos + 107, this.topPos + 56 + offset,
-                        Sprite.PROGRESS_HAMMER.u, Sprite.PROGRESS_HAMMER.v + offset,
-                        Sprite.PROGRESS_HAMMER.width, pixels,
-                        TEXTURE_WIDTH, TEXTURE_HEIGHT);
+
+            // HAMMER
+            ItemStack stillsuit = this.menu.getUpgraderSlotStack(0);
+            ItemStack upgrade = this.menu.getUpgraderSlotStack(1);
+            if (StillsuitUtils.canUpgradeStillsuit(stillsuit, upgrade)){
+                renderHammerProgress(guiGraphics, mouseX, mouseY);
+            }else if (!upgrade.isEmpty()){
+                drawSprite(guiGraphics, Sprite.ERROR_HAMMER, this.leftPos + 108, this.topPos + 57);
+
+                MutableComponent tooltip = Component.empty();
+                if (StillsuitUpgradeItem.isUpgradeItem(upgrade)){
+                    tooltip.append(Component.translatable("tooltip.duned.stillsuit_upgrader.error_higher_tier")).withStyle(ChatFormatting.RED);
+                }else{
+                    tooltip.append(Component.translatable("tooltip.duned.stillsuit_upgrader.error_not_upgrade_item")).withStyle(ChatFormatting.DARK_RED);
+                }
+                if (mouseX >= this.leftPos + 108 && mouseX <= this.leftPos + 108 + Sprite.ERROR_HAMMER.width
+                        && mouseY >= this.topPos + 57 && mouseY <= this.topPos + 57 + Sprite.ERROR_HAMMER.height){
+                    guiGraphics.renderTooltip(this.font,  tooltip, mouseX, mouseY);
+                }
             }
+
         }else{
             GuiUtils.drawCenteredStringNoShadow(guiGraphics, this.font, Component.translatable("screen.duned.stillsuit_upgrader.insert_stillsuit").withStyle(ChatFormatting.BLACK), this.leftPos + 116, this.topPos + 70, 0xFFFFFF);
         }
@@ -113,13 +124,14 @@ public class StillsuitUpgraderScreen extends AbstractContainerScreen<StillsuitUp
     @Override
     public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick){
         renderBackground(guiGraphics);
+
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         renderTooltip(guiGraphics, mouseX, mouseY);
     }
 
     @Override
     protected void renderLabels(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        GuiUtils.drawCenteredStringWithLabel(guiGraphics, this.font, this.title, GuiUtils.TitleLabel, titleLabelX, titleLabelY, 0, 0, 0, 0, 0x000000);
+        GuiUtils.drawCenteredStringWithLabel(guiGraphics, this.font, this.title, GuiUtils.Label.TITLE_LABEL, titleLabelX, titleLabelY, 0, 0, 0, 0, 0x000000);
         guiGraphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 4210752, false);
     }
 
@@ -132,6 +144,23 @@ public class StillsuitUpgraderScreen extends AbstractContainerScreen<StillsuitUp
             if (this.hoveredSlot.index == this.menu.UPGRADER_START + 1 && this.hoveredSlot.isActive()){
                 guiGraphics.renderTooltip(this.font, Component.translatable("tooltip.duned.insert_stillsuit_upgrade"), mouseX, mouseY);
             }
+        }
+    }
+
+    public void renderHammerProgress(GuiGraphics guiGraphics, int mouseX, int mouseY){
+        int upgradeTicks = this.menu.getData().get(0);
+        int maxTicks = DunedConfig.STILLSUIT_UPGRADER_TIME.get() * 20;
+        if (maxTicks == 0) maxTicks = 1;
+        float progress = (float)upgradeTicks / (float)maxTicks;
+        if (progress > 0){
+            int height = Sprite.PROGRESS_HAMMER.height;
+            int pixels = (int) (progress * height);
+            int offset = height - pixels;
+
+            guiGraphics.blit(TEXTURE, this.leftPos + 108, this.topPos + 57 + offset,
+                    Sprite.PROGRESS_HAMMER.u, Sprite.PROGRESS_HAMMER.v + offset,
+                    Sprite.PROGRESS_HAMMER.width, pixels,
+                    TEXTURE_WIDTH, TEXTURE_HEIGHT);
         }
     }
 }

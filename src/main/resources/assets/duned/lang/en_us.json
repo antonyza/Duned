@@ -51,6 +51,14 @@
   "item.duned.stillsuit_upgrade_percentage_gold": "Stillsuit Upgrade",
   "item.duned.stillsuit_upgrade_percentage_diamond": "Stillsuit Upgrade",
   "item.duned.stillsuit_upgrade_percentage_netherite": "Stillsuit Upgrade",
+  "item.duned.stillsuit_upgrade_water_capacity_iron": "Stillsuit Upgrade",
+  "item.duned.stillsuit_upgrade_water_capacity_gold": "Stillsuit Upgrade",
+  "item.duned.stillsuit_upgrade_water_capacity_diamond": "Stillsuit Upgrade",
+  "item.duned.stillsuit_upgrade_water_capacity_netherite": "Stillsuit Upgrade",
+  "item.duned.stillsuit_upgrade_time_reduction_iron": "Stillsuit Upgrade",
+  "item.duned.stillsuit_upgrade_time_reduction_gold": "Stillsuit Upgrade",
+  "item.duned.stillsuit_upgrade_time_reduction_diamond": "Stillsuit Upgrade",
+  "item.duned.stillsuit_upgrade_time_reduction_netherite": "Stillsuit Upgrade",
   "item.duned.stillsuit_upgrade_template": "Stillsuit Upgrade",
   "tooltip.duned.is_stillsuit": "STILLSUIT ARMOR",
   "tooltip.duned.boiling_pot.boiled": "Full (Boiled)",
@@ -63,5 +71,9 @@
   "tooltip.duned.stillsuit_upgrade.tier.diamond": "Diamond",
   "tooltip.duned.stillsuit_upgrade.tier.netherite": "Netherite",
   "tooltip.duned.insert_stillsuit_upgrade": "Add stillsuit upgrade",
-  "tooltip.duned.stillsuit_upgrade.tier": "Tier"
+  "tooltip.duned.stillsuit_upgrade.tier": "Tier",
+  "tooltip.duned.stillsuit_upgrader.error_higher_tier": "Higher upgrade tier installed!",
+  "tooltip.duned.stillsuit_upgrader.error_not_upgrade_item": "Not a valid upgrade item!",
+  "tooltip.duned.stillsuit_upgrader.upgrades": "Upgrades",
+  "tooltip.duned.stillsuit_upgrader.attachments": "Att/ments"
 }

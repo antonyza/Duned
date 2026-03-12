@@ -34,6 +34,14 @@ public class ModCreativeTabs {
                         output.accept(ModItems.STILLSUIT_UPGRADE_PERCENTAGE_GOLD.get());
                         output.accept(ModItems.STILLSUIT_UPGRADE_PERCENTAGE_DIAMOND.get());
                         output.accept(ModItems.STILLSUIT_UPGRADE_PERCENTAGE_NETHERITE.get());
+                        output.accept(ModItems.STILLSUIT_UPGRADE_WATER_CAPACITY_IRON.get());
+                        output.accept(ModItems.STILLSUIT_UPGRADE_WATER_CAPACITY_GOLD.get());
+                        output.accept(ModItems.STILLSUIT_UPGRADE_WATER_CAPACITY_DIAMOND.get());
+                        output.accept(ModItems.STILLSUIT_UPGRADE_WATER_CAPACITY_NETHERITE.get());
+                        output.accept(ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_IRON.get());
+                        output.accept(ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_GOLD.get());
+                        output.accept(ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_DIAMOND.get());
+                        output.accept(ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_NETHERITE.get());
                         output.accept(ModItems.SWEAT_BUCKET.get());
                         output.accept(ModBlocks.SPICY_CAMPFIRE.get());
                         output.accept(ModBlocks.BOILING_POT.get());

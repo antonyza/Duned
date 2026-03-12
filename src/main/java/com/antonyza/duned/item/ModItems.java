@@ -44,17 +44,31 @@ public class ModItems {
 
     // STILLSUIT UPGRADES
     public static final RegistryObject<Item> STILLSUIT_UPGRADE_PERCENTAGE_IRON = ITEMS.register("stillsuit_upgrade_percentage_iron",
-            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(16), StillsuitUpgradeItem.Type.RETENTION_PERCENTAGE, StillsuitUpgradeItem.Tier.IRON));
+            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(4), StillsuitUpgradeItem.Type.RETENTION_PERCENTAGE, StillsuitUpgradeItem.Tier.IRON));
     public static final RegistryObject<Item> STILLSUIT_UPGRADE_PERCENTAGE_GOLD = ITEMS.register("stillsuit_upgrade_percentage_gold",
-            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(16), StillsuitUpgradeItem.Type.RETENTION_PERCENTAGE, StillsuitUpgradeItem.Tier.GOLD));
+            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(4), StillsuitUpgradeItem.Type.RETENTION_PERCENTAGE, StillsuitUpgradeItem.Tier.GOLD));
     public static final RegistryObject<Item> STILLSUIT_UPGRADE_PERCENTAGE_DIAMOND = ITEMS.register("stillsuit_upgrade_percentage_diamond",
-            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(16), StillsuitUpgradeItem.Type.RETENTION_PERCENTAGE, StillsuitUpgradeItem.Tier.DIAMOND));
+            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(4), StillsuitUpgradeItem.Type.RETENTION_PERCENTAGE, StillsuitUpgradeItem.Tier.DIAMOND));
     public static final RegistryObject<Item> STILLSUIT_UPGRADE_PERCENTAGE_NETHERITE = ITEMS.register("stillsuit_upgrade_percentage_netherite",
-            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(16), StillsuitUpgradeItem.Type.RETENTION_PERCENTAGE, StillsuitUpgradeItem.Tier.NETHERITE));
+            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(4), StillsuitUpgradeItem.Type.RETENTION_PERCENTAGE, StillsuitUpgradeItem.Tier.NETHERITE));
 
+    public static final RegistryObject<Item> STILLSUIT_UPGRADE_WATER_CAPACITY_IRON = ITEMS.register("stillsuit_upgrade_water_capacity_iron",
+            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(4), StillsuitUpgradeItem.Type.WATER_CAPACITY, StillsuitUpgradeItem.Tier.IRON));
+    public static final RegistryObject<Item> STILLSUIT_UPGRADE_WATER_CAPACITY_GOLD = ITEMS.register("stillsuit_upgrade_water_capacity_gold",
+            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(4), StillsuitUpgradeItem.Type.WATER_CAPACITY, StillsuitUpgradeItem.Tier.GOLD));
+    public static final RegistryObject<Item> STILLSUIT_UPGRADE_WATER_CAPACITY_DIAMOND = ITEMS.register("stillsuit_upgrade_water_capacity_diamond",
+            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(4), StillsuitUpgradeItem.Type.WATER_CAPACITY, StillsuitUpgradeItem.Tier.DIAMOND));
+    public static final RegistryObject<Item> STILLSUIT_UPGRADE_WATER_CAPACITY_NETHERITE = ITEMS.register("stillsuit_upgrade_water_capacity_netherite",
+            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(4), StillsuitUpgradeItem.Type.WATER_CAPACITY, StillsuitUpgradeItem.Tier.NETHERITE));
 
-
-
+    public static final RegistryObject<Item> STILLSUIT_UPGRADE_TIME_REDUCTION_IRON = ITEMS.register("stillsuit_upgrade_time_reduction_iron",
+            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(4), StillsuitUpgradeItem.Type.TIME_REDUCTION, StillsuitUpgradeItem.Tier.IRON));
+    public static final RegistryObject<Item> STILLSUIT_UPGRADE_TIME_REDUCTION_GOLD = ITEMS.register("stillsuit_upgrade_time_reduction_gold",
+            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(4), StillsuitUpgradeItem.Type.TIME_REDUCTION, StillsuitUpgradeItem.Tier.GOLD));
+    public static final RegistryObject<Item> STILLSUIT_UPGRADE_TIME_REDUCTION_DIAMOND = ITEMS.register("stillsuit_upgrade_time_reduction_diamond",
+            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(4), StillsuitUpgradeItem.Type.TIME_REDUCTION, StillsuitUpgradeItem.Tier.DIAMOND));
+    public static final RegistryObject<Item> STILLSUIT_UPGRADE_TIME_REDUCTION_NETHERITE = ITEMS.register("stillsuit_upgrade_time_reduction_netherite",
+            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(4), StillsuitUpgradeItem.Type.TIME_REDUCTION, StillsuitUpgradeItem.Tier.NETHERITE));
 
     public static final RegistryObject<Item> SWEAT_BUCKET = ITEMS.register("sweat_bucket",
             () -> new BucketItem(ModFluids.SWEAT_SOURCE, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));

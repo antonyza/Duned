@@ -183,14 +183,14 @@ public class StillsuitDiagnosticScreen extends Screen {
 
         // TITLE
         int middleX = this.leftPos + Sprite.MAIN_GUI.width / 2;
-        GuiUtils.drawCenteredStringWithLabel(guiGraphics, this.font, this.title, GuiUtils.TitleLabel, middleX, this.topPos + 12, 0, 0, 0, 0, 0x000000);
+        GuiUtils.drawCenteredStringWithLabel(guiGraphics, this.font, this.title, GuiUtils.Label.TITLE_LABEL, middleX, this.topPos + 12, 0, 0, 0, 0, 0x000000);
 
 
         // ENSURE THAT PLAYER IS WEARING STILLSUIT ARMOR
         assert this.minecraft != null;
         Player player = this.minecraft.player;
         if (player == null || !StillsuitUtils.isWearingAnyStillsuitArmor(player)) {
-            GuiUtils.drawCenteredStringWithLabel(guiGraphics, this.font, Component.translatable("screen.duned.stillsuit_diagnostic.error"), GuiUtils.TitleLabel, middleX, this.topPos + 30, 0, 0, 0, 0, 0xB71C1C);
+            GuiUtils.drawCenteredStringWithLabel(guiGraphics, this.font, Component.translatable("screen.duned.stillsuit_diagnostic.error"), GuiUtils.Label.TITLE_LABEL, middleX, this.topPos + 30, 0, 0, 0, 0, 0xB71C1C);
             guiGraphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
             return;
         }
@@ -204,9 +204,9 @@ public class StillsuitDiagnosticScreen extends Screen {
                 int waterStored = StillsuitUtils.getTotalWaterStored(player);
 
                 // LABELS
-                GuiUtils.drawCenteredStringWithLabel(guiGraphics, this.font, Component.translatable("screen.duned.stillsuit_diagnostic.body"), GuiUtils.TitleLabel, middleX, this.topPos + 30, 0, 0, 0, 0, 0x000000);
+                GuiUtils.drawCenteredStringWithLabel(guiGraphics, this.font, Component.translatable("screen.duned.stillsuit_diagnostic.body"), GuiUtils.Label.TITLE_LABEL, middleX, this.topPos + 30, 0, 0, 0, 0, 0x000000);
                 GuiUtils.drawCenteredThirstAndSweatBars(guiGraphics, thirstLevel, sweatLevel, middleX, this.topPos + 45);
-                GuiUtils.drawCenteredStringWithLabel(guiGraphics, this.font, Component.translatable("screen.duned.stillsuit_diagnostic.stillsuit_water"), GuiUtils.TitleLabel, middleX, this.topPos + 121, 0, 0, 0, 0, 0x000000);
+                GuiUtils.drawCenteredStringWithLabel(guiGraphics, this.font, Component.translatable("screen.duned.stillsuit_diagnostic.stillsuit_water"), GuiUtils.Label.TITLE_LABEL, middleX, this.topPos + 121, 0, 0, 0, 0, 0x000000);
 
                 // STILLSUIT WATER WITH TOOLTIP
                 if (waterStored > 0) {
@@ -532,7 +532,7 @@ public class StillsuitDiagnosticScreen extends Screen {
                 if (thirst instanceof ThirstData thirstData) {
                     // STATS
                     int middleX = this.leftPos + Sprite.STATS_GUI.width / 2;
-                    GuiUtils.drawCenteredStringWithLabel(guiGraphics, parent.font, Component.translatable("screen.duned.stillsuit_diagnostic.stats"), GuiUtils.TitleLabel, middleX, this.topPos + 12, 0, 0, 0, 0, 0x000000);
+                    GuiUtils.drawCenteredStringWithLabel(guiGraphics, parent.font, Component.translatable("screen.duned.stillsuit_diagnostic.stats"), GuiUtils.Label.TITLE_LABEL, middleX, this.topPos + 12, 0, 0, 0, 0, 0x000000);
 
                     int waterStored = StillsuitUtils.getTotalWaterStored(player);
                     int capacity = StillsuitUtils.getTotalCapacity(player);
@@ -550,7 +550,7 @@ public class StillsuitDiagnosticScreen extends Screen {
                     GuiUtils.drawCenteredStringNoShadow(guiGraphics, parent.font, Component.literal(retentionTime + "s (from " + defaultRetentionTime + "s)").withStyle(ChatFormatting.YELLOW), middleX, this.topPos + 63 + parent.font.lineHeight, 0x000000);
 
                     // SWEAT (RETENTION) PROCESS
-                    GuiUtils.drawCenteredLinesWithLabel(guiGraphics, parent.font, Component.literal("Retention\nProcess"), GuiUtils.TitleLabel, middleX, this.topPos + 93, 0, 0, 0, 0, 0x000000);
+                    GuiUtils.drawCenteredLinesWithLabel(guiGraphics, parent.font, Component.literal("Retention\nProcess"), GuiUtils.Label.TITLE_LABEL, middleX, this.topPos + 93, 0, 0, 0, 0, 0x000000);
 
                     StillsuitProcess.Status sweatProcessStatus = thirstData.getStillsuitProcess().getSweatProcessStatus();
                     Component processStatus;

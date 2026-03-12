@@ -12,6 +12,9 @@ public class DunedConfig {
     public static ForgeConfigSpec.ConfigValue<List<? extends Integer>> STILLSUIT_RETENTION_TIME;
     public static ForgeConfigSpec.ConfigValue<List<? extends Integer>> STILLSUIT_WATER_CAPACITY;
     public static ForgeConfigSpec.ConfigValue<List<? extends String>> UPGRADED_VANILLA_STILLSUITS_NERF;
+    public static ForgeConfigSpec.ConfigValue<List<? extends Integer>> STILLSUIT_RETENTION_PERCENTAGE_UPGRADES;
+    public static ForgeConfigSpec.ConfigValue<List<? extends Integer>> STILLSUIT_RETENTION_TIME_UPGRADES;
+    public static ForgeConfigSpec.ConfigValue<List<? extends Integer>> STILLSUIT_WATER_CAPACITY_UPGRADES;
     public static ForgeConfigSpec.ConfigValue<Integer> SWEAT_EVAPORATION_TIME;
     public static ForgeConfigSpec.ConfigValue<Integer> SWEAT_PROCESS_TIME;
     public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_DRINK_TIME;
@@ -66,7 +69,7 @@ public class DunedConfig {
                 ), entry-> entry instanceof Integer && (Integer) entry >= 0 && (Integer) entry <= 100);
         STILLSUIT_RETENTION_TIME = BUILDER.comment
                         ("Default retention process time reduction in seconds (upon the default sweat process time above) for each original Stillsuit Armor piece worn.",
-                                "Sum of values should not exceed the default process time for correct game behavior.",
+                                "Sum of values should not exceed the default sweat process time for correct game behavior.",
                                 "(Order: Helmet-Chestplate-Leggings-Boots)")
                 .defineList("stillsuitRetentionTime", List.of(
                         5,
@@ -86,9 +89,9 @@ public class DunedConfig {
                 ), entry -> entry instanceof Integer && (Integer) entry >= 0);
         UPGRADED_VANILLA_STILLSUITS_NERF = BUILDER.comment
                         ("Factor by which a non-stillsuit armor, upgraded to a stillsuit, has its above stats reduced.",
-                                "Range should be 0.0 - 1.0 (e.g. 0.2 is 80% less of all the above stats).",
+                                "Range should be 0.0 - 1.0 (e.g. 0.2 * (above stats)).",
                                 "Format: 'modid:material|factor' ('default' is for unspecified armors)",
-                                "(Make sure to add any other stillsuit-upgradeable armors to the CAN_BECOME_STILLSUIT tag to work)")
+                                "(Make sure to add any other stillsuit-upgradeable armors to the CAN_BECOME_STILLSUIT tag)")
                 .defineList("upgradedStillsuitFactorReduction", List.of(
                         "default|0.2",
                         "minecraft:leather|0.6",
@@ -103,6 +106,35 @@ public class DunedConfig {
 
         BUILDER.push("Upgrader");
             STILLSUIT_UPGRADER_TIME = BUILDER.comment("Time in seconds that it takes to upgrade a stillsuit (in a stillsuit upgrader) with an upgrade.").defineInRange("stillsuit_upgrader_time", 20, 0, Integer.MAX_VALUE);
+            STILLSUIT_RETENTION_PERCENTAGE_UPGRADES = BUILDER.comment(
+                    "Retention percentage that gets added to a stillsuit armor (base% + upgrade%) for each upgrade tier.",
+                                "Range should be 0 - 100.",
+                                "(Order: Iron-Gold-Diamond-Netherite")
+                            .defineList("stillsuitRetentionPercentageUpgrades", List.of(
+                                    2,
+                                    4,
+                                    7,
+                                    10
+                            ), entry -> entry instanceof Integer && (Integer) entry >= 0 && (Integer) entry <= 100);
+            STILLSUIT_RETENTION_TIME_UPGRADES = BUILDER.comment(
+                            "Time reduction, in seconds, that gets added to a stillsuit armor (base(sec) - upgrade(sec)) for each upgrade tier.",
+                            "(Order: Iron-Gold-Diamond-Netherite")
+                    .defineList("stillsuitRetentionTimeUpgrades", List.of(
+                            1,
+                            2,
+                            3,
+                            5
+                    ), entry -> entry instanceof Integer && (Integer) entry >= 0);
+            STILLSUIT_WATER_CAPACITY_UPGRADES = BUILDER.comment(
+                            "Water capacity, in mL, that gets added to a stillsuit armor (base(mL) + upgrade(mL)) for each upgrade tier.",
+                            "Resulting time reduction should not exceed sweat process time.",
+                            "(Order: Iron-Gold-Diamond-Netherite")
+                    .defineList("stillsuitWaterCapacityUpgrades", List.of(
+                            250,
+                            500,
+                            750,
+                            1000
+                    ), entry -> entry instanceof Integer && (Integer) entry >= 0);
         BUILDER.pop();
 
         BUILDER.pop();

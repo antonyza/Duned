@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
@@ -59,6 +60,20 @@ public class StillsuitUpgraderBlock extends BaseEntityBlock {
     }
 
 
+
+    @Override
+    public void onRemove(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState newState, boolean isMoving) {
+        if (!state.is(newState.getBlock())){
+            BlockEntity blockEntity = level.getBlockEntity(pos);
+            if (blockEntity instanceof StillsuitUpgraderBlockEntity) {
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), ((StillsuitUpgraderBlockEntity) blockEntity).getItemHandler().getStackInSlot(0));
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), ((StillsuitUpgraderBlockEntity) blockEntity).getItemHandler().getStackInSlot(1));
+
+                level.updateNeighbourForOutputSignal(pos, this);
+            }
+            super.onRemove(state, level, pos, newState, isMoving);
+        }
+    }
 
     @Nullable
     @Override
