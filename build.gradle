@@ -121,6 +121,15 @@ repositories {
         url = "https://maven.blamejared.com/"
     }
 
+    // WTHIT
+    maven {
+        url "https://maven2.bai.lol"
+        content {
+            includeGroup "lol.bai"
+            includeGroup "mcp.mobius.waila"
+        }
+    }
+
     // MIXIN REPOSITORY
     maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
 }
@@ -142,6 +151,11 @@ dependencies {
 
     // FARMERS DELIGHT DEPENDENCY
     implementation fg.deobf("curse.maven:farmers-delight-398521:6917255")
+
+    // WTHIT
+    compileOnly fg.deobf("mcp.mobius.waila:wthit-api:forge-8.21.0")
+    runtimeOnly fg.deobf("mcp.mobius.waila:wthit:forge-8.21.0")
+    runtimeOnly fg.deobf("lol.bai:badpackets:forge-0.4.3")
 
     // MIXIN ANNOTATION PROCESSOR
     annotationProcessor "org.spongepowered:mixin:0.8.5:processor"

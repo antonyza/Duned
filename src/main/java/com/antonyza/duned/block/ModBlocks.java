@@ -37,7 +37,7 @@ public class ModBlocks {
                     .noOcclusion()
                     .sound(SoundType.LANTERN)));
 
-    public static final RegistryObject<Block> CAMPFIRE_POT = BLOCKS.register("campfire_pot",
+    public static final RegistryObject<Block> CAMPFIRE_POT = registerBlockAndItem("campfire_pot",
             () -> new CampfirePotBlock(BlockBehaviour.Properties.copy(Blocks.CAMPFIRE).noOcclusion()));
 
     public static final RegistryObject<Block> STILLSUIT_UPGRADER = registerBlockAndItem("stillsuit_upgrader",

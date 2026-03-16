@@ -36,7 +36,7 @@ public class CampfirePotBlockEntity extends BlockEntity {
             if (be.burnTicks > 0) {
                 be.burnTicks--;
                 if (be.burnTicks % 20 == 0) {
-                    be.setChanged();
+                    be.markUpdated();
                 }
             }else{
                 level.blockEvent(pos, state.getBlock(), 1, 0);  // burn out event
@@ -132,6 +132,10 @@ public class CampfirePotBlockEntity extends BlockEntity {
         return this.boilTicks >= getTotalBoilTicks(state);
     }
 
+    public int getBoilTicks(){
+        return this.boilTicks;
+    }
+
     public float getBoilingProgress(BlockState state){
         if (!state.hasProperty(CampfirePotBlock.SPICY_FIRE)) return 0.0f;
         return GeneralUtils.capInside(0.0f, (float)boilTicks/(float)getTotalBoilTicks(state), 1.0f);
@@ -169,7 +173,7 @@ public class CampfirePotBlockEntity extends BlockEntity {
 
     public void refreshBurnTime(){
         this.burnTicks = SpicyCampfireBlockEntity.getMaxBurnTicks();
-        this.setChanged();
+        this.markUpdated();
     }
 
     public int getBurnTicks(){
@@ -177,7 +181,7 @@ public class CampfirePotBlockEntity extends BlockEntity {
     }
     public void setBurnTicks(int burnTicks){
         this.burnTicks = GeneralUtils.capInside(0, burnTicks, SpicyCampfireBlockEntity.getMaxBurnTicks());
-        this.setChanged();
+        this.markUpdated();
     }
 
     @Override

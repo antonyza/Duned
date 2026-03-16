@@ -3,6 +3,7 @@ package com.antonyza.duned.block.entity;
 import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
 import com.antonyza.duned.menu.StillsuitUpgraderMenu;
+import com.antonyza.duned.util.GeneralUtils;
 import com.antonyza.duned.util.StillsuitUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -26,8 +27,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.core.animatable.GeoAnimatable;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.*;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
+import software.bernie.geckolib.util.RenderUtils;
 
-public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuProvider {
+public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuProvider, GeoBlockEntity {
 
     private final ItemStackHandler itemHandler = new ItemStackHandler(8){
         @Override
@@ -64,6 +72,7 @@ public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuPro
     };
     private int upgradeTicks = 0;
     protected final ContainerData data;
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     public StillsuitUpgraderBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.STILLSUIT_UPGRADER_BE.get(), pos, state);
@@ -136,6 +145,23 @@ public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuPro
             setChanged();
         }
     }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "upgrader_controller", 0, this::predicate));
+    }
+
+    private <T extends GeoAnimatable> PlayState predicate(AnimationState<T> tAnimationState){
+        tAnimationState.getController().setAnimation(RawAnimation.begin().then("rods", Animation.LoopType.LOOP));
+        return PlayState.CONTINUE;
+    }
+
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache(){
+        return this.cache;
+    }
+
 
     @Override
     public void saveAdditional(CompoundTag tag){

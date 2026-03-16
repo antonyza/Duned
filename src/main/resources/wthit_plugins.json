@@ -1,0 +1,7 @@
+{
+  "duned:plugin": {
+    "entrypoints": {
+      "client": "com.antonyza.duned.plugin.wthit.WTHITClientPlugin"
+    }
+  }
+}

@@ -35,7 +35,7 @@ public class SpicyCampfireBlockEntity extends CampfireBlockEntity {
         if (be.burnTicks > 0) {
             be.burnTicks--;
             if (be.burnTicks % 20 == 0) {
-                be.setChanged();
+                be.markUpdated();
             }
         }else{
             level.blockEvent(pos, state.getBlock(), 1, 0);
@@ -69,9 +69,17 @@ public class SpicyCampfireBlockEntity extends CampfireBlockEntity {
         }
     }
 
+    private void markUpdated() {
+        this.setChanged();
+        if (this.level != null) {
+            this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 3);
+            this.level.updateNeighbourForOutputSignal(this.getBlockPos(), this.getBlockState().getBlock());
+        }
+    }
+
     public void refreshBurnTime(){
         this.burnTicks = getMaxBurnTicks();
-        this.setChanged();
+        this.markUpdated();
     }
 
     public int getBurnTicks(){
@@ -82,12 +90,12 @@ public class SpicyCampfireBlockEntity extends CampfireBlockEntity {
     }
     public void setBurnTicks(int burnTicks){
         this.burnTicks = GeneralUtils.capInside(0, burnTicks, getMaxBurnTicks());
-        this.setChanged();
+        this.markUpdated();
     }
 
     @Override
     public void dowse() {
-        burnTicks = 0;
+        setBurnTicks(0);
         super.dowse();
     }
 

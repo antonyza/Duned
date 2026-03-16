@@ -10,6 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.client.model.generators.ItemModelBuilder;
 import net.minecraftforge.client.model.generators.ItemModelProvider;
+import net.minecraftforge.client.model.generators.ModelFile;
 import net.minecraftforge.client.model.generators.loaders.CompositeModelBuilder;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.registries.RegistryObject;
@@ -64,6 +65,10 @@ public class ModItemModelProvider extends ItemModelProvider {
                 .predicate(ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "water_level"), 1)
                 .model(getExistingFile(modLoc("item/boiling_pot_water")))
                 .end();
+
+        // CAMPFIRE POT
+        getBuilder(ModBlocks.CAMPFIRE_POT.getId().getPath())
+                .parent(new ModelFile.UncheckedModelFile(modLoc("block/vanilla_campfire_pot_off")));
     }
 
 

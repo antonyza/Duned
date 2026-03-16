@@ -3,7 +3,9 @@ package com.antonyza.duned.menu;
 import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.block.ModBlocks;
 import com.antonyza.duned.block.entity.StillsuitUpgraderBlockEntity;
+import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
+import com.antonyza.duned.util.GeneralUtils;
 import com.antonyza.duned.util.StillsuitUtils;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.network.FriendlyByteBuf;
@@ -150,6 +152,13 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
 
     public ContainerData getData(){
         return this.data;
+    }
+
+    public float getUpgradeProgress(){
+        int maxUpgradeTicks = DunedConfig.STILLSUIT_UPGRADER_TIME.get() * 20;
+        if (maxUpgradeTicks == 0) maxUpgradeTicks = 1;
+
+        return GeneralUtils.capInside(0.0f, (float)data.get(0)/ (float)maxUpgradeTicks, 1.0f);
     }
 
     @Override

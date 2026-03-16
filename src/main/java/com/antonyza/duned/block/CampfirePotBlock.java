@@ -14,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
@@ -166,7 +167,6 @@ public class CampfirePotBlock extends BaseEntityBlock {
                 BlockEntity be = level.getBlockEntity(pos);
                 if (be instanceof CampfirePotBlockEntity potBE ){
                     if (potBE.isBoiled(state)) potBE.setBoiledStatus(newState, true);
-
                     potBE.refreshBurnTime();
                 }
 

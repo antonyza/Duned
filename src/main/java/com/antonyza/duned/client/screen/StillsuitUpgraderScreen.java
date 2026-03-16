@@ -99,21 +99,24 @@ public class StillsuitUpgraderScreen extends AbstractContainerScreen<StillsuitUp
             // HAMMER
             ItemStack stillsuit = this.menu.getUpgraderSlotStack(0);
             ItemStack upgrade = this.menu.getUpgraderSlotStack(1);
+            MutableComponent tooltip = Component.empty();
             if (StillsuitUtils.canUpgradeStillsuit(stillsuit, upgrade)){
                 renderHammerProgress(guiGraphics, mouseX, mouseY);
+
+                tooltip.append(Component.literal((int)(this.menu.getUpgradeProgress() * 100.0f) + "%").withStyle(ChatFormatting.YELLOW));
             }else if (!upgrade.isEmpty()){
                 drawSprite(guiGraphics, Sprite.ERROR_HAMMER, this.leftPos + 108, this.topPos + 57);
 
-                MutableComponent tooltip = Component.empty();
                 if (StillsuitUpgradeItem.isUpgradeItem(upgrade)){
                     tooltip.append(Component.translatable("tooltip.duned.stillsuit_upgrader.error_higher_tier")).withStyle(ChatFormatting.RED);
                 }else{
                     tooltip.append(Component.translatable("tooltip.duned.stillsuit_upgrader.error_not_upgrade_item")).withStyle(ChatFormatting.DARK_RED);
                 }
-                if (mouseX >= this.leftPos + 108 && mouseX <= this.leftPos + 108 + Sprite.ERROR_HAMMER.width
-                        && mouseY >= this.topPos + 57 && mouseY <= this.topPos + 57 + Sprite.ERROR_HAMMER.height){
-                    guiGraphics.renderTooltip(this.font,  tooltip, mouseX, mouseY);
-                }
+            }
+
+            if (!tooltip.equals(Component.empty()) && mouseX >= this.leftPos + 108 && mouseX <= this.leftPos + 108 + Sprite.ERROR_HAMMER.width
+                    && mouseY >= this.topPos + 57 && mouseY <= this.topPos + 57 + Sprite.ERROR_HAMMER.height){
+                guiGraphics.renderTooltip(this.font,  tooltip, mouseX, mouseY);
             }
 
         }else{

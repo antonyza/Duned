@@ -28,21 +28,13 @@ public class ClientEvents{
         ItemStack stack = event.getItemStack();
 
         // WATER BUCKET/BOTTLE TOOLTIP
-        if (stack.getItem() == Items.WATER_BUCKET || (stack.getItem() == Items.POTION && PotionUtils.getPotion(stack) == Potions.WATER)) {
+        if (stack.getItem() == Items.POTION && PotionUtils.getPotion(stack) == Potions.WATER) {
             tooltip.add(Component.empty());
 
             tooltip.add(Component.literal("\u2139").withStyle(ChatFormatting.BLUE));
             tooltip.add(Component.translatable("tooltip.duned.unsafe_water").withStyle(ChatFormatting.DARK_GRAY));
             tooltip.add(Component.translatable("tooltip.duned.unsafe_water2").withStyle(ChatFormatting.DARK_GRAY));
             tooltip.add(Component.translatable("tooltip.duned.unsafe_water3").withStyle(ChatFormatting.DARK_GRAY));
-        }
-
-        // SPICE MOD NAME
-        if (stack.getItem() instanceof SpiceMelange && !SpiceMelange.isOxidized(stack)) {
-            Player player = Minecraft.getInstance().player;
-            if (player != null && player.isCreative() && SpiceMelange.hasNBT(stack)){
-                GeneralUtils.addModNameToTooltip(tooltip, tooltip.size());
-            }
         }
 
     }
