@@ -2,8 +2,8 @@ package com.antonyza.duned.client.renderer;
 
 import com.antonyza.duned.block.BoilingPotBlock;
 import com.antonyza.duned.client.StillsuitTooltipData;
+import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
 import com.antonyza.duned.util.GuiUtils;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -16,14 +16,16 @@ import net.minecraft.world.inventory.InventoryMenu;
 import org.jetbrains.annotations.NotNull;
 
 public class StillsuitTooltipRenderer implements ClientTooltipComponent {
+    private final int tankWidth = 106;
+
     private final int waterStored;
     private final int capacity;
-    private final int tooltipWidth;
+    private final int tierOrdinal;
 
     public StillsuitTooltipRenderer(StillsuitTooltipData data) {
         this.waterStored = data.waterStored();
         this.capacity = data.capacity();
-        this.tooltipWidth = data.tooltipWidth();
+        this.tierOrdinal = data.tierOrdinal();
     }
 
     @Override
@@ -33,7 +35,14 @@ public class StillsuitTooltipRenderer implements ClientTooltipComponent {
 
     @Override
     public int getWidth(@NotNull Font font){
-        return this.tooltipWidth;
+        int totalWidth = this.tankWidth;
+
+        Component firstLetter = getTierFirstLetter();
+        if (!firstLetter.equals(Component.empty())){
+            totalWidth += font.width(firstLetter);
+        }
+
+        return totalWidth;
     }
 
     @Override
@@ -43,9 +52,9 @@ public class StillsuitTooltipRenderer implements ClientTooltipComponent {
 
         // water bar
         float fillPercentage = capacity > 0 ? (float)waterStored / (float)capacity : 0;
-        int fillWidth = (int)(tooltipWidth * fillPercentage);
+        int fillWidth = (int)(tankWidth * fillPercentage);
 
-        guiGraphics.fill(x, drawY, x + tooltipWidth, drawY + height, 0x55222222);
+        guiGraphics.fill(x, drawY, x + tankWidth, drawY + height, 0x55222222);
         if (fillWidth > 0){
             TextureAtlasSprite waterSprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(ResourceLocation.withDefaultNamespace("block/water_still"));
 
@@ -59,9 +68,28 @@ public class StillsuitTooltipRenderer implements ClientTooltipComponent {
             guiGraphics.disableScissor();
             guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
-        guiGraphics.renderOutline(x - 1, drawY - 1, tooltipWidth + 1, height + 2, 0xFF444444);
+        guiGraphics.renderOutline(x - 1, drawY - 1, tankWidth + 1, height + 2, 0xFF444444);
 
         // text
-        GuiUtils.drawCenteredStringNoShadow(guiGraphics, font, Component.literal(waterStored + "/" + capacity + " mB").withStyle(ChatFormatting.DARK_GRAY), x + tooltipWidth / 2, drawY + height / 2 + 1, 0xFFFFFF);
+        GuiUtils.drawCenteredStringNoShadow(guiGraphics, font, Component.literal(waterStored + "/" + capacity + " mB").withStyle(ChatFormatting.DARK_GRAY), x + tankWidth / 2, drawY + height / 2 + 1, 0xFFFFFF);
+
+        // upgrade tier
+        Component firstLetter = getTierFirstLetter();
+        if (!firstLetter.equals(Component.empty())){
+            int textY = drawY + (height - font.lineHeight) / 2 + 1;
+            guiGraphics.drawString(font, firstLetter, x + tankWidth, textY, 0xFFFFFF);
+        }
+    }
+
+    private Component getTierFirstLetter(){
+        var tier = StillsuitUpgradeItem.Tier.NONE;
+        if (this.tierOrdinal >= 0 && this.tierOrdinal < StillsuitUpgradeItem.Tier.values().length){
+            tier = StillsuitUpgradeItem.Tier.values()[this.tierOrdinal];
+        }
+        if (tier == StillsuitUpgradeItem.Tier.NONE || tier == StillsuitUpgradeItem.Tier.SINGLE) return Component.empty();
+
+        String translatedName = Component.translatable(tier.translationKey).getString();
+        String initial = !translatedName.isEmpty() ? translatedName.substring(0, 1).toUpperCase() : "";
+        return Component.literal(" (" + initial + ")").withStyle(tier.color);
     }
 }

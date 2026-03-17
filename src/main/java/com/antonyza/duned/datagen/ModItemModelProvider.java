@@ -33,7 +33,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleItem(ModItems.STILLSUIT_LEGGINGS);
         simpleItem(ModItems.STILLSUIT_CHESTPLATE);
         simpleItem(ModItems.STILLSUIT_HELMET);
-        simpleItem(ModItems.STILLSUIT_TEMPLATE);
+        simpleItem(ModItems.STILLSUIT_SMITHING_TEMPLATE);
         simpleItem(ModItems.STILLSUIT_UPGRADE_TEMPLATE);
         simpleItem(ModItems.STILLSUIT_UPGRADE_PERCENTAGE_IRON);
         simpleItem(ModItems.STILLSUIT_UPGRADE_PERCENTAGE_GOLD);
@@ -47,6 +47,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleItem(ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_GOLD);
         simpleItem(ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_DIAMOND);
         simpleItem(ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_NETHERITE);
+        simpleItem(ModItems.STILLSUIT_UPGRADE_BONUS_QUENCH_PERCENTAGE);
 
 
         simpleBlockItem(ModBlocks.STILLSUIT_UPGRADER);

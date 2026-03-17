@@ -15,6 +15,7 @@ public class DunedConfig {
     public static ForgeConfigSpec.ConfigValue<List<? extends Integer>> STILLSUIT_RETENTION_PERCENTAGE_UPGRADES;
     public static ForgeConfigSpec.ConfigValue<List<? extends Integer>> STILLSUIT_RETENTION_TIME_UPGRADES;
     public static ForgeConfigSpec.ConfigValue<List<? extends Integer>> STILLSUIT_WATER_CAPACITY_UPGRADES;
+    public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_BONUS_QUENCH_PERCENTAGE_UPGRADE;
     public static ForgeConfigSpec.ConfigValue<Integer> SWEAT_EVAPORATION_TIME;
     public static ForgeConfigSpec.ConfigValue<Integer> SWEAT_PROCESS_TIME;
     public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_DRINK_TIME;
@@ -126,7 +127,7 @@ public class DunedConfig {
                             5
                     ), entry -> entry instanceof Integer && (Integer) entry >= 0);
             STILLSUIT_WATER_CAPACITY_UPGRADES = BUILDER.comment(
-                            "Water capacity, in mL, that gets added to a stillsuit armor (base(mL) + upgrade(mL)) for each upgrade tier.",
+                            "Water capacity, in mB/mL, that gets added to a stillsuit armor (base(mL) + upgrade(mL)) for each upgrade tier.",
                             "Resulting time reduction should not exceed sweat process time.",
                             "(Order: Iron-Gold-Diamond-Netherite")
                     .defineList("stillsuitWaterCapacityUpgrades", List.of(
@@ -135,6 +136,12 @@ public class DunedConfig {
                             750,
                             1000
                     ), entry -> entry instanceof Integer && (Integer) entry >= 0);
+            STILLSUIT_BONUS_QUENCH_PERCENTAGE_UPGRADE = BUILDER.comment(
+                            "Percentage of water added as a bonus to the stillsuit from hydration.",
+                            "Half a water bar = 500mB so, for example, 20% would return a bonus of 100mB to stillsuit",
+                            "Has 1 tier only.")
+                    .defineInRange("stillsuitBonusQuenchPercentageUpgrade", 5, 0, 100);
+
         BUILDER.pop();
 
         BUILDER.pop();

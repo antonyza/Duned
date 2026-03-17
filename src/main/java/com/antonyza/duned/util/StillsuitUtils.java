@@ -136,19 +136,24 @@ public class StillsuitUtils {
 
     public static boolean isStillsuit(ItemStack stack){
         if (stack.isEmpty()) return false;
-        return stack.getItem() instanceof StillsuitArmorItem || (stack.hasTag() && stack.getTag() != null && stack.getTag().contains(STILLSUIT_NBT));
+        return stack.getItem() instanceof StillsuitArmorItem || hasStillsuitTag(stack);
     }
     public static boolean canBecomeStillsuit(ItemStack stack){
-        return !stack.isEmpty() && stack.is(ModTags.Items.CAN_BECOME_STILLSUIT) && stack.getItem() instanceof Equipable;
+        return !stack.isEmpty() && stack.getItem() instanceof Equipable && stack.is(ModTags.Items.CAN_BECOME_STILLSUIT);
     }
     public static boolean canRemoveStillsuit(ItemStack stack){
         return isStillsuit(stack) && !(stack.getItem() instanceof StillsuitArmorItem);
     }
 
+    public static boolean hasStillsuitTag(ItemStack stack){
+        return stack.hasTag() && stack.getTag() != null && stack.getTag().contains(STILLSUIT_NBT);
+    }
+
     @Nullable
     public static CompoundTag getStillsuitTag(ItemStack stack){ // FOR GETTERS
-        if (!isStillsuit(stack) || !stack.hasTag()) return null;
+        if (!isStillsuit(stack) || !hasStillsuitTag(stack)) return null;
 
+        assert stack.getTag() != null;
         return stack.getTag().getCompound(STILLSUIT_NBT);
     }
 
@@ -224,6 +229,14 @@ public class StillsuitUtils {
     }
 
 
+    public static int getBonusQuenchPercentage(ItemStack stack){
+        if (!isStillsuit(stack)) return 0;
+
+        int upgradeValue = getUpgradeValue(stack, StillsuitUpgradeItem.Type.BONUS_QUENCH_PERCENTAGE);
+        return  GeneralUtils.capInside(0, upgradeValue, 100);
+    }
+
+
     public static int getWaterStored(ItemStack stack){
         if (!isStillsuit(stack)) return 0;
 
@@ -289,6 +302,14 @@ public class StillsuitUtils {
             total += getCapacity(stack);
         }
         return Math.max(0, total);
+    }
+
+    public static int getTotalBonusQuenchPercentage(Player player){
+        int total = 0;
+        for (ItemStack stack : player.getArmorSlots()){
+            total += getBonusQuenchPercentage(stack);
+        }
+        return GeneralUtils.capInside(0, total, 100);
     }
 
     public static int getTotalWaterStored(Player player){
@@ -435,14 +456,12 @@ public class StillsuitUtils {
         return hasStillsuitUpgradesTag(stack) ? Objects.requireNonNull(getStillsuitTag(stack)).getCompound(STILLSUIT_UPGRADES_NBT) : null;
     }
 
-    @Nullable
-    public static CompoundTag getOrCreateStillsuitUpgradesTag(ItemStack stack){
-        if (hasStillsuitUpgradesTag(stack)) return getStillsuitUpgradesTag(stack); // get if it exists
+    @Nullable // null if stillsuit tag doesnt exist
+    private static CompoundTag getOrCreateStillsuitUpgradesTag(ItemStack stack){
+        if (hasStillsuitUpgradesTag(stack)) return getStillsuitUpgradesTag(stack);
+        if (!isStillsuit(stack)) return null; // must have tag or be a stillsuit armor item
 
-        // else create if its a stillsuit
-        CompoundTag stillsuitTag = getStillsuitTag(stack);
-        if (stillsuitTag == null) return null;
-
+        CompoundTag stillsuitTag = getOrCreateStillsuitTag(stack); // create incase of a Stillsuit Armor Item (doesnt have nbt)
         CompoundTag upgradesTag = new CompoundTag();
         stillsuitTag.put(STILLSUIT_UPGRADES_NBT, upgradesTag);
         return upgradesTag;
@@ -510,6 +529,17 @@ public class StillsuitUtils {
     }
 
     public static int getUpgradeValue(StillsuitUpgradeItem.Type type, StillsuitUpgradeItem.Tier tier){
+        if (tier ==  StillsuitUpgradeItem.Tier.NONE) return 0;
+
+        // SINGLE TIER
+        if (tier == StillsuitUpgradeItem.Tier.SINGLE){
+            return switch (type){
+                case BONUS_QUENCH_PERCENTAGE -> DunedConfig.STILLSUIT_BONUS_QUENCH_PERCENTAGE_UPGRADE.get();
+                default -> 0;
+            };
+        }
+
+        // MULTIPLE TIER
         List<? extends Integer> config = switch (type){
             case RETENTION_PERCENTAGE -> DunedConfig.STILLSUIT_RETENTION_PERCENTAGE_UPGRADES.get();
             case TIME_REDUCTION -> DunedConfig.STILLSUIT_RETENTION_TIME_UPGRADES.get();
@@ -551,6 +581,10 @@ public class StillsuitUtils {
                 case GOLD -> ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_GOLD.get();
                 case DIAMOND -> ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_DIAMOND.get();
                 case NETHERITE -> ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_NETHERITE.get();
+                default -> null;
+            };
+            case BONUS_QUENCH_PERCENTAGE -> switch (tier){
+                case SINGLE -> ModItems.STILLSUIT_UPGRADE_BONUS_QUENCH_PERCENTAGE.get();
                 default -> null;
             };
             default -> null;

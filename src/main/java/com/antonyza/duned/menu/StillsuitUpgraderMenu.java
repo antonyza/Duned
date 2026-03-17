@@ -90,7 +90,7 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
         this.addSlot(new UpgradePreviewSlot(StillsuitUpgradeItem.Type.RETENTION_PERCENTAGE, this.blockEntity.getItemHandler(), 2, 53, 28));
         this.addSlot(new UpgradePreviewSlot(StillsuitUpgradeItem.Type.TIME_REDUCTION, this.blockEntity.getItemHandler(), 3, 71, 28));
         this.addSlot(new UpgradePreviewSlot(StillsuitUpgradeItem.Type.WATER_CAPACITY, this.blockEntity.getItemHandler(), 4, 53, 46));
-        this.addSlot(new UpgradePreviewSlot(StillsuitUpgradeItem.Type.TEMPLATE, this.blockEntity.getItemHandler(), 5, 71, 46));
+        this.addSlot(new UpgradePreviewSlot(StillsuitUpgradeItem.Type.BONUS_QUENCH_PERCENTAGE, this.blockEntity.getItemHandler(), 5, 71, 46));
 
         // ATTACHMENTS
         //this.addSlot(new PreviewSlot(this.blockEntity.getItemHandler(), 6, 152, 28));
@@ -324,8 +324,7 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
 
         @Override
         public Pair<ResourceLocation, ResourceLocation> getNoItemIcon(){
-            if (type != StillsuitUpgradeItem.Type.TEMPLATE) return Pair.of(InventoryMenu.BLOCK_ATLAS, type.emptyTexture);
-            return super.getNoItemIcon();
+            return Pair.of(InventoryMenu.BLOCK_ATLAS, type.emptyTexture);
         }
     }
 }

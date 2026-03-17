@@ -6,11 +6,13 @@ import com.antonyza.duned.client.screen.StillsuitDiagnosticButton;
 import com.antonyza.duned.client.screen.StillsuitDiagnosticScreen;
 import com.antonyza.duned.client.StillsuitTooltipData;
 import com.antonyza.duned.config.DunedClientConfig;
+import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
 import com.antonyza.duned.util.StillsuitUtils;
 import com.mojang.datafixers.util.Either;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -64,19 +66,35 @@ public class ClientEvents {
             tooltip.add(1, Component.translatable("tooltip.duned.is_stillsuit").withStyle(ChatFormatting.GREEN)); // below item name
 
             List<Component> altLines = new ArrayList<>();
+
+            // STILLSUIT STATS
             int retentionPercentage = StillsuitUtils.getRetentionPercentage(stack);
             int timeReduction = StillsuitUtils.getTimeReduction(stack);
+            int bonusQuenchPercentage = StillsuitUtils.getBonusQuenchPercentage(stack);
 
             altLines.add(Component.empty());
             altLines.add(Component.translatable("tooltip.duned.stillsuit_stats").withStyle(ChatFormatting.GRAY));
+
+            var tier = StillsuitUtils.getUpgradeTier(stack, StillsuitUpgradeItem.Type.RETENTION_PERCENTAGE);
             altLines.add(Component.literal("+" + retentionPercentage + "% ")
                     .append(Component.translatable("tooltip.duned.water_retention"))
-                    .withStyle(ChatFormatting.AQUA));
+                    .withStyle(ChatFormatting.AQUA)
+                    .append(getTierFirstLetter(tier)));
 
+            tier = StillsuitUtils.getUpgradeTier(stack, StillsuitUpgradeItem.Type.TIME_REDUCTION);
             altLines.add(Component.literal("-" + timeReduction + "s ")
                     .append(Component.translatable("tooltip.duned.retention_time_reduction"))
-                    .withStyle(ChatFormatting.YELLOW));
+                    .withStyle(ChatFormatting.YELLOW)
+                    .append(getTierFirstLetter(tier)));
+
+            if (bonusQuenchPercentage > 0) {
+                altLines.add(Component.literal("+" + bonusQuenchPercentage + "% ")
+                        .append(Component.translatable("tooltip.duned.bonus_quench_percentage"))
+                        .withStyle(ChatFormatting.BLUE));
+            }
+
             altLines.add(Component.literal("[WATER_BAR]").withStyle(ChatFormatting.BLACK)); // anchor for water tank render
+
 
             // Add above advanced tooltip text
             int insertIndex = tooltip.size();
@@ -90,6 +108,13 @@ public class ClientEvents {
             tooltip.addAll(insertIndex, altLines);
         }
     }
+    private static Component getTierFirstLetter(StillsuitUpgradeItem.Tier tier){
+        if (tier == StillsuitUpgradeItem.Tier.NONE || tier == StillsuitUpgradeItem.Tier.SINGLE) return Component.empty();
+
+        String translatedName = Component.translatable(tier.translationKey).getString();
+        String initial = !translatedName.isEmpty() ? translatedName.substring(0, 1).toUpperCase() : "";
+        return Component.literal(" (" + initial + ")").withStyle(tier.color);
+    }
 
     @SubscribeEvent
     public static void onGatherTooltipComponents(RenderTooltipEvent.GatherComponents event) {
@@ -101,22 +126,20 @@ public class ClientEvents {
 
             // tooltip width and find anchor
             Font font = Minecraft.getInstance().font;
-            int maxWidth = 0;
             int targetIndex = -1;
             int i = 0;
             for (var element : event.getTooltipElements()){
                 if (element.left().isPresent()){
                     String text = element.left().get().getString();
-                    if (!text.contains("[WATER_BAR]")){
-                        maxWidth = Math.max(maxWidth, font.width(element.left().get()));
-                    }else{
+                    if (text.contains("[WATER_BAR]")){
                         targetIndex = i;
                     }
                 }
                 i++;
             }
 
-            StillsuitTooltipData data = new StillsuitTooltipData(water, capacity, maxWidth);
+            var tier = StillsuitUtils.getUpgradeTier(stack, StillsuitUpgradeItem.Type.WATER_CAPACITY);
+            StillsuitTooltipData data = new StillsuitTooltipData(water, capacity, tier.ordinal());
             if (targetIndex != -1) {
                 event.getTooltipElements().set(targetIndex, Either.right(data));
             }else{

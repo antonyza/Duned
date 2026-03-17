@@ -27,7 +27,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.STILLSUIT_CHESTPLATE.get());
                         output.accept(ModItems.STILLSUIT_LEGGINGS.get());
                         output.accept(ModItems.STILLSUIT_BOOTS.get());
-                        output.accept(ModItems.STILLSUIT_TEMPLATE.get());
+                        output.accept(ModItems.STILLSUIT_SMITHING_TEMPLATE.get());
                         output.accept(ModBlocks.STILLSUIT_UPGRADER.get());
                         output.accept(ModItems.STILLSUIT_UPGRADE_TEMPLATE.get());
                         output.accept(ModItems.STILLSUIT_UPGRADE_PERCENTAGE_IRON.get());
@@ -42,6 +42,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_GOLD.get());
                         output.accept(ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_DIAMOND.get());
                         output.accept(ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_NETHERITE.get());
+                        output.accept(ModItems.STILLSUIT_UPGRADE_BONUS_QUENCH_PERCENTAGE.get());
                         output.accept(ModItems.SWEAT_BUCKET.get());
                         output.accept(ModBlocks.SPICY_CAMPFIRE.get());
                         output.accept(ModBlocks.BOILING_POT.get());

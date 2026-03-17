@@ -29,7 +29,7 @@ public class ModRecipeProvider extends RecipeProvider {
         consumer.accept(new FinishedRecipe() {
             @Override
             public void serializeRecipeData(@NotNull JsonObject json) {
-                json.add("template", Ingredient.of(ModItems.STILLSUIT_TEMPLATE.get()).toJson());
+                json.add("template", Ingredient.of(ModItems.STILLSUIT_SMITHING_TEMPLATE.get()).toJson());
 
                 JsonObject baseObj = new JsonObject();
                 baseObj.addProperty("tag", "duned:can_become_stillsuit");

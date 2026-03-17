@@ -37,7 +37,7 @@ public class ModItems {
     public static final RegistryObject<Item> STILLSUIT_BOOTS = ITEMS.register("stillsuit_boots",
             () -> new StillsuitArmorItem(ModArmorMaterials.STILLSUIT, ArmorItem.Type.BOOTS, new Item.Properties()));
 
-    public static final RegistryObject<Item> STILLSUIT_TEMPLATE = ITEMS.register("stillsuit_template",
+    public static final RegistryObject<Item> STILLSUIT_SMITHING_TEMPLATE = ITEMS.register("stillsuit_smithing_template",
             StillsuitSmithingTemplateItem::new);
     public static final RegistryObject<Item> STILLSUIT_UPGRADE_TEMPLATE = ITEMS.register("stillsuit_upgrade_template",
             () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(16), StillsuitUpgradeItem.Type.TEMPLATE, StillsuitUpgradeItem.Tier.NONE));
@@ -69,6 +69,9 @@ public class ModItems {
             () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(4), StillsuitUpgradeItem.Type.TIME_REDUCTION, StillsuitUpgradeItem.Tier.DIAMOND));
     public static final RegistryObject<Item> STILLSUIT_UPGRADE_TIME_REDUCTION_NETHERITE = ITEMS.register("stillsuit_upgrade_time_reduction_netherite",
             () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(4), StillsuitUpgradeItem.Type.TIME_REDUCTION, StillsuitUpgradeItem.Tier.NETHERITE));
+
+    public static final RegistryObject<Item> STILLSUIT_UPGRADE_BONUS_QUENCH_PERCENTAGE = ITEMS.register("stillsuit_upgrade_bonus_quench_percentage",
+            () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(4), StillsuitUpgradeItem.Type.BONUS_QUENCH_PERCENTAGE, StillsuitUpgradeItem.Tier.SINGLE));
 
     public static final RegistryObject<Item> SWEAT_BUCKET = ITEMS.register("sweat_bucket",
             () -> new BucketItem(ModFluids.SWEAT_SOURCE, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
