@@ -48,6 +48,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleItem(ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_DIAMOND);
         simpleItem(ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_NETHERITE);
         simpleItem(ModItems.STILLSUIT_UPGRADE_BONUS_QUENCH_PERCENTAGE);
+        simpleItem(ModItems.STILLSUIT_ATTACHMENT_STILLTUBE);
 
 
         simpleBlockItem(ModBlocks.STILLSUIT_UPGRADER);

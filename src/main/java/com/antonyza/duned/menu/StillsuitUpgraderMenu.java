@@ -4,6 +4,7 @@ import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.block.ModBlocks;
 import com.antonyza.duned.block.entity.StillsuitUpgraderBlockEntity;
 import com.antonyza.duned.config.DunedConfig;
+import com.antonyza.duned.item.custom.StillsuitAttachmentItem;
 import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
 import com.antonyza.duned.util.GeneralUtils;
 import com.antonyza.duned.util.StillsuitUtils;
@@ -12,6 +13,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.*;
@@ -22,6 +24,7 @@ import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.Objects;
 
 public class StillsuitUpgraderMenu extends AbstractContainerMenu {
@@ -84,7 +87,7 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
 
     private void addCustomSlots() {
         this.addSlot(new StillsuitArmorSlot(this.blockEntity.getItemHandler(), 0, 107, 37));
-        this.addSlot(new UpgradeInsertionSlot(this.blockEntity.getItemHandler(), 1, 107, 75));
+        this.addSlot(new InsertionSlot(this.blockEntity.getItemHandler(), 1, 107, 75));
 
         // UPGRADES
         this.addSlot(new UpgradePreviewSlot(StillsuitUpgradeItem.Type.RETENTION_PERCENTAGE, this.blockEntity.getItemHandler(), 2, 53, 28));
@@ -93,8 +96,8 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
         this.addSlot(new UpgradePreviewSlot(StillsuitUpgradeItem.Type.BONUS_QUENCH_PERCENTAGE, this.blockEntity.getItemHandler(), 5, 71, 46));
 
         // ATTACHMENTS
-        //this.addSlot(new PreviewSlot(this.blockEntity.getItemHandler(), 6, 152, 28));
-        //this.addSlot(new PreviewSlot(this.blockEntity.getItemHandler(), 7, 152, 46));
+        this.addSlot(new AttachmentPreviewSlot(0, this.blockEntity.getItemHandler(), 6, 152, 28)); // top
+        this.addSlot(new AttachmentPreviewSlot(1, this.blockEntity.getItemHandler(), 7, 152, 46)); // bottom
     }
     private void addPlayerArmorSlots(Inventory inventory) {
         for (int row = 0; row < 4; row++) {
@@ -154,8 +157,8 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
         return this.data;
     }
 
-    public float getUpgradeProgress(){
-        int maxUpgradeTicks = DunedConfig.STILLSUIT_UPGRADER_TIME.get() * 20;
+    public float getUpgradeProgress(ItemStack upgradeOrAttachment){
+        int maxUpgradeTicks = getBlockEntity().getTotalUpgradeTicks(upgradeOrAttachment);
         if (maxUpgradeTicks == 0) maxUpgradeTicks = 1;
 
         return GeneralUtils.capInside(0.0f, (float)data.get(0)/ (float)maxUpgradeTicks, 1.0f);
@@ -242,9 +245,9 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
         }
     }
 
-    private class UpgradeInsertionSlot extends SlotItemHandler {
+    private class InsertionSlot extends SlotItemHandler {
 
-        public UpgradeInsertionSlot(IItemHandler itemHandler, int index, int xPosition, int yPosition) {
+        public InsertionSlot(IItemHandler itemHandler, int index, int xPosition, int yPosition) {
             super(itemHandler, index, xPosition, yPosition);
         }
 
@@ -260,12 +263,6 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
             }
 
             return super.mayPlace(stack);
-        }
-
-
-        @Override
-        public Pair<ResourceLocation, ResourceLocation> getNoItemIcon(){
-            return Pair.of(InventoryMenu.BLOCK_ATLAS, StillsuitUpgradeItem.Type.TEMPLATE.emptyTexture);
         }
     }
 
@@ -325,6 +322,67 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
         @Override
         public Pair<ResourceLocation, ResourceLocation> getNoItemIcon(){
             return Pair.of(InventoryMenu.BLOCK_ATLAS, type.emptyTexture);
+        }
+    }
+
+    private class AttachmentPreviewSlot extends SlotItemHandler {
+        private final int displayIndex;
+        public AttachmentPreviewSlot(int displayIndex, IItemHandler itemHandler, int index, int xPosition, int yPosition) {
+            super(itemHandler, index, xPosition, yPosition);
+            this.displayIndex = displayIndex;
+        }
+
+        @Override
+        public boolean isActive(){
+            return hasStillsuitInserted();
+        }
+
+        @Override
+        public boolean mayPlace(@NotNull ItemStack stack){
+            return false;
+        }
+
+        @Override
+        public boolean mayPickup(Player player){
+            return true;
+        }
+
+        @Override
+        public boolean hasItem(){
+            return !getItem().isEmpty();
+        }
+
+        @Override
+        public void set(@NotNull ItemStack stack){
+            // empty
+        }
+
+        @Override
+        public @NotNull ItemStack remove(int amount){
+            return getItem();
+        }
+
+        @Override
+        public @NotNull ItemStack getItem(){
+            ItemStack stillsuit = StillsuitUpgraderMenu.this.getUpgraderSlotStack(0);
+            List<StillsuitAttachmentItem.Attachment> attachments = StillsuitUtils.getAppliedAttachments(stillsuit);
+
+            if (this.displayIndex == 0 && this.displayIndex < attachments.size()){
+                return StillsuitUtils.createAttachmentStack(attachments.get(this.displayIndex));
+            }
+            return ItemStack.EMPTY;
+        }
+
+        @Override
+        public void onTake(@NotNull Player player, @NotNull ItemStack stack){
+            ItemStack stillsuit = StillsuitUpgraderMenu.this.getUpgraderSlotStack(0);
+            if (stack.getItem() instanceof StillsuitAttachmentItem attachmentItem){
+                StillsuitUtils.removeAttachment(stillsuit, attachmentItem.attachment);
+                StillsuitUpgraderMenu.this.blockEntity.setChanged();
+                player.playSound(SoundEvents.ITEM_FRAME_REMOVE_ITEM, 1.0f, 1.0f);
+            }
+            super.onTake(player, stack);
+
         }
     }
 }

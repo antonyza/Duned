@@ -73,6 +73,13 @@ public class ModItems {
     public static final RegistryObject<Item> STILLSUIT_UPGRADE_BONUS_QUENCH_PERCENTAGE = ITEMS.register("stillsuit_upgrade_bonus_quench_percentage",
             () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(4), StillsuitUpgradeItem.Type.BONUS_QUENCH_PERCENTAGE, StillsuitUpgradeItem.Tier.SINGLE));
 
+
+
+
+    public static final RegistryObject<Item> STILLSUIT_ATTACHMENT_STILLTUBE = ITEMS.register("stillsuit_attachment_stilltube",
+            () -> new StillsuitAttachmentItem(new Item.Properties().stacksTo(16), StillsuitAttachmentItem.Attachment.STILLTUBE));
+
+
     public static final RegistryObject<Item> SWEAT_BUCKET = ITEMS.register("sweat_bucket",
             () -> new BucketItem(ModFluids.SWEAT_SOURCE, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 

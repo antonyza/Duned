@@ -43,6 +43,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_DIAMOND.get());
                         output.accept(ModItems.STILLSUIT_UPGRADE_TIME_REDUCTION_NETHERITE.get());
                         output.accept(ModItems.STILLSUIT_UPGRADE_BONUS_QUENCH_PERCENTAGE.get());
+                        output.accept(ModItems.STILLSUIT_ATTACHMENT_STILLTUBE.get());
                         output.accept(ModItems.SWEAT_BUCKET.get());
                         output.accept(ModBlocks.SPICY_CAMPFIRE.get());
                         output.accept(ModBlocks.BOILING_POT.get());

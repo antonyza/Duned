@@ -1,6 +1,7 @@
 package com.antonyza.duned.block.entity;
 
 import com.antonyza.duned.config.DunedConfig;
+import com.antonyza.duned.item.custom.StillsuitAttachmentItem;
 import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
 import com.antonyza.duned.menu.StillsuitUpgraderMenu;
 import com.antonyza.duned.util.GeneralUtils;
@@ -55,7 +56,7 @@ public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuPro
             if (slot == 0){
                 return StillsuitUtils.isStillsuit(stack);
             }else if (slot == 1){
-                return StillsuitUpgradeItem.isUpgradeItem(stack);
+                return StillsuitUpgradeItem.isUpgradeItem(stack) || StillsuitAttachmentItem.isAttachmentItem(stack);
             }else{
                 return false; // preview slots
             }
@@ -105,11 +106,12 @@ public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuPro
         if (level.isClientSide) return;
 
         ItemStack stillsuit = be.getItemHandler().getStackInSlot(0);
-        ItemStack upgrade = be.getItemHandler().getStackInSlot(1);
-        if (StillsuitUtils.canUpgradeStillsuit(stillsuit, upgrade)) {
+        ItemStack insertedItem = be.getItemHandler().getStackInSlot(1);
+        if (StillsuitUtils.canUpgradeStillsuit(stillsuit, insertedItem)) { // FOR UPGRADES
+            ItemStack upgrade = insertedItem;
             be.upgradeTicks++;
 
-            if (be.upgradeTicks >= DunedConfig.STILLSUIT_UPGRADER_TIME.get() * 20){
+            if (be.upgradeTicks >= be.getTotalUpgradeTicks(upgrade)) {
                 be.upgradeTicks = 0;
 
                 // get old upgrade
@@ -123,9 +125,24 @@ public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuPro
                 be.getItemHandler().setStackInSlot(1, upgrade);
 
                 // move old upgrade to upgrade slot
-                if (!oldUpgradeStack.isEmpty()){
+                if (!oldUpgradeStack.isEmpty()) {
                     be.getItemHandler().setStackInSlot(1, oldUpgradeStack);
                 }
+
+                level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.5F, 1.0F);
+            }
+            be.setChanged();
+        }else if (StillsuitUtils.canAttachStillsuit(stillsuit, insertedItem)) { // FOR ATTACHMENTS
+            ItemStack attachment = insertedItem;
+            be.upgradeTicks++;
+
+            if (be.upgradeTicks >= be.getTotalUpgradeTicks(attachment)) {
+                be.upgradeTicks = 0;
+
+                // put attachment
+                StillsuitUtils.putAttachment(stillsuit, attachment);
+                attachment.shrink(1);
+                be.getItemHandler().setStackInSlot(1, attachment);
 
                 level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.5F, 1.0F);
             }
@@ -143,6 +160,16 @@ public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuPro
         if (upgradeTicks > 0){
             upgradeTicks = 0;
             setChanged();
+        }
+    }
+
+    public int getTotalUpgradeTicks(ItemStack upgradeOrAttachment){
+        if (StillsuitUpgradeItem.isUpgradeItem(upgradeOrAttachment)){
+            return DunedConfig.STILLSUIT_UPGRADER_TIME.get() * 20;
+        }else if (StillsuitAttachmentItem.isAttachmentItem(upgradeOrAttachment)){
+            return 2 * DunedConfig.STILLSUIT_UPGRADER_TIME.get() * 20;
+        }else{
+            return 0;
         }
     }
 

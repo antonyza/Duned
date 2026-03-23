@@ -63,6 +63,7 @@
   "item.duned.stillsuit_upgrade_time_reduction_netherite": "Stillsuit Upgrade",
   "item.duned.stillsuit_upgrade_bonus_quench_percentage": "Stillsuit Upgrade",
   "item.duned.stillsuit_upgrade_template": "Stillsuit Upgrade",
+  "item.duned.stillsuit_attachment_stilltube": "Stillsuit Attachment",
   "tooltip.duned.is_stillsuit": "STILLSUIT ARMOR",
   "tooltip.duned.boiling_pot.boiled": "Full (Boiled)",
   "tooltip.duned.stillsuit_upgrade.retention_percentage": "Retention Percentage",
@@ -78,9 +79,17 @@
   "tooltip.duned.stillsuit_upgrade.tier.netherite": "Netherite",
   "tooltip.duned.stillsuit_upgrade.quench.desc1": "of hydration",
   "tooltip.duned.stillsuit_upgrade.quench.desc2": "added to Stillsuit",
-  "tooltip.duned.insert_stillsuit_upgrade": "Add stillsuit upgrade",
-  "tooltip.duned.stillsuit_upgrader.error_higher_tier": "Higher/equal upgrade installed!",
+  "tooltip.duned.insert_stillsuit_upgrade_or_attachment": "Add stillsuit upgrade or attachment",
+  "tooltip.duned.stillsuit_upgrader.error_higher_tier": "Higher/equal upgrade already installed!",
+  "tooltip.duned.stillsuit_upgrader.error_attachment": "Attachment already installed!",
   "tooltip.duned.stillsuit_upgrader.error_not_upgrade_item": "Not a valid upgrade item!",
   "tooltip.duned.stillsuit_upgrader.upgrades": "Upgrades",
-  "tooltip.duned.stillsuit_upgrader.attachments": "Att/ments"
+  "tooltip.duned.stillsuit_upgrader.attachments": "Att/ments",
+  "tooltip.duned.stillsuit_attachment.helmet": "Helmet",
+  "tooltip.duned.stillsuit_attachment.chestplate": "Chestplate",
+  "tooltip.duned.stillsuit_attachment.leggings": "Leggings",
+  "tooltip.duned.stillsuit_attachment.boots": "Boots",
+  "tooltip.duned.stillsuit_attachment.desc": "Passive Trait:",
+  "tooltip.duned.stillsuit_attachment.stilltube.name": "Stilltube",
+  "tooltip.duned.stillsuit_attachment.stilltube.desc": "Automates drinking\nfrom Stillsuit"
 }

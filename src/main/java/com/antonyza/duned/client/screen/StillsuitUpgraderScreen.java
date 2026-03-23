@@ -2,6 +2,7 @@ package com.antonyza.duned.client.screen;
 
 import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.config.DunedConfig;
+import com.antonyza.duned.item.custom.StillsuitAttachmentItem;
 import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
 import com.antonyza.duned.menu.StillsuitUpgraderMenu;
 import com.antonyza.duned.util.GuiUtils;
@@ -98,17 +99,19 @@ public class StillsuitUpgraderScreen extends AbstractContainerScreen<StillsuitUp
 
             // HAMMER
             ItemStack stillsuit = this.menu.getUpgraderSlotStack(0);
-            ItemStack upgrade = this.menu.getUpgraderSlotStack(1);
+            ItemStack inserted = this.menu.getUpgraderSlotStack(1);
             MutableComponent tooltip = Component.empty();
-            if (StillsuitUtils.canUpgradeStillsuit(stillsuit, upgrade)){
-                renderHammerProgress(guiGraphics, mouseX, mouseY);
+            if (StillsuitUtils.canUpgradeStillsuit(stillsuit, inserted) || StillsuitUtils.canAttachStillsuit(stillsuit, inserted)){
+                renderHammerProgress(guiGraphics, inserted, mouseX, mouseY);
 
-                tooltip.append(Component.literal((int)(this.menu.getUpgradeProgress() * 100.0f) + "%").withStyle(ChatFormatting.YELLOW));
-            }else if (!upgrade.isEmpty()){
+                tooltip.append(Component.literal((int)(this.menu.getUpgradeProgress(inserted) * 100.0f) + "%").withStyle(ChatFormatting.YELLOW));
+            }else if (!inserted.isEmpty()){
                 drawSprite(guiGraphics, Sprite.ERROR_HAMMER, this.leftPos + 108, this.topPos + 57);
 
-                if (StillsuitUpgradeItem.isUpgradeItem(upgrade)){
+                if (StillsuitUpgradeItem.isUpgradeItem(inserted)) {
                     tooltip.append(Component.translatable("tooltip.duned.stillsuit_upgrader.error_higher_tier")).withStyle(ChatFormatting.RED);
+                }else if (StillsuitAttachmentItem.isAttachmentItem(inserted)) {
+                    tooltip.append(Component.translatable("tooltip.duned.stillsuit_upgrader.error_attachment")).withStyle(ChatFormatting.RED);
                 }else{
                     tooltip.append(Component.translatable("tooltip.duned.stillsuit_upgrader.error_not_upgrade_item")).withStyle(ChatFormatting.DARK_RED);
                 }
@@ -145,14 +148,14 @@ public class StillsuitUpgraderScreen extends AbstractContainerScreen<StillsuitUp
         // Add tooltip when slot 1 (upgrade slot) is empty
         if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null && !this.hoveredSlot.hasItem()){
             if (this.hoveredSlot.index == this.menu.UPGRADER_START + 1 && this.hoveredSlot.isActive()){
-                guiGraphics.renderTooltip(this.font, Component.translatable("tooltip.duned.insert_stillsuit_upgrade"), mouseX, mouseY);
+                guiGraphics.renderTooltip(this.font, Component.translatable("tooltip.duned.insert_stillsuit_upgrade_or_attachment"), mouseX, mouseY);
             }
         }
     }
 
-    public void renderHammerProgress(GuiGraphics guiGraphics, int mouseX, int mouseY){
+    public void renderHammerProgress(GuiGraphics guiGraphics, ItemStack upgradeOrAttachment, int mouseX, int mouseY){
         int upgradeTicks = this.menu.getData().get(0);
-        int maxTicks = DunedConfig.STILLSUIT_UPGRADER_TIME.get() * 20;
+        int maxTicks = this.menu.getBlockEntity().getTotalUpgradeTicks(upgradeOrAttachment);
         if (maxTicks == 0) maxTicks = 1;
         float progress = (float)upgradeTicks / (float)maxTicks;
         if (progress > 0){

@@ -5,6 +5,7 @@ import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.datagen.ModTags;
 import com.antonyza.duned.item.ModItems;
 import com.antonyza.duned.item.custom.StillsuitArmorItem;
+import com.antonyza.duned.item.custom.StillsuitAttachmentItem;
 import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -13,8 +14,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import org.stringtemplate.v4.ST;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -491,6 +494,8 @@ public class StillsuitUtils {
     }
 
     public static void setUpgrade(ItemStack stillsuit, ItemStack upgrade){
+        if (!StillsuitUpgradeItem.isUpgradeItem(upgrade)) return;
+
         CompoundTag upgradesTag = getOrCreateStillsuitUpgradesTag(stillsuit);
         if (upgradesTag == null) return;
 
@@ -589,6 +594,103 @@ public class StillsuitUtils {
             };
             default -> null;
         };
+        return item != null ? new ItemStack(item) : ItemStack.EMPTY;
+    }
+
+
+
+
+
+
+
+
+    public static final String STILLSUIT_ATTACHMENTS_NBT = "attachments";
+    @Nullable
+    public static CompoundTag getStillsuitAttachmentsTag(ItemStack stack){ // FOR GETTERS
+        return hasStillsuitAttachmentsTag(stack) ? Objects.requireNonNull(getStillsuitTag(stack)).getCompound(STILLSUIT_ATTACHMENTS_NBT) : null;
+    }
+
+    @Nullable // null if stillsuit tag doesnt exist
+    private static CompoundTag getOrCreateStillsuitAttachmentsTag(ItemStack stack){
+        if (hasStillsuitAttachmentsTag(stack)) return getStillsuitAttachmentsTag(stack);
+        if (!isStillsuit(stack)) return null; // must have tag or be a stillsuit armor item
+
+        CompoundTag stillsuitTag = getOrCreateStillsuitTag(stack); // create incase of a Stillsuit Armor Item (doesnt have nbt)
+        CompoundTag attachmentsTag = new CompoundTag();
+        stillsuitTag.put(STILLSUIT_ATTACHMENTS_NBT, attachmentsTag);
+        return attachmentsTag;
+    }
+
+    public static boolean hasStillsuitAttachmentsTag(ItemStack stack){
+        CompoundTag stillsuitTag = getStillsuitTag(stack);
+        return stillsuitTag != null && stillsuitTag.contains(STILLSUIT_ATTACHMENTS_NBT);
+    }
+
+
+    public static boolean hasAttachment(ItemStack stillsuit, StillsuitAttachmentItem.Attachment attachment){
+        CompoundTag attachmentsTag = getStillsuitAttachmentsTag(stillsuit);
+        return attachmentsTag != null && attachmentsTag.contains(attachment.nbtKey) && attachmentsTag.getBoolean(attachment.nbtKey);
+    }
+    
+
+    public static boolean canAttachStillsuit(ItemStack stillsuit, ItemStack attachment){
+        if (!isStillsuit(stillsuit) || !StillsuitAttachmentItem.isAttachmentItem(attachment)){
+            return false;
+        }
+
+        StillsuitAttachmentItem attachmentItem = (StillsuitAttachmentItem) attachment.getItem();
+        EquipmentSlot stillsuitSlot = LivingEntity.getEquipmentSlotForItem(stillsuit);
+        if (attachmentItem.attachment.getSlot() != stillsuitSlot) return false; // incompatible piece
+
+        return !hasAttachment(stillsuit, attachmentItem.attachment);
+    }
+
+
+    public static void putAttachment(ItemStack stillsuit, ItemStack attachment){
+        if (!StillsuitAttachmentItem.isAttachmentItem(attachment)) return;
+
+        CompoundTag attachmentsTag = getOrCreateStillsuitAttachmentsTag(stillsuit);
+        if (attachmentsTag == null) return;
+
+        StillsuitAttachmentItem attachmentItem = (StillsuitAttachmentItem) attachment.getItem();
+        attachmentsTag.putBoolean(attachmentItem.attachment.nbtKey, true);
+    }
+
+
+    public static void removeAttachment(ItemStack stillsuit, StillsuitAttachmentItem.Attachment attachment){
+        CompoundTag attachmentsTag = getStillsuitAttachmentsTag(stillsuit);
+        if (hasAttachment(stillsuit, attachment)){
+            assert attachmentsTag != null;
+            attachmentsTag.remove(attachment.nbtKey);
+            if (attachmentsTag.isEmpty()){
+                CompoundTag stillsuitTag = getStillsuitTag(stillsuit);
+                if (stillsuitTag != null){
+                    stillsuitTag.remove(STILLSUIT_ATTACHMENTS_NBT);
+                }
+            }
+        }
+    }
+
+
+    public static List<StillsuitAttachmentItem.Attachment> getAppliedAttachments(ItemStack stillsuit){
+        List<StillsuitAttachmentItem.Attachment> attachments = new ArrayList<>();
+
+        for (StillsuitAttachmentItem.Attachment attachment : StillsuitAttachmentItem.Attachment.values()) {
+            if (hasAttachment(stillsuit, attachment)){
+                attachments.add(attachment);
+            }
+        }
+        return attachments;
+    }
+
+
+
+    public static ItemStack createAttachmentStack(StillsuitAttachmentItem.Attachment attachment){
+        Item item = switch (attachment) {
+            case STILLTUBE -> ModItems.STILLSUIT_ATTACHMENT_STILLTUBE.get();
+            default -> null;
+        };
+
         return item != null ? new ItemStack(item) : ItemStack.EMPTY;
     }
 
