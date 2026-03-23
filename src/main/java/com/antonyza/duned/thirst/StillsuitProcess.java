@@ -1,6 +1,7 @@
 package com.antonyza.duned.thirst;
 
 import com.antonyza.duned.config.DunedConfig;
+import com.antonyza.duned.item.custom.StillsuitAttachmentItem;
 import com.antonyza.duned.network.ModMessages;
 import com.antonyza.duned.network.StillsuitPacketHandler;
 import com.antonyza.duned.util.GeneralUtils;
@@ -149,6 +150,13 @@ public class StillsuitProcess {
                 StillsuitUtils.addStillsuitWater(player, removedWater); // Restore water to player if drinking cancelled midway
             }
             removedWater = 0;
+        }
+
+
+
+        // FROM ATTACHMENTS
+        if (StillsuitUtils.hasAttachment(player, StillsuitAttachmentItem.Attachment.STILLTUBE)){
+            if (player.tickCount % (DunedConfig.STILLSUIT_DRINK_TIME.get() * 20 + 20) == 0) setDrinking(player, true); // roughly 1 second delay per drink
         }
     }
 

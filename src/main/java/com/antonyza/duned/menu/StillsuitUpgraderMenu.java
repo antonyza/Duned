@@ -290,6 +290,16 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
         }
 
         @Override
+        public int getMaxStackSize() {
+            return 1;
+        }
+
+        @Override
+        public int getMaxStackSize(@NotNull ItemStack stack) {
+            return 1;
+        }
+
+        @Override
         public boolean hasItem(){
             return !getItem().isEmpty();
         }
@@ -348,6 +358,16 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
         }
 
         @Override
+        public int getMaxStackSize() {
+            return 1;
+        }
+
+        @Override
+        public int getMaxStackSize(@NotNull ItemStack stack) {
+            return 1;
+        }
+
+        @Override
         public boolean hasItem(){
             return !getItem().isEmpty();
         }
@@ -367,7 +387,7 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
             ItemStack stillsuit = StillsuitUpgraderMenu.this.getUpgraderSlotStack(0);
             List<StillsuitAttachmentItem.Attachment> attachments = StillsuitUtils.getAppliedAttachments(stillsuit);
 
-            if (this.displayIndex == 0 && this.displayIndex < attachments.size()){
+            if (this.displayIndex >= 0 && this.displayIndex < attachments.size()){
                 return StillsuitUtils.createAttachmentStack(attachments.get(this.displayIndex));
             }
             return ItemStack.EMPTY;
@@ -376,7 +396,9 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
         @Override
         public void onTake(@NotNull Player player, @NotNull ItemStack stack){
             ItemStack stillsuit = StillsuitUpgraderMenu.this.getUpgraderSlotStack(0);
-            if (stack.getItem() instanceof StillsuitAttachmentItem attachmentItem){
+
+            ItemStack viewStack = this.getItem();
+            if (viewStack.getItem() instanceof StillsuitAttachmentItem attachmentItem){
                 StillsuitUtils.removeAttachment(stillsuit, attachmentItem.attachment);
                 StillsuitUpgraderMenu.this.blockEntity.setChanged();
                 player.playSound(SoundEvents.ITEM_FRAME_REMOVE_ITEM, 1.0f, 1.0f);

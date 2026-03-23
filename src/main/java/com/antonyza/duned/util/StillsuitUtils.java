@@ -627,11 +627,17 @@ public class StillsuitUtils {
     }
 
 
+    // indirectly checks if its a stillsuit as well
     public static boolean hasAttachment(ItemStack stillsuit, StillsuitAttachmentItem.Attachment attachment){
         CompoundTag attachmentsTag = getStillsuitAttachmentsTag(stillsuit);
         return attachmentsTag != null && attachmentsTag.contains(attachment.nbtKey) && attachmentsTag.getBoolean(attachment.nbtKey);
     }
-    
+
+    public static boolean hasAttachment(Player player, StillsuitAttachmentItem.Attachment attachment){
+        ItemStack equippedStack = player.getItemBySlot(attachment.getSlot());
+        return hasAttachment(equippedStack, attachment);
+    }
+
 
     public static boolean canAttachStillsuit(ItemStack stillsuit, ItemStack attachment){
         if (!isStillsuit(stillsuit) || !StillsuitAttachmentItem.isAttachmentItem(attachment)){
