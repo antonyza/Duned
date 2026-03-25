@@ -77,7 +77,7 @@ public class ModItems {
 
 
     public static final RegistryObject<Item> STILLSUIT_ATTACHMENT_STILLTUBE = ITEMS.register("stillsuit_attachment_stilltube",
-            () -> new StillsuitAttachmentItem(new Item.Properties().stacksTo(16), StillsuitAttachmentItem.Attachment.STILLTUBE));
+            () -> new StillsuitAttachmentItem(new Item.Properties().stacksTo(1), StillsuitAttachmentItem.Attachment.STILLTUBE));
 
 
     public static final RegistryObject<Item> SWEAT_BUCKET = ITEMS.register("sweat_bucket",

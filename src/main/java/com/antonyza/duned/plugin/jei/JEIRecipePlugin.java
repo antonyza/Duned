@@ -2,6 +2,7 @@ package com.antonyza.duned.plugin.jei;
 
 import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.recipe.StillsuitRemovalRecipe;
+import com.antonyza.duned.stillsuit.StillsuitItem;
 import com.antonyza.duned.util.StillsuitUtils;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -47,8 +48,9 @@ public class JEIRecipePlugin implements IModPlugin {
             ItemStack regular = new ItemStack(baseItem);
             regularOutputs.add(regular);
 
-            ItemStack stillsuit = new ItemStack(baseItem); StillsuitUtils.makeStillsuit(stillsuit);
-            if (StillsuitUtils.canRemoveStillsuit(stillsuit)) stillsuitInputs.add(stillsuit);
+            ItemStack stack = new ItemStack(baseItem);
+            StillsuitItem stillsuit = StillsuitItem.tryMake(stack);
+            if (stillsuit.canRemoveStillsuit()) stillsuitInputs.add(stack);
         }
 
         if (!stillsuitInputs.isEmpty()){

@@ -7,6 +7,8 @@ import com.antonyza.duned.client.screen.StillsuitDiagnosticScreen;
 import com.antonyza.duned.client.StillsuitTooltipData;
 import com.antonyza.duned.config.DunedClientConfig;
 import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
+import com.antonyza.duned.stillsuit.StillsuitItem;
+import com.antonyza.duned.stillsuit.StillsuitPlayer;
 import com.antonyza.duned.util.StillsuitUtils;
 import com.mojang.datafixers.util.Either;
 import net.minecraft.ChatFormatting;
@@ -46,7 +48,7 @@ public class ClientEvents {
     public static void onKeyInput(InputEvent.Key event){
         if (KeyBinding.OPEN_STILLSUIT_DIAGNOSTIC.consumeClick()) {
             Player player = Minecraft.getInstance().player;
-            if (player != null && !player.isCreative() && !player.isSpectator() && StillsuitUtils.isWearingAnyStillsuitArmor(Minecraft.getInstance().player)) {
+            if (player != null && !player.isCreative() && !player.isSpectator() && StillsuitPlayer.of(player).isWearingAnyStillsuitArmor()) {
                 Minecraft mc = Minecraft.getInstance();
                 mc.setScreen(new StillsuitDiagnosticScreen(mc.screen));
             }
@@ -60,28 +62,28 @@ public class ClientEvents {
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event){
         List<Component> tooltip = event.getToolTip();
-        ItemStack stack = event.getItemStack();
+        StillsuitItem stillsuit = StillsuitItem.of(event.getItemStack());
 
-        if (StillsuitUtils.isStillsuit(stack)) {
+        if (stillsuit.isStillsuit()) {
             tooltip.add(1, Component.translatable("tooltip.duned.is_stillsuit").withStyle(ChatFormatting.GREEN)); // below item name
 
             List<Component> altLines = new ArrayList<>();
 
             // STILLSUIT STATS
-            int retentionPercentage = StillsuitUtils.getRetentionPercentage(stack);
-            int timeReduction = StillsuitUtils.getTimeReduction(stack);
-            int bonusQuenchPercentage = StillsuitUtils.getBonusQuenchPercentage(stack);
+            int retentionPercentage = stillsuit.getRetentionPercentage();
+            int timeReduction = stillsuit.getTimeReduction();
+            int bonusQuenchPercentage = stillsuit.getBonusQuenchPercentage();
 
             altLines.add(Component.empty());
             altLines.add(Component.translatable("tooltip.duned.stillsuit_stats").withStyle(ChatFormatting.GRAY));
 
-            var tier = StillsuitUtils.getUpgradeTier(stack, StillsuitUpgradeItem.Type.RETENTION_PERCENTAGE);
+            var tier = stillsuit.getUpgradeTier(StillsuitUpgradeItem.Type.RETENTION_PERCENTAGE);
             altLines.add(Component.literal("+" + retentionPercentage + "% ")
                     .append(Component.translatable("tooltip.duned.water_retention"))
                     .withStyle(ChatFormatting.AQUA)
                     .append(getTierFirstLetter(tier)));
 
-            tier = StillsuitUtils.getUpgradeTier(stack, StillsuitUpgradeItem.Type.TIME_REDUCTION);
+            tier = stillsuit.getUpgradeTier(StillsuitUpgradeItem.Type.TIME_REDUCTION);
             altLines.add(Component.literal("-" + timeReduction + "s ")
                     .append(Component.translatable("tooltip.duned.retention_time_reduction"))
                     .withStyle(ChatFormatting.YELLOW)
@@ -100,8 +102,8 @@ public class ClientEvents {
             int insertIndex = tooltip.size();
             if (event.getFlags().isAdvanced()){
                 int advancedLines = 1; // id name
-                if (stack.isDamaged()) advancedLines++; // durability
-                if (stack.hasTag()) advancedLines++; // nbt data
+                if (stillsuit.stack.isDamaged()) advancedLines++; // durability
+                if (stillsuit.stack.hasTag()) advancedLines++; // nbt data
 
                 insertIndex = Math.max(0, tooltip.size() - advancedLines);
             }
@@ -118,11 +120,11 @@ public class ClientEvents {
 
     @SubscribeEvent
     public static void onGatherTooltipComponents(RenderTooltipEvent.GatherComponents event) {
-        ItemStack stack = event.getItemStack();
+        StillsuitItem stillsuit = StillsuitItem.of(event.getItemStack());
 
-        if (StillsuitUtils.isStillsuit(stack)) {
-            int water = StillsuitUtils.getWaterStored(stack);
-            int capacity = StillsuitUtils.getCapacity(stack);
+        if (stillsuit.isStillsuit()) {
+            int water = stillsuit.getWaterStored();
+            int capacity = stillsuit.getCapacity();
 
             // tooltip width and find anchor
             Font font = Minecraft.getInstance().font;
@@ -138,7 +140,7 @@ public class ClientEvents {
                 i++;
             }
 
-            var tier = StillsuitUtils.getUpgradeTier(stack, StillsuitUpgradeItem.Type.WATER_CAPACITY);
+            var tier = stillsuit.getUpgradeTier(StillsuitUpgradeItem.Type.WATER_CAPACITY);
             StillsuitTooltipData data = new StillsuitTooltipData(water, capacity, tier.ordinal());
             if (targetIndex != -1) {
                 event.getTooltipElements().set(targetIndex, Either.right(data));

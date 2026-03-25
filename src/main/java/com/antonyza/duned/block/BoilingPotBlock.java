@@ -15,7 +15,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
@@ -69,7 +68,7 @@ public class BoilingPotBlock extends AbstractCauldronBlock implements SimpleWate
 
         boolean shouldBeBoiled = player.getItemInHand(hand).is(ModItems.BOILED_WATER_BOTTLE.get());
         InteractionResult result = handleWaterInteractions(level, pos, player, hand, state.getValue(LEVEL), capacity, state.getValue(BOILED), (toAdd) -> {
-            int newLevel = GeneralUtils.capInside(0, state.getValue(LEVEL) + toAdd, capacity);
+            int newLevel = GeneralUtils.clamp(0, state.getValue(LEVEL) + toAdd, capacity);
             boolean newBoiled = state.getValue(BOILED); // keep current status by default
 
             if (toAdd > 0) {
@@ -147,7 +146,7 @@ public class BoilingPotBlock extends AbstractCauldronBlock implements SimpleWate
 
 
     private void setWaterLevel(Level level, BlockPos pos, BlockState state, int newLevel) {
-        int cappedLvl = GeneralUtils.capInside(0, newLevel, capacity);
+        int cappedLvl = GeneralUtils.clamp(0, newLevel, capacity);
         level.setBlock(pos, state.setValue(LEVEL, cappedLvl), 3);
         level.updateNeighborsAt(pos, this);
     }
@@ -259,7 +258,7 @@ public class BoilingPotBlock extends AbstractCauldronBlock implements SimpleWate
 
             if (tag.contains("waterLevel")){
                 int savedLevel = stack.getTag().getInt("waterLevel");
-                savedLevel = GeneralUtils.capInside(0, savedLevel, capacity);
+                savedLevel = GeneralUtils.clamp(0, savedLevel, capacity);
                 state = state.setValue(LEVEL, savedLevel);
             } else {
                 state = state.setValue(LEVEL, 0);

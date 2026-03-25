@@ -4,6 +4,7 @@ import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.item.custom.StillsuitAttachmentItem;
 import com.antonyza.duned.network.ModMessages;
 import com.antonyza.duned.network.StillsuitPacketHandler;
+import com.antonyza.duned.stillsuit.StillsuitPlayer;
 import com.antonyza.duned.util.GeneralUtils;
 import com.antonyza.duned.util.StillsuitUtils;
 import net.minecraft.nbt.CompoundTag;
@@ -55,6 +56,8 @@ public class StillsuitProcess {
     }
 
     public void tick(Player player){
+        StillsuitPlayer sPlayer = StillsuitPlayer.of(player);
+
         // Sweat to water process
 
         // Update process status
@@ -63,18 +66,18 @@ public class StillsuitProcess {
         sweatProcessStatus = getValidatedSweatProcessStatus(player, sweatProcessStatus);
         if (sweatProcessStatus == Status.ACTIVE) {
             sweatProcessTicks++;
-            int totalReductionTime = StillsuitUtils.getTotalTimeReduction(player);
+            int totalReductionTime = sPlayer.getTotalTimeReduction();
             int totalProcessTimeTicks = (DunedConfig.SWEAT_PROCESS_TIME.get() - totalReductionTime) * 20;
             if (totalProcessTimeTicks == 0) totalProcessTimeTicks = 1;
             float progress = (float)sweatProcessTicks / (float)totalProcessTimeTicks * 100; // 0-100%
 
-            int totalWaterExpected = StillsuitUtils.retentionPercentageToWater(StillsuitUtils.getTotalRetentionPercentage(player));
+            int totalWaterExpected = StillsuitUtils.retentionPercentageToWater(sPlayer.getTotalRetentionPercentage());
             if (progress >= 90.0f && progress <= 100.0f){ // slowly add the expected water from 90% -> 100%
                 float localProgress = (progress - 90.0f) / 10.0f;
                 int waterExpectedSoFar = (int) (localProgress * totalWaterExpected);
                 int toAdd = waterExpectedSoFar - processedToWater; // add the amount to the "expected" value
                 if (toAdd > 0){
-                    StillsuitUtils.addStillsuitWater(player, toAdd);
+                    sPlayer.addStillsuitWater(toAdd);
                     processedToWater += toAdd;
                 }
             }
@@ -85,7 +88,7 @@ public class StillsuitProcess {
 
                 int remainder = totalWaterExpected - processedToWater; // ensure at the end that the correct amount of water is given to player
                 if (remainder > 0){
-                    StillsuitUtils.addStillsuitWater(player, remainder);
+                    sPlayer.addStillsuitWater(remainder);
                 }
 
                 processedToWater = 0;
@@ -99,8 +102,8 @@ public class StillsuitProcess {
         }else if (sweatProcessStatus != Status.PAUSED){ // Reset ticks only when not paused
             sweatProcessTicks = 0;
             if (processedToWater > 0){ // If aborted midway
-                if (StillsuitUtils.isWearingAllStillsuitArmor(player)){ // remove from stillsuit
-                    StillsuitUtils.removeStillsuitWater(player, processedToWater);
+                if (sPlayer.isWearingAllStillsuitArmor()){ // remove from stillsuit
+                    sPlayer.removeStillsuitWater(processedToWater);
                 }else if (thirstData.getSweatLevel() > 0){ // remove 1 (half) sweat bar worst case (not wearing stillsuit)
                     thirstData.addSweatLevel(-1);
                 }
@@ -125,7 +128,7 @@ public class StillsuitProcess {
             int expectedToBeRemovedSoFar = (int) (progress * (float)expectedToBeRemoved);
             int toRemove = expectedToBeRemovedSoFar - removedWater;
             if (toRemove > 0){
-                StillsuitUtils.removeStillsuitWater(player, toRemove);
+                sPlayer.removeStillsuitWater(toRemove);
                 removedWater += toRemove;
             }
 
@@ -135,7 +138,7 @@ public class StillsuitProcess {
 
                 int remainder = expectedToBeRemoved - removedWater;
                 if (remainder != 0){ // make sure exactly 500mB is removed at the end
-                    StillsuitUtils.removeStillsuitWater(player, remainder);
+                    sPlayer.removeStillsuitWater(remainder);
                 }
 
                 drinkingTicks = 0;
@@ -147,7 +150,7 @@ public class StillsuitProcess {
         }else{
             drinkingTicks = 0;
             if (removedWater > 0){
-                StillsuitUtils.addStillsuitWater(player, removedWater); // Restore water to player if drinking cancelled midway
+                sPlayer.addStillsuitWater(removedWater); // Restore water to player if drinking cancelled midway
             }
             removedWater = 0;
         }
@@ -155,7 +158,7 @@ public class StillsuitProcess {
 
 
         // FROM ATTACHMENTS
-        if (StillsuitUtils.hasAttachment(player, StillsuitAttachmentItem.Attachment.STILLTUBE)){
+        if (sPlayer.hasAttachment(StillsuitAttachmentItem.Attachment.STILLTUBE)){
             if (player.tickCount % (DunedConfig.STILLSUIT_DRINK_TIME.get() * 20 + 20) == 0) setDrinking(player, true); // roughly 1 second delay per drink
         }
     }
@@ -174,11 +177,13 @@ public class StillsuitProcess {
 
     public boolean canProcessSweat(Player player){
         int sweatLevel = thirstData.getSweatLevel();
-        return sweatLevel > 0 && StillsuitUtils.isWearingAnyStillsuitArmor(player) && StillsuitUtils.getTotalWaterStored(player) < StillsuitUtils.getTotalCapacity(player) + processedToWater;
+        StillsuitPlayer sPlayer = StillsuitPlayer.of(player);
+        return sweatLevel > 0 && sPlayer.isWearingAnyStillsuitArmor() && sPlayer.getTotalWaterStored() < sPlayer.getTotalCapacity() + processedToWater;
     }
 
     public boolean canDrink(Player player){
-        return StillsuitUtils.getTotalWaterStored(player) >= 500 - removedWater && thirstData.getThirstLevel() < 20;
+        StillsuitPlayer sPlayer = StillsuitPlayer.of(player);
+        return sPlayer.getTotalWaterStored() >= 500 - removedWater && thirstData.getThirstLevel() < 20;
     }
 
     public void copyFrom(StillsuitProcess process){
@@ -245,7 +250,7 @@ public class StillsuitProcess {
 
     public void setSweatProcessTicks(int sweatProcessTicks){
         int max = DunedConfig.SWEAT_PROCESS_TIME.get() * 20;
-        this.sweatProcessTicks = GeneralUtils.capInside(0, sweatProcessTicks, max);
+        this.sweatProcessTicks = GeneralUtils.clamp(0, sweatProcessTicks, max);
     }
 
     public boolean isDrinking(){
@@ -266,7 +271,7 @@ public class StillsuitProcess {
 
     public void setDrinkingTicks(int drinkingTicks){
         int max = DunedConfig.STILLSUIT_DRINK_TIME.get() * 20;
-        this.drinkingTicks = GeneralUtils.capInside(0, drinkingTicks, max);
+        this.drinkingTicks = GeneralUtils.clamp(0, drinkingTicks, max);
     }
 
     public boolean isScreenOpen(){

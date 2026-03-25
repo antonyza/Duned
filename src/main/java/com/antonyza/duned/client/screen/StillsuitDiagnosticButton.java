@@ -1,6 +1,7 @@
 package com.antonyza.duned.client.screen;
 
 import com.antonyza.duned.config.DunedClientConfig;
+import com.antonyza.duned.stillsuit.StillsuitPlayer;
 import com.antonyza.duned.util.StillsuitUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -34,7 +35,7 @@ public class StillsuitDiagnosticButton extends ImageButton {
     public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         // Render button only when wearing at least one stillsuit armor piece
         Player player = Minecraft.getInstance().player;
-        boolean hasStillsuit = player != null && StillsuitUtils.isWearingAnyStillsuitArmor(player);
+        boolean hasStillsuit = player != null && StillsuitPlayer.of(player).isWearingAnyStillsuitArmor();
         this.active = hasStillsuit;
         this.visible = hasStillsuit;
 

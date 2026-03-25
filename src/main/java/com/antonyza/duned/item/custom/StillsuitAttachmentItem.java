@@ -71,7 +71,6 @@ public class StillsuitAttachmentItem extends Item {
         return !stack.isEmpty() && stack.getItem() instanceof StillsuitAttachmentItem;
     }
 
-
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltipComponents, @NotNull TooltipFlag isAdvanced) {
         tooltipComponents.add(attachment.getName().withStyle(Style.EMPTY.withColor(0xa3988d)));

@@ -25,7 +25,7 @@ public class SpiceItemDecorator implements IItemDecorator {
         long ticksToOxidation = SpiceMelange.getTicksToOxidation(stack, level);
         long maxTicks = DunedConfig.SPICE_OXIDATION_DAYS.get() * 24000L;
         float progress = (float)(maxTicks - ticksToOxidation) / (float)maxTicks;
-        progress = GeneralUtils.capInside(0.0f, progress, 1.0f);
+        progress = GeneralUtils.clamp(0.0f, progress, 1.0f);
 
         TextureAtlasSprite freshSprite = Minecraft.getInstance()
                 .getModelManager()

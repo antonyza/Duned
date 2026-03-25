@@ -3,18 +3,14 @@ package com.antonyza.duned.block;
 import com.antonyza.duned.block.entity.ModBlockEntities;
 import com.antonyza.duned.block.entity.CampfirePotBlockEntity;
 import com.antonyza.duned.block.entity.SpicyCampfireBlockEntity;
-import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.item.ModItems;
 import com.antonyza.duned.item.custom.SpiceMelange;
-import com.antonyza.duned.mixin.ItemMixin;
 import com.antonyza.duned.particle.ModParticles;
 import com.antonyza.duned.util.GeneralUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
@@ -25,8 +21,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionUtils;
-import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -187,7 +181,7 @@ public class CampfirePotBlock extends BaseEntityBlock {
 
             boolean shouldBeBoiled = heldItem.is(ModItems.BOILED_WATER_BOTTLE.get());
             InteractionResult result = BoilingPotBlock.handleWaterInteractions(level, pos, player, hand, potBE.getWaterLevel(), BoilingPotBlock.capacity, potBE.isBoiled(state), (toAdd) -> {
-                int newLevel = GeneralUtils.capInside(0, potBE.getWaterLevel() + toAdd, BoilingPotBlock.capacity);
+                int newLevel = GeneralUtils.clamp(0, potBE.getWaterLevel() + toAdd, BoilingPotBlock.capacity);
                 boolean newBoiled = potBE.isBoiled(state); // Keep current status by default
 
                 if (toAdd > 0) {

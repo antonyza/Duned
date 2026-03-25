@@ -1,5 +1,6 @@
 package com.antonyza.duned.recipe;
 
+import com.antonyza.duned.stillsuit.StillsuitItem;
 import com.antonyza.duned.util.StillsuitUtils;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
@@ -29,7 +30,7 @@ public class StillsuitRemovalRecipe extends CustomRecipe {
             ItemStack stack = container.getItem(i);
             if (stack.isEmpty()) continue;
 
-            if (StillsuitUtils.canRemoveStillsuit(stack)){
+            if (StillsuitItem.of(stack).canRemoveStillsuit()){
                 if (hasRemovableStillsuit) return false; // prevent >1 stillsuits
                 hasRemovableStillsuit = true;
             }else if (stack.is(Items.FLINT_AND_STEEL)){
@@ -48,7 +49,7 @@ public class StillsuitRemovalRecipe extends CustomRecipe {
 
         for (int i = 0; i < container.getContainerSize(); i++) {
             ItemStack stack = container.getItem(i);
-            if (StillsuitUtils.canRemoveStillsuit(stack)){
+            if (StillsuitItem.of(stack).canRemoveStillsuit()){
                 stillsuit = stack;
                 break;
             }
@@ -56,7 +57,7 @@ public class StillsuitRemovalRecipe extends CustomRecipe {
         if (stillsuit.isEmpty()) return ItemStack.EMPTY;
 
         ItemStack result = stillsuit.copy();
-        StillsuitUtils.removeStillsuit(result);
+        StillsuitItem.of(result).removeStillsuit();
 
         return result;
     }

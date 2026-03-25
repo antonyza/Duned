@@ -2,7 +2,6 @@ package com.antonyza.duned.block.entity;
 
 import com.antonyza.duned.block.BoilingPotBlock;
 import com.antonyza.duned.block.CampfirePotBlock;
-import com.antonyza.duned.block.SpicyCampfireBlock;
 import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.particle.ModParticles;
 import com.antonyza.duned.util.GeneralUtils;
@@ -101,7 +100,7 @@ public class CampfirePotBlockEntity extends BlockEntity {
 
 
     public void setWaterLevel(int level){
-        this.waterLevel = GeneralUtils.capInside(0, level, BoilingPotBlock.capacity);
+        this.waterLevel = GeneralUtils.clamp(0, level, BoilingPotBlock.capacity);
 
         // Sync with blockstate
         if (this.level != null && !this.level.isClientSide){
@@ -138,7 +137,7 @@ public class CampfirePotBlockEntity extends BlockEntity {
 
     public float getBoilingProgress(BlockState state){
         if (!state.hasProperty(CampfirePotBlock.SPICY_FIRE)) return 0.0f;
-        return GeneralUtils.capInside(0.0f, (float)boilTicks/(float)getTotalBoilTicks(state), 1.0f);
+        return GeneralUtils.clamp(0.0f, (float)boilTicks/(float)getTotalBoilTicks(state), 1.0f);
     }
 
     public void setBoiledStatus(BlockState state, boolean boilStatus){
@@ -180,7 +179,7 @@ public class CampfirePotBlockEntity extends BlockEntity {
         return burnTicks;
     }
     public void setBurnTicks(int burnTicks){
-        this.burnTicks = GeneralUtils.capInside(0, burnTicks, SpicyCampfireBlockEntity.getMaxBurnTicks());
+        this.burnTicks = GeneralUtils.clamp(0, burnTicks, SpicyCampfireBlockEntity.getMaxBurnTicks());
         this.markUpdated();
     }
 

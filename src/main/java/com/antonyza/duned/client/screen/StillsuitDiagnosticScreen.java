@@ -5,11 +5,11 @@ import com.antonyza.duned.capabilities.ModCapabilities;
 import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.network.StillsuitActionPacket;
 import com.antonyza.duned.network.ModMessages;
+import com.antonyza.duned.stillsuit.StillsuitPlayer;
 import com.antonyza.duned.thirst.StillsuitProcess;
 import com.antonyza.duned.thirst.ThirstData;
 import com.antonyza.duned.util.GeneralUtils;
 import com.antonyza.duned.util.GuiUtils;
-import com.antonyza.duned.util.StillsuitUtils;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.ChatFormatting;
@@ -189,19 +189,20 @@ public class StillsuitDiagnosticScreen extends Screen {
         // ENSURE THAT PLAYER IS WEARING STILLSUIT ARMOR
         assert this.minecraft != null;
         Player player = this.minecraft.player;
-        if (player == null || !StillsuitUtils.isWearingAnyStillsuitArmor(player)) {
+        if (player == null || !StillsuitPlayer.of(player).isWearingAnyStillsuitArmor()) {
             GuiUtils.drawCenteredStringWithLabel(guiGraphics, this.font, Component.translatable("screen.duned.stillsuit_diagnostic.error"), GuiUtils.Label.TITLE_LABEL, middleX, this.topPos + 30, 0, 0, 0, 0, 0xB71C1C);
             guiGraphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
             return;
         }
 
         // WEARING
+        StillsuitPlayer sPlayer = StillsuitPlayer.of(player);
         player.getCapability(ModCapabilities.PLAYER_THIRST).ifPresent(thirst -> {
             if (thirst instanceof ThirstData thirstData) {
                 int thirstLevel = thirstData.getThirstLevel();
                 int sweatLevel = thirstData.getSweatLevel();
-                int capacity = StillsuitUtils.getTotalCapacity(player);
-                int waterStored = StillsuitUtils.getTotalWaterStored(player);
+                int capacity = sPlayer.getTotalCapacity();
+                int waterStored = sPlayer.getTotalWaterStored();
 
                 // LABELS
                 GuiUtils.drawCenteredStringWithLabel(guiGraphics, this.font, Component.translatable("screen.duned.stillsuit_diagnostic.body"), GuiUtils.Label.TITLE_LABEL, middleX, this.topPos + 30, 0, 0, 0, 0, 0x000000);
@@ -221,11 +222,11 @@ public class StillsuitDiagnosticScreen extends Screen {
                 // BODY SWEAT TO STILLSUIT WATER PROCESS + TOOLTIP
                 StillsuitProcess.Status sweatProcessStatus = thirstData.getStillsuitProcess().getSweatProcessStatus();
                 if (sweatProcessStatus != StillsuitProcess.Status.INACTIVE) { // Show when not inactive
-                    int total = (DunedConfig.SWEAT_PROCESS_TIME.get() - StillsuitUtils.getTotalTimeReduction(player)) * 20; // convert to ticks
+                    int total = (DunedConfig.SWEAT_PROCESS_TIME.get() - sPlayer.getTotalTimeReduction()) * 20; // convert to ticks
                     if (total == 0) total = 1;
                     int current = thirstData.getStillsuitProcess().getSweatProcessTicks(); // IN TICKS
                     float progress = (float) current / (float) total * 100;
-                    progress = GeneralUtils.capInside(0, progress, 100); // 0 - 100 %
+                    progress = GeneralUtils.clamp(0, progress, 100); // 0 - 100 %
 
                     drawSweatToWaterProcess(guiGraphics, progress, mouseX, mouseY);
                 }
@@ -238,7 +239,7 @@ public class StillsuitDiagnosticScreen extends Screen {
                     if (total == 0) total = 1;
                     int current = thirstData.getStillsuitProcess().getDrinkingTicks(); // IN TICKS
                     float progress = (float) current / (float) total * 100;
-                    progress = GeneralUtils.capInside(0, progress, 100); // 0 - 100 %
+                    progress = GeneralUtils.clamp(0, progress, 100); // 0 - 100 %
 
                     drawStillsuitToBodyWater(guiGraphics, progress);
                 }
@@ -286,7 +287,7 @@ public class StillsuitDiagnosticScreen extends Screen {
         final int fluidY = topPos + 97;
 
         float fillRatio = (float)waterStored / (float)capacity; // 0.0-1.0
-        fillRatio = GeneralUtils.capInside(0.0f, fillRatio, 1.0f);
+        fillRatio = GeneralUtils.clamp(0.0f, fillRatio, 1.0f);
         int filledWidth = (int) (Sprite.WATER_TANK_OVERLAY.width * fillRatio);
         if (filledWidth <= 0) return;
 
@@ -524,27 +525,28 @@ public class StillsuitDiagnosticScreen extends Screen {
 
             assert parent.minecraft != null;
             Player player = parent.minecraft.player;
-            if (player == null || !StillsuitUtils.isWearingAnyStillsuitArmor(player)) {
+            if (player == null || !StillsuitPlayer.of(player).isWearingAnyStillsuitArmor()) {
                 return;
             }
 
+            StillsuitPlayer sPlayer = StillsuitPlayer.of(player);
             player.getCapability(ModCapabilities.PLAYER_THIRST).ifPresent(thirst -> {
                 if (thirst instanceof ThirstData thirstData) {
                     // STATS
                     int middleX = this.leftPos + Sprite.STATS_GUI.width / 2;
                     GuiUtils.drawCenteredStringWithLabel(guiGraphics, parent.font, Component.translatable("screen.duned.stillsuit_diagnostic.stats"), GuiUtils.Label.TITLE_LABEL, middleX, this.topPos + 12, 0, 0, 0, 0, 0x000000);
 
-                    int waterStored = StillsuitUtils.getTotalWaterStored(player);
-                    int capacity = StillsuitUtils.getTotalCapacity(player);
+                    int waterStored = sPlayer.getTotalWaterStored();
+                    int capacity = sPlayer.getTotalCapacity();
                     GuiUtils.drawCenteredScaledString(guiGraphics, parent.font, Component.literal("Water Stored:").withStyle(ChatFormatting.BLACK), middleX, this.topPos + 27,0.8f, 0x000000);
                     GuiUtils.drawCenteredStringNoShadow(guiGraphics, parent.font, Component.literal(waterStored + "/" + capacity + " mB").withStyle(ChatFormatting.DARK_AQUA), middleX, this.topPos + 27 + parent.font.lineHeight, 0x000000);
 
-                    int retentionPercentage = StillsuitUtils.getTotalRetentionPercentage(player);
+                    int retentionPercentage = sPlayer.getTotalRetentionPercentage();
                     GuiUtils.drawCenteredScaledString(guiGraphics, parent.font, Component.literal("Retention Percentage:").withStyle(ChatFormatting.BLACK), middleX, this.topPos + 45,0.8f, 0x000000);
                     GuiUtils.drawCenteredStringNoShadow(guiGraphics, parent.font, Component.literal(retentionPercentage + "%").withStyle(ChatFormatting.AQUA), middleX, this.topPos + 45 + parent.font.lineHeight, 0x000000);
 
                     int defaultRetentionTime = DunedConfig.SWEAT_PROCESS_TIME.get();
-                    int retentionTimeReduction = StillsuitUtils.getTotalTimeReduction(player);
+                    int retentionTimeReduction = sPlayer.getTotalTimeReduction();
                     int retentionTime = defaultRetentionTime - retentionTimeReduction;
                     GuiUtils.drawCenteredScaledString(guiGraphics, parent.font, Component.literal("Retention Time:").withStyle(ChatFormatting.BLACK), middleX, this.topPos + 63,0.8f, 0x000000);
                     GuiUtils.drawCenteredStringNoShadow(guiGraphics, parent.font, Component.literal(retentionTime + "s (from " + defaultRetentionTime + "s)").withStyle(ChatFormatting.YELLOW), middleX, this.topPos + 63 + parent.font.lineHeight, 0x000000);
@@ -560,7 +562,7 @@ public class StillsuitDiagnosticScreen extends Screen {
                         processStatus = Component.literal("PAUSED").withStyle(ChatFormatting.DARK_GRAY);
                     }else if (thirstData.getSweatLevel() <= 0){ // inactive from here on
                         processStatus = Component.literal("NO SWEAT FOUND").withStyle(ChatFormatting.DARK_RED);
-                    }else if (StillsuitUtils.isWaterTankFull(player)) {
+                    }else if (sPlayer.isWaterTankFull()) {
                         processStatus = Component.literal("WATER TANK FULL").withStyle(ChatFormatting.DARK_RED);
                     }else{
                         processStatus = Component.literal("INACTIVE").withStyle(ChatFormatting.DARK_RED);

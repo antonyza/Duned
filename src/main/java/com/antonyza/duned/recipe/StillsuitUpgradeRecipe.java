@@ -1,5 +1,6 @@
 package com.antonyza.duned.recipe;
 
+import com.antonyza.duned.stillsuit.StillsuitItem;
 import com.antonyza.duned.util.StillsuitUtils;
 import com.google.gson.JsonObject;
 import net.minecraft.core.RegistryAccess;
@@ -44,13 +45,13 @@ public class StillsuitUpgradeRecipe extends SmithingTransformRecipe {
 
         // Block an already stillsuit armor or one that cant become a stillsuit
         ItemStack base = container.getItem(1);
-        return StillsuitUtils.canBecomeStillsuit(base) && !StillsuitUtils.isStillsuit(base);
+        return StillsuitItem.canBecomeStillsuit(base) && !StillsuitItem.isStillsuit(base);
     }
 
     @Override
     public @NotNull ItemStack assemble(Container container, @NotNull RegistryAccess registryAccess){
         ItemStack baseArmor = container.getItem(1).copy();
-        if (!StillsuitUtils.canBecomeStillsuit(baseArmor) || StillsuitUtils.isStillsuit(baseArmor)){
+        if (!StillsuitItem.canBecomeStillsuit(baseArmor) || StillsuitItem.isStillsuit(baseArmor)){
             return baseArmor;
         }
 
@@ -70,7 +71,7 @@ public class StillsuitUpgradeRecipe extends SmithingTransformRecipe {
         capacity = (int) ((double)StillsuitUtils.getDefaultCapacity(slot) * nerfFactor);
         timeReduction = (int) ((double)StillsuitUtils.getDefaultTimeReduction(slot) * nerfFactor);
 
-        StillsuitUtils.makeStillsuit(baseArmor)
+        StillsuitItem.tryMake(baseArmor)
                 .withRetentionPercentage(retentionPercentage)
                 .withCapacity(capacity)
                 .withTimeReduction(timeReduction);

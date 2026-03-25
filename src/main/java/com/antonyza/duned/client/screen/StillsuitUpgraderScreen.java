@@ -5,6 +5,7 @@ import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.item.custom.StillsuitAttachmentItem;
 import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
 import com.antonyza.duned.menu.StillsuitUpgraderMenu;
+import com.antonyza.duned.stillsuit.StillsuitItem;
 import com.antonyza.duned.util.GuiUtils;
 import com.antonyza.duned.util.StillsuitUtils;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -98,10 +99,10 @@ public class StillsuitUpgraderScreen extends AbstractContainerScreen<StillsuitUp
 
 
             // HAMMER
-            ItemStack stillsuit = this.menu.getUpgraderSlotStack(0);
+            StillsuitItem stillsuit = StillsuitItem.of(this.menu.getUpgraderSlotStack(0));
             ItemStack inserted = this.menu.getUpgraderSlotStack(1);
             MutableComponent tooltip = Component.empty();
-            if (StillsuitUtils.canUpgradeStillsuit(stillsuit, inserted) || StillsuitUtils.canAttachStillsuit(stillsuit, inserted)){
+            if (stillsuit.canUpgradeWith(inserted) || stillsuit.canAttachWith(inserted)){
                 renderHammerProgress(guiGraphics, inserted, mouseX, mouseY);
 
                 tooltip.append(Component.literal((int)(this.menu.getUpgradeProgress(inserted) * 100.0f) + "%").withStyle(ChatFormatting.YELLOW));
@@ -111,9 +112,13 @@ public class StillsuitUpgraderScreen extends AbstractContainerScreen<StillsuitUp
                 if (StillsuitUpgradeItem.isUpgradeItem(inserted)) {
                     tooltip.append(Component.translatable("tooltip.duned.stillsuit_upgrader.error_higher_tier")).withStyle(ChatFormatting.RED);
                 }else if (StillsuitAttachmentItem.isAttachmentItem(inserted)) {
-                    tooltip.append(Component.translatable("tooltip.duned.stillsuit_upgrader.error_attachment")).withStyle(ChatFormatting.RED);
+                    if (stillsuit.hasAttachment(inserted)){
+                        tooltip.append(Component.translatable("tooltip.duned.stillsuit_upgrader.error_has_attachment")).withStyle(ChatFormatting.RED);
+                    }else{
+                        tooltip.append(Component.translatable("tooltip.duned.stillsuit_upgrader.error_incompatible_attachment")).withStyle(ChatFormatting.RED);
+                    }
                 }else{
-                    tooltip.append(Component.translatable("tooltip.duned.stillsuit_upgrader.error_not_upgrade_item")).withStyle(ChatFormatting.DARK_RED);
+                    tooltip.append(Component.translatable("tooltip.duned.stillsuit_upgrader.error_not_valid_item")).withStyle(ChatFormatting.DARK_RED);
                 }
             }
 

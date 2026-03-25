@@ -4,6 +4,7 @@ import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.item.custom.StillsuitAttachmentItem;
 import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
 import com.antonyza.duned.menu.StillsuitUpgraderMenu;
+import com.antonyza.duned.stillsuit.StillsuitItem;
 import com.antonyza.duned.util.GeneralUtils;
 import com.antonyza.duned.util.StillsuitUtils;
 import net.minecraft.core.BlockPos;
@@ -54,7 +55,7 @@ public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuPro
         @Override
         public boolean isItemValid(int slot, @NotNull ItemStack stack){
             if (slot == 0){
-                return StillsuitUtils.isStillsuit(stack);
+                return StillsuitItem.of(stack).isStillsuit();
             }else if (slot == 1){
                 return StillsuitUpgradeItem.isUpgradeItem(stack) || StillsuitAttachmentItem.isAttachmentItem(stack);
             }else{
@@ -105,9 +106,9 @@ public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuPro
     public static void tick(Level level, BlockPos pos, BlockState state, StillsuitUpgraderBlockEntity be) {
         if (level.isClientSide) return;
 
-        ItemStack stillsuit = be.getItemHandler().getStackInSlot(0);
+        StillsuitItem stillsuit = StillsuitItem.of(be.getItemHandler().getStackInSlot(0));
         ItemStack insertedItem = be.getItemHandler().getStackInSlot(1);
-        if (StillsuitUtils.canUpgradeStillsuit(stillsuit, insertedItem)) { // FOR UPGRADES
+        if (stillsuit.canUpgradeWith(insertedItem)) { // FOR UPGRADES
             ItemStack upgrade = insertedItem;
             be.upgradeTicks++;
 
@@ -117,10 +118,10 @@ public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuPro
                 // get old upgrade
                 StillsuitUpgradeItem newUpgradeItem = (StillsuitUpgradeItem) upgrade.getItem();
                 StillsuitUpgradeItem.Type type = newUpgradeItem.type;
-                ItemStack oldUpgradeStack = StillsuitUtils.createUpgradeStack(type, StillsuitUtils.getUpgradeTier(stillsuit, type));
+                ItemStack oldUpgradeStack = StillsuitUtils.createUpgradeStack(type, stillsuit.getUpgradeTier(type));
 
                 // set new upgrade
-                StillsuitUtils.setUpgrade(stillsuit, upgrade);
+                stillsuit.setUpgrade(upgrade);
                 upgrade.shrink(1);
                 be.getItemHandler().setStackInSlot(1, upgrade);
 
@@ -132,7 +133,7 @@ public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuPro
                 level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.5F, 1.0F);
             }
             be.setChanged();
-        }else if (StillsuitUtils.canAttachStillsuit(stillsuit, insertedItem)) { // FOR ATTACHMENTS
+        }else if (stillsuit.canAttachWith(insertedItem)) { // FOR ATTACHMENTS
             ItemStack attachment = insertedItem;
             be.upgradeTicks++;
 
@@ -140,7 +141,7 @@ public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuPro
                 be.upgradeTicks = 0;
 
                 // put attachment
-                StillsuitUtils.putAttachment(stillsuit, attachment);
+                stillsuit.putAttachment(attachment);
                 attachment.shrink(1);
                 be.getItemHandler().setStackInSlot(1, attachment);
 

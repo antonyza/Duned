@@ -1,27 +1,14 @@
 package com.antonyza.duned.util;
 
-import ca.weblite.objc.Client;
 import com.antonyza.duned.DunedMod;
-import com.antonyza.duned.config.DunedClientConfig;
-import com.antonyza.duned.event.ClientModEvents;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 
-import java.awt.*;
 import java.util.List;
 
 public class GuiUtils {
@@ -312,7 +299,7 @@ public class GuiUtils {
 
     // Interpolate start color to end color based on progress 0.0 - 1.0
     public static int interpolateColor(int startHex, int endHex, float progress){
-        progress = GeneralUtils.capInside(0.0f, progress, 1.0f);
+        progress = GeneralUtils.clamp(0.0f, progress, 1.0f);
 
         // Extract ARGB (Alpha, Red, Green, Blue)
         int a1 = (startHex >> 24) & 0xFF;

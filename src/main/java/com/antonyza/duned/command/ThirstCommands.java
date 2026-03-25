@@ -1,6 +1,7 @@
 package com.antonyza.duned.command;
 
 import com.antonyza.duned.capabilities.ModCapabilities;
+import com.antonyza.duned.stillsuit.StillsuitPlayer;
 import com.antonyza.duned.thirst.ThirstData;
 import com.antonyza.duned.util.StillsuitUtils;
 import com.mojang.brigadier.CommandDispatcher;
@@ -54,15 +55,16 @@ public class ThirstCommands {
 
     private static int setStillsuitWater(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
+        StillsuitPlayer sPlayer = StillsuitPlayer.of(player);
         int amount = IntegerArgumentType.getInteger(context, "amount");
-        int maxCapacity = StillsuitUtils.getTotalCapacity(player);
+        int maxCapacity = sPlayer.getTotalCapacity();
 
         if (amount > maxCapacity){
             context.getSource().sendFailure(Component.literal("Error: Amount (" + amount + "mL) exceeds maximum capacity (" + maxCapacity + "mL)!"));
             return 0;
         }
 
-        StillsuitUtils.setStillsuitWater(player, amount);
+        sPlayer.setStillsuitWater(amount);
         context.getSource().sendSuccess(() -> Component.literal("Set stillsuit water to " + amount), true);
         return 1;
     }

@@ -4,8 +4,8 @@ import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.effect.ModEffects;
 import com.antonyza.duned.network.ModMessages;
 import com.antonyza.duned.network.ThirstPacketHandler;
+import com.antonyza.duned.stillsuit.StillsuitPlayer;
 import com.antonyza.duned.util.GeneralUtils;
-import com.antonyza.duned.util.StillsuitUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
@@ -58,10 +58,11 @@ public class ThirstData implements IThirst {
         // add bonus water to stillsuit from bonus quench upgrade
         // only the thirst value that doesnt overfill
         // 0 for negative values
+        StillsuitPlayer sPlayer = StillsuitPlayer.of(player);
         int value = Math.max(0, thirstLevel + thirstValue > 20 ? 20 - thirstLevel : thirstValue);
-        float bonusQuenchPercentage = (float)StillsuitUtils.getTotalBonusQuenchPercentage(player) / 100.0f; // 0.0 - 1.0
+        float bonusQuenchPercentage = (float)sPlayer.getTotalBonusQuenchPercentage() / 100.0f; // 0.0 - 1.0
         int bonusStillsuitWater = (int) ((float)(value * 500) * bonusQuenchPercentage); // 0 if bonus quench is 0%
-        StillsuitUtils.addStillsuitWater(player, bonusStillsuitWater);
+        sPlayer.addStillsuitWater(bonusStillsuitWater);
 
         // add to player (takes care of overfill by default)
         addThirstLevel(thirstValue);
@@ -316,7 +317,7 @@ public class ThirstData implements IThirst {
         setThirstLevel(this.thirstLevel + thirst);
     }
     public void setThirstLevel(int thirstlevel) {
-        this.thirstLevel = GeneralUtils.capInside(0, thirstlevel, 20);
+        this.thirstLevel = GeneralUtils.clamp(0, thirstlevel, 20);
         this.sweatLevel = Math.min(this.sweatLevel, 20 - thirstlevel); // Ensure thirst + sweat <= 20
     }
 
@@ -329,7 +330,7 @@ public class ThirstData implements IThirst {
         setSweatLevel(this.sweatLevel + sweat);
     }
     public void setSweatLevel(int sweatlevel) {
-        this.sweatLevel = GeneralUtils.capInside(0, sweatlevel, 20);
+        this.sweatLevel = GeneralUtils.clamp(0, sweatlevel, 20);
         this.thirstLevel = Math.min(this.thirstLevel, 20 - sweatlevel); // Ensure sweat + thirst <= 20
     }
 
@@ -337,10 +338,10 @@ public class ThirstData implements IThirst {
         return this.sweatEvaporationTicks;
     }
     public void setSweatEvaporationTicks(int sweatEvaporationTicks){
-        this.sweatEvaporationTicks = GeneralUtils.capInside(0, sweatEvaporationTicks, DunedConfig.SWEAT_EVAPORATION_TIME.get() * 20);
+        this.sweatEvaporationTicks = GeneralUtils.clamp(0, sweatEvaporationTicks, DunedConfig.SWEAT_EVAPORATION_TIME.get() * 20);
     }
     public boolean willEvaporateSweat(Player player){
-        return sweatLevel > 0 && StillsuitUtils.countEquippedStillSuitArmor(player) != 4; // Evaporate sweat only if player is not wearing all stillsuit armor
+        return sweatLevel > 0 && StillsuitPlayer.of(player).countEquippedStillSuitArmor() != 4; // Evaporate sweat only if player is not wearing all stillsuit armor
     }
 
     public StillsuitProcess getStillsuitProcess() {

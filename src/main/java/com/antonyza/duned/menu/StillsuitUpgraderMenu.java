@@ -1,11 +1,10 @@
 package com.antonyza.duned.menu;
 
-import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.block.ModBlocks;
 import com.antonyza.duned.block.entity.StillsuitUpgraderBlockEntity;
-import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.item.custom.StillsuitAttachmentItem;
 import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
+import com.antonyza.duned.stillsuit.StillsuitItem;
 import com.antonyza.duned.util.GeneralUtils;
 import com.antonyza.duned.util.StillsuitUtils;
 import com.mojang.datafixers.util.Pair;
@@ -13,12 +12,10 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.SlotItemHandler;
@@ -145,8 +142,7 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
     }
 
     public boolean hasStillsuitInserted(){
-        ItemStack stack = getUpgraderSlotStack(0);
-        return StillsuitUtils.isStillsuit(stack);
+        return StillsuitItem.of(getUpgraderSlotStack(0)).isStillsuit();
     }
 
     public StillsuitUpgraderBlockEntity getBlockEntity() {
@@ -161,7 +157,7 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
         int maxUpgradeTicks = getBlockEntity().getTotalUpgradeTicks(upgradeOrAttachment);
         if (maxUpgradeTicks == 0) maxUpgradeTicks = 1;
 
-        return GeneralUtils.capInside(0.0f, (float)data.get(0)/ (float)maxUpgradeTicks, 1.0f);
+        return GeneralUtils.clamp(0.0f, (float)data.get(0)/ (float)maxUpgradeTicks, 1.0f);
     }
 
     @Override
@@ -316,14 +312,14 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
 
         @Override
         public @NotNull ItemStack getItem(){
-            ItemStack stillsuit = StillsuitUpgraderMenu.this.getUpgraderSlotStack(0);
-            return StillsuitUtils.createUpgradeStack(type, StillsuitUtils.getUpgradeTier(stillsuit, type));
+            StillsuitItem stillsuit = StillsuitItem.of(StillsuitUpgraderMenu.this.getUpgraderSlotStack(0));
+            return StillsuitUtils.createUpgradeStack(type, stillsuit.getUpgradeTier(type));
         }
 
         @Override
         public void onTake(@NotNull Player player, @NotNull ItemStack stack){
-            ItemStack stillsuit = StillsuitUpgraderMenu.this.getUpgraderSlotStack(0);
-            StillsuitUtils.removeUpgrade(stillsuit, type);
+            StillsuitItem stillsuit = StillsuitItem.of(StillsuitUpgraderMenu.this.getUpgraderSlotStack(0));
+            stillsuit.removeUpgrade(type);
             StillsuitUpgraderMenu.this.blockEntity.setChanged();
             player.playSound(SoundEvents.ITEM_FRAME_REMOVE_ITEM, 1.0f, 1.0f);
             super.onTake(player, stack);
@@ -384,8 +380,8 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
 
         @Override
         public @NotNull ItemStack getItem(){
-            ItemStack stillsuit = StillsuitUpgraderMenu.this.getUpgraderSlotStack(0);
-            List<StillsuitAttachmentItem.Attachment> attachments = StillsuitUtils.getAppliedAttachments(stillsuit);
+            StillsuitItem stillsuit = StillsuitItem.of(StillsuitUpgraderMenu.this.getUpgraderSlotStack(0));
+            List<StillsuitAttachmentItem.Attachment> attachments = stillsuit.getAppliedAttachments();
 
             if (this.displayIndex >= 0 && this.displayIndex < attachments.size()){
                 return StillsuitUtils.createAttachmentStack(attachments.get(this.displayIndex));
@@ -395,11 +391,11 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
 
         @Override
         public void onTake(@NotNull Player player, @NotNull ItemStack stack){
-            ItemStack stillsuit = StillsuitUpgraderMenu.this.getUpgraderSlotStack(0);
+            StillsuitItem stillsuit = StillsuitItem.of(StillsuitUpgraderMenu.this.getUpgraderSlotStack(0));
 
             ItemStack viewStack = this.getItem();
             if (viewStack.getItem() instanceof StillsuitAttachmentItem attachmentItem){
-                StillsuitUtils.removeAttachment(stillsuit, attachmentItem.attachment);
+                stillsuit.removeAttachment(attachmentItem.attachment);
                 StillsuitUpgraderMenu.this.blockEntity.setChanged();
                 player.playSound(SoundEvents.ITEM_FRAME_REMOVE_ITEM, 1.0f, 1.0f);
             }

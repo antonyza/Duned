@@ -89,7 +89,7 @@ public class SpicyCampfireBlockEntity extends CampfireBlockEntity {
         return DunedConfig.SPICY_CAMPFIRE_BURN_TIME.get() * 20;
     }
     public void setBurnTicks(int burnTicks){
-        this.burnTicks = GeneralUtils.capInside(0, burnTicks, getMaxBurnTicks());
+        this.burnTicks = GeneralUtils.clamp(0, burnTicks, getMaxBurnTicks());
         this.markUpdated();
     }
 
