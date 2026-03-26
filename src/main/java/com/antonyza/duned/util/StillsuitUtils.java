@@ -158,9 +158,10 @@ public class StillsuitUtils {
     public static ItemStack createAttachmentStack(StillsuitAttachmentItem.Attachment attachment){
         Item item = switch (attachment) {
             case STILLTUBE -> ModItems.STILLSUIT_ATTACHMENT_STILLTUBE.get();
+            case STILLHOOD -> ModItems.STILLSUIT_ATTACHMENT_STILLHOOD.get();
+            case HEATSINK -> ModItems.STILLSUIT_ATTACHMENT_HEATSINK.get();
             default -> null;
         };
-
         return item != null ? new ItemStack(item) : ItemStack.EMPTY;
     }
 

@@ -78,7 +78,10 @@ public class ModItems {
 
     public static final RegistryObject<Item> STILLSUIT_ATTACHMENT_STILLTUBE = ITEMS.register("stillsuit_attachment_stilltube",
             () -> new StillsuitAttachmentItem(new Item.Properties().stacksTo(1), StillsuitAttachmentItem.Attachment.STILLTUBE));
-
+    public static final RegistryObject<Item> STILLSUIT_ATTACHMENT_STILLHOOD = ITEMS.register("stillsuit_attachment_stillhood",
+            () -> new StillsuitAttachmentItem(new Item.Properties().stacksTo(1), StillsuitAttachmentItem.Attachment.STILLHOOD));
+    public static final RegistryObject<Item> STILLSUIT_ATTACHMENT_HEATSINK = ITEMS.register("stillsuit_attachment_heatsink",
+            () -> new StillsuitAttachmentItem(new Item.Properties().stacksTo(1), StillsuitAttachmentItem.Attachment.HEATSINK));
 
     public static final RegistryObject<Item> SWEAT_BUCKET = ITEMS.register("sweat_bucket",
             () -> new BucketItem(ModFluids.SWEAT_SOURCE, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));

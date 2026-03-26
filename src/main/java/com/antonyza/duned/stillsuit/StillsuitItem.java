@@ -8,6 +8,7 @@ import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
 import com.antonyza.duned.util.GeneralUtils;
 import com.antonyza.duned.util.StillsuitUtils;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Equipable;
@@ -44,7 +45,7 @@ public class StillsuitItem {
         return !stack.isEmpty() && (stack.getItem() instanceof StillsuitArmorItem || hasStillsuitTag(stack));
     }
     public boolean isStillsuit(){
-        return !this.equals(EMPTY);
+        return this != EMPTY;
     }
 
     public static boolean hasStillsuitTag(ItemStack stack){
@@ -72,10 +73,8 @@ public class StillsuitItem {
 
     @Nullable
     public CompoundTag getStillsuitTag(){ // FOR GETTERS
-        if (!isStillsuit() || !hasStillsuitTag()) return null;
-
-        assert stack.getTag() != null;
-        return stack.getTag().getCompound(STILLSUIT_NBT);
+        if (!isStillsuit()) return null;
+        return stack.getTagElement(STILLSUIT_NBT);
     }
 
     private CompoundTag getOrCreateStillsuitTag(){ // FOR SETTERS
@@ -87,6 +86,7 @@ public class StillsuitItem {
 
     @Nullable
     public CompoundTag getStillsuitUpgradesTag(){ // FOR GETTERS
+        CompoundTag stillsuitTag = getStillsuitTag();
         return hasStillsuitUpgradesTag() ? Objects.requireNonNull(getStillsuitTag()).getCompound(STILLSUIT_UPGRADES_NBT) : null;
     }
 
@@ -138,20 +138,13 @@ public class StillsuitItem {
 
     // STILLSUIT BUILDER
 
-    public static StillsuitItem tryMake(ItemStack stack){
+    public static @NotNull StillsuitItem tryMake(ItemStack stack){
         return (canBecomeStillsuit(stack)) ? new StillsuitItem(stack) : EMPTY;
     }
 
     public void removeStillsuit(){
         if (!canRemoveStillsuit()) return;
-
-        CompoundTag tag = stack.getTag();
-        assert tag != null;
-        tag.remove(STILLSUIT_NBT);
-
-        if (tag.isEmpty()){
-            stack.setTag(null);
-        }
+        stack.removeTagKey(STILLSUIT_NBT);
     }
 
     public StillsuitItem withRetentionPercentage(int percentage){
@@ -436,6 +429,7 @@ public class StillsuitItem {
     }
 
 
+    // only equipped attachments
     public List<StillsuitAttachmentItem.Attachment> getAppliedAttachments(){
         List<StillsuitAttachmentItem.Attachment> attachments = new ArrayList<>();
 
@@ -444,6 +438,22 @@ public class StillsuitItem {
                 attachments.add(attachment);
             }
         }
+        return attachments;
+    }
+
+    // returns all (applicable) attachments for the stillsuit, equipped or non-equipped
+    public List<StillsuitAttachmentItem.Attachment> getAllAttachments(){
+        List<StillsuitAttachmentItem.Attachment> attachments = new ArrayList<>();
+        if (!isStillsuit()) return attachments;
+
+        stack.getEquipmentSlot();
+        EquipmentSlot stillsuitSlot = LivingEntity.getEquipmentSlotForItem(stack);
+        for (StillsuitAttachmentItem.Attachment attachment : StillsuitAttachmentItem.Attachment.values()) {
+            if (attachment.getSlot() == stillsuitSlot){
+                attachments.add(attachment);
+            }
+        }
+
         return attachments;
     }
 }

@@ -201,8 +201,10 @@ public class StillsuitDiagnosticScreen extends Screen {
             if (thirst instanceof ThirstData thirstData) {
                 int thirstLevel = thirstData.getThirstLevel();
                 int sweatLevel = thirstData.getSweatLevel();
-                int capacity = sPlayer.getTotalCapacity();
-                int waterStored = sPlayer.getTotalWaterStored();
+
+                StillsuitPlayer.Stats totalStats = sPlayer.getTotalStats();
+                int capacity = totalStats.capacity();
+                int waterStored = totalStats.waterStored();
 
                 // LABELS
                 GuiUtils.drawCenteredStringWithLabel(guiGraphics, this.font, Component.translatable("screen.duned.stillsuit_diagnostic.body"), GuiUtils.Label.TITLE_LABEL, middleX, this.topPos + 30, 0, 0, 0, 0, 0x000000);
@@ -222,7 +224,7 @@ public class StillsuitDiagnosticScreen extends Screen {
                 // BODY SWEAT TO STILLSUIT WATER PROCESS + TOOLTIP
                 StillsuitProcess.Status sweatProcessStatus = thirstData.getStillsuitProcess().getSweatProcessStatus();
                 if (sweatProcessStatus != StillsuitProcess.Status.INACTIVE) { // Show when not inactive
-                    int total = (DunedConfig.SWEAT_PROCESS_TIME.get() - sPlayer.getTotalTimeReduction()) * 20; // convert to ticks
+                    int total = (DunedConfig.SWEAT_PROCESS_TIME.get() - totalStats.timeReduction()) * 20; // convert to ticks
                     if (total == 0) total = 1;
                     int current = thirstData.getStillsuitProcess().getSweatProcessTicks(); // IN TICKS
                     float progress = (float) current / (float) total * 100;
@@ -536,17 +538,19 @@ public class StillsuitDiagnosticScreen extends Screen {
                     int middleX = this.leftPos + Sprite.STATS_GUI.width / 2;
                     GuiUtils.drawCenteredStringWithLabel(guiGraphics, parent.font, Component.translatable("screen.duned.stillsuit_diagnostic.stats"), GuiUtils.Label.TITLE_LABEL, middleX, this.topPos + 12, 0, 0, 0, 0, 0x000000);
 
-                    int waterStored = sPlayer.getTotalWaterStored();
-                    int capacity = sPlayer.getTotalCapacity();
+                    StillsuitPlayer.Stats totalStats = sPlayer.getTotalStats();
+
+                    int waterStored = totalStats.waterStored();
+                    int capacity = totalStats.capacity();
                     GuiUtils.drawCenteredScaledString(guiGraphics, parent.font, Component.literal("Water Stored:").withStyle(ChatFormatting.BLACK), middleX, this.topPos + 27,0.8f, 0x000000);
                     GuiUtils.drawCenteredStringNoShadow(guiGraphics, parent.font, Component.literal(waterStored + "/" + capacity + " mB").withStyle(ChatFormatting.DARK_AQUA), middleX, this.topPos + 27 + parent.font.lineHeight, 0x000000);
 
-                    int retentionPercentage = sPlayer.getTotalRetentionPercentage();
+                    int retentionPercentage = totalStats.retentionPercentage();
                     GuiUtils.drawCenteredScaledString(guiGraphics, parent.font, Component.literal("Retention Percentage:").withStyle(ChatFormatting.BLACK), middleX, this.topPos + 45,0.8f, 0x000000);
                     GuiUtils.drawCenteredStringNoShadow(guiGraphics, parent.font, Component.literal(retentionPercentage + "%").withStyle(ChatFormatting.AQUA), middleX, this.topPos + 45 + parent.font.lineHeight, 0x000000);
 
                     int defaultRetentionTime = DunedConfig.SWEAT_PROCESS_TIME.get();
-                    int retentionTimeReduction = sPlayer.getTotalTimeReduction();
+                    int retentionTimeReduction = totalStats.timeReduction();
                     int retentionTime = defaultRetentionTime - retentionTimeReduction;
                     GuiUtils.drawCenteredScaledString(guiGraphics, parent.font, Component.literal("Retention Time:").withStyle(ChatFormatting.BLACK), middleX, this.topPos + 63,0.8f, 0x000000);
                     GuiUtils.drawCenteredStringNoShadow(guiGraphics, parent.font, Component.literal(retentionTime + "s (from " + defaultRetentionTime + "s)").withStyle(ChatFormatting.YELLOW), middleX, this.topPos + 63 + parent.font.lineHeight, 0x000000);

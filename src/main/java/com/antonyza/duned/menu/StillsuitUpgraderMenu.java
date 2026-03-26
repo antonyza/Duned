@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Objects;
@@ -93,8 +94,8 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
         this.addSlot(new UpgradePreviewSlot(StillsuitUpgradeItem.Type.BONUS_QUENCH_PERCENTAGE, this.blockEntity.getItemHandler(), 5, 71, 46));
 
         // ATTACHMENTS
-        this.addSlot(new AttachmentPreviewSlot(0, this.blockEntity.getItemHandler(), 6, 152, 28)); // top
-        this.addSlot(new AttachmentPreviewSlot(1, this.blockEntity.getItemHandler(), 7, 152, 46)); // bottom
+        this.addSlot(new AttachmentPreviewSlot(StillsuitAttachmentItem.Attachment.SlotPosition.TOP, this.blockEntity.getItemHandler(), 6, 152, 28)); // top
+        this.addSlot(new AttachmentPreviewSlot(StillsuitAttachmentItem.Attachment.SlotPosition.BOTTOM, this.blockEntity.getItemHandler(), 7, 152, 46)); // bottom
     }
     private void addPlayerArmorSlots(Inventory inventory) {
         for (int row = 0; row < 4; row++) {
@@ -332,10 +333,10 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
     }
 
     private class AttachmentPreviewSlot extends SlotItemHandler {
-        private final int displayIndex;
-        public AttachmentPreviewSlot(int displayIndex, IItemHandler itemHandler, int index, int xPosition, int yPosition) {
+        private final StillsuitAttachmentItem.Attachment.SlotPosition slotPos;
+        public AttachmentPreviewSlot(StillsuitAttachmentItem.Attachment.SlotPosition slotPos, IItemHandler itemHandler, int index, int xPosition, int yPosition) {
             super(itemHandler, index, xPosition, yPosition);
-            this.displayIndex = displayIndex;
+            this.slotPos = slotPos;
         }
 
         @Override
@@ -381,12 +382,24 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
         @Override
         public @NotNull ItemStack getItem(){
             StillsuitItem stillsuit = StillsuitItem.of(StillsuitUpgraderMenu.this.getUpgraderSlotStack(0));
-            List<StillsuitAttachmentItem.Attachment> attachments = stillsuit.getAppliedAttachments();
+            StillsuitAttachmentItem.Attachment attachment = getAttachmentForThisSlot();
 
-            if (this.displayIndex >= 0 && this.displayIndex < attachments.size()){
-                return StillsuitUtils.createAttachmentStack(attachments.get(this.displayIndex));
+            if (attachment != null && stillsuit.hasAttachment(attachment)) {
+               return StillsuitUtils.createAttachmentStack(attachment);
             }
             return ItemStack.EMPTY;
+        }
+        @Nullable
+        private StillsuitAttachmentItem.Attachment getAttachmentForThisSlot(){
+            StillsuitItem stillsuit = StillsuitItem.of(StillsuitUpgraderMenu.this.getUpgraderSlotStack(0));
+
+            for (StillsuitAttachmentItem.Attachment attachment : stillsuit.getAllAttachments()) {
+                if (attachment.slotPos == this.slotPos){
+                    return attachment;
+                }
+            }
+
+            return null;
         }
 
         @Override
@@ -400,7 +413,15 @@ public class StillsuitUpgraderMenu extends AbstractContainerMenu {
                 player.playSound(SoundEvents.ITEM_FRAME_REMOVE_ITEM, 1.0f, 1.0f);
             }
             super.onTake(player, stack);
+        }
 
+        @Override
+        public Pair<ResourceLocation, ResourceLocation> getNoItemIcon(){
+            StillsuitAttachmentItem.Attachment attachment = getAttachmentForThisSlot();
+            if (attachment != null && attachment.emptyTexture != null){
+                return Pair.of(InventoryMenu.BLOCK_ATLAS, attachment.emptyTexture);
+            }
+            return null;
         }
     }
 }

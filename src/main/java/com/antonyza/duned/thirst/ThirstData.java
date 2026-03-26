@@ -2,6 +2,7 @@ package com.antonyza.duned.thirst;
 
 import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.effect.ModEffects;
+import com.antonyza.duned.item.custom.StillsuitAttachmentItem;
 import com.antonyza.duned.network.ModMessages;
 import com.antonyza.duned.network.ThirstPacketHandler;
 import com.antonyza.duned.stillsuit.StillsuitPlayer;
@@ -129,7 +130,7 @@ public class ThirstData implements IThirst {
         if (player.isSprinting()){
             exhaustionLevel += 0.01F;
         }
-        if (player.level().isDay() && player.level().canSeeSky(player.blockPosition())) {
+        if (player.level().isDay() && player.level().canSeeSky(player.blockPosition()) && !StillsuitPlayer.of(player).hasAttachment(StillsuitAttachmentItem.Attachment.STILLHOOD)) {
             exhaustionLevel += 0.001F;
         }
     }

@@ -64,6 +64,8 @@
   "item.duned.stillsuit_upgrade_bonus_quench_percentage": "Stillsuit Upgrade",
   "item.duned.stillsuit_upgrade_template": "Stillsuit Upgrade",
   "item.duned.stillsuit_attachment_stilltube": "Stillsuit Attachment",
+  "item.duned.stillsuit_attachment_stillhood": "Stillsuit Attachment",
+  "item.duned.stillsuit_attachment_heatsink": "Stillsuit Attachment",
   "tooltip.duned.is_stillsuit": "STILLSUIT ARMOR",
   "tooltip.duned.boiling_pot.boiled": "Full (Boiled)",
   "tooltip.duned.stillsuit_upgrade.retention_percentage": "Retention Percentage",
@@ -92,5 +94,9 @@
   "tooltip.duned.stillsuit_attachment.boots": "Boots",
   "tooltip.duned.stillsuit_attachment.desc": "Passive Trait:",
   "tooltip.duned.stillsuit_attachment.stilltube.name": "Stilltube",
-  "tooltip.duned.stillsuit_attachment.stilltube.desc": "Automates drinking\nfrom Stillsuit"
+  "tooltip.duned.stillsuit_attachment.stilltube.desc": "Automates drinking\nfrom Stillsuit",
+  "tooltip.duned.stillsuit_attachment.stillhood.name": "Stillhood",
+  "tooltip.duned.stillsuit_attachment.stillhood.desc": "Negates all negative\nsun effects",
+  "tooltip.duned.stillsuit_attachment.heatsink.name": "Heat Sink",
+  "tooltip.duned.stillsuit_attachment.heatsink.desc": "Extinguishes player\nby consuming\nStillsuit water"
 }

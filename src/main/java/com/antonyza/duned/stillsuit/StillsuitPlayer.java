@@ -26,7 +26,7 @@ public class StillsuitPlayer {
     // COUNT ARMOR
     public boolean isWearingAnyStillsuitArmor(){
         for (ItemStack stack : player.getArmorSlots()){
-            if (StillsuitItem.of(stack).isStillsuit()){
+            if (StillsuitItem.isStillsuit(stack)){
                 return true;
             }
         }
@@ -36,7 +36,7 @@ public class StillsuitPlayer {
     public int countEquippedStillSuitArmor(){
         int count = 0;
         for (ItemStack stack : player.getArmorSlots()){
-            if (StillsuitItem.of(stack).isStillsuit()){
+            if (StillsuitItem.isStillsuit(stack)){
                 count++;
             }
         }
@@ -50,6 +50,37 @@ public class StillsuitPlayer {
 
 
     // TOTAL STATS
+
+    public record Stats(int retentionPercentage, int timeReduction, int capacity, int waterStored, int bonusQuenchPercentage) {
+    }
+    public Stats getTotalStats() {
+        int retentionPercentage = 0;
+        int timeReduction = 0;
+        int capacity = 0;
+        int waterStored = 0;
+        int bonusQuenchPercentage = 0;
+
+        for (ItemStack stack : player.getArmorSlots()){
+            StillsuitItem stillsuit = StillsuitItem.of(stack);
+
+            // all below return 0 if not a stillsuit
+            retentionPercentage += stillsuit.getRetentionPercentage();
+            timeReduction += stillsuit.getTimeReduction();
+            capacity += stillsuit.getCapacity();
+            waterStored += stillsuit.getWaterStored();
+            bonusQuenchPercentage += stillsuit.getBonusQuenchPercentage();
+        }
+
+        // clamps
+        retentionPercentage = GeneralUtils.clamp(0, retentionPercentage, 100);
+        timeReduction = GeneralUtils.clamp(0, timeReduction, DunedConfig.SWEAT_PROCESS_TIME.get());
+        capacity = Math.max(0, capacity);
+        waterStored = GeneralUtils.clamp(0, waterStored, capacity);
+        bonusQuenchPercentage = GeneralUtils.clamp(0, bonusQuenchPercentage, 100);
+
+        return new Stats(retentionPercentage, timeReduction, capacity, waterStored, bonusQuenchPercentage);
+    }
+
     public int getTotalRetentionPercentage(){
         int total = 0;
         for (ItemStack stack : player.getArmorSlots()){
@@ -89,7 +120,7 @@ public class StillsuitPlayer {
         for (ItemStack stack : player.getArmorSlots()){
             total += StillsuitItem.of(stack).getWaterStored();
         }
-        return total;
+        return GeneralUtils.clamp(0, total, getTotalCapacity());
     }
 
     // ADD WATER TO PLAYERS STILLSUIT
@@ -102,13 +133,8 @@ public class StillsuitPlayer {
 
         int remaining = amount;
         for (EquipmentSlot slot : FILL_ORDER){
-            ItemStack stack = player.getItemBySlot(slot);
-            StillsuitItem stillsuit = StillsuitItem.of(stack);
-            if (stillsuit.isStillsuit()){
-                remaining = stillsuit.addWater(remaining);
-
-                if (remaining == 0) break;
-            }
+            remaining = StillsuitItem.of(player.getItemBySlot(slot)).addWater(remaining);
+            if (remaining == 0) break;
         }
 
         return amount - remaining;
@@ -125,13 +151,8 @@ public class StillsuitPlayer {
 
         int remaining = amount;
         for (EquipmentSlot slot : DRAIN_ORDER){
-            ItemStack stack = player.getItemBySlot(slot);
-            StillsuitItem stillsuit = StillsuitItem.of(stack);
-            if (stillsuit.isStillsuit()){
-                remaining = stillsuit.addWater(remaining);
-
-                if (remaining == 0) break;
-            }
+            remaining = StillsuitItem.of(player.getItemBySlot(slot)).addWater(remaining);
+            if (remaining == 0) break;
         }
 
         return Math.abs(amount - remaining);
@@ -153,8 +174,7 @@ public class StillsuitPlayer {
     }
 
     public void clearAllWaterStored(){
-        for (EquipmentSlot slot : DRAIN_ORDER){
-            ItemStack stack = player.getItemBySlot(slot);
+        for (ItemStack stack : player.getArmorSlots()){
             StillsuitItem.of(stack).setWaterStored(0);
         }
     }

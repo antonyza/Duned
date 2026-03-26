@@ -1,8 +1,10 @@
 package com.antonyza.duned.item.custom;
 
+import com.antonyza.duned.DunedMod;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -15,8 +17,16 @@ import java.util.List;
 
 public class StillsuitAttachmentItem extends Item {
     public enum Attachment {
-        STILLTUBE(ArmorSlot.HEAD, "stilltube", "tooltip.duned.stillsuit_attachment.stilltube.name", "tooltip.duned.stillsuit_attachment.stilltube.desc");
+        STILLTUBE(ArmorSlot.HEAD, SlotPosition.TOP, "stilltube", "tooltip.duned.stillsuit_attachment.stilltube.name", "tooltip.duned.stillsuit_attachment.stilltube.desc", ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "item/empty_slot_stilltube")),
+        STILLHOOD(ArmorSlot.HEAD, SlotPosition.BOTTOM, "stillhood", "tooltip.duned.stillsuit_attachment.stillhood.name", "tooltip.duned.stillsuit_attachment.stillhood.desc", ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "item/empty_slot_stillhood")),
 
+        HEATSINK(ArmorSlot.CHEST, SlotPosition.TOP, "heatsink", "tooltip.duned.stillsuit_attachment.heatsink.name", "tooltip.duned.stillsuit_attachment.heatsink.desc", ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "item/empty_slot_heatsink"));
+
+
+        public enum SlotPosition {
+            TOP,
+            BOTTOM;
+        }
 
         private enum ArmorSlot {
             HEAD(EquipmentSlot.HEAD, "tooltip.duned.stillsuit_attachment.helmet"),
@@ -36,14 +46,18 @@ public class StillsuitAttachmentItem extends Item {
             }
         }
         private final ArmorSlot armorSlot;
+        public final SlotPosition slotPos;
         public final String nbtKey;
         public final String nameKey; // translation key
         public final String descriptionKey;
-        Attachment(ArmorSlot armorSlot, String nbtKey, String nameKey, String descriptionKey) {
+        public final ResourceLocation emptyTexture;
+        Attachment(ArmorSlot armorSlot, SlotPosition slotPos, String nbtKey, String nameKey, String descriptionKey, ResourceLocation emptyTexture) {
             this.armorSlot = armorSlot;
+            this.slotPos = slotPos;
             this.nbtKey = nbtKey;
             this.nameKey = nameKey;
             this.descriptionKey = descriptionKey;
+            this.emptyTexture = emptyTexture;
         }
 
         MutableComponent getName(){
