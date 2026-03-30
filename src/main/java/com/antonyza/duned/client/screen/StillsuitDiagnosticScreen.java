@@ -19,6 +19,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceLocation;
@@ -540,20 +541,28 @@ public class StillsuitDiagnosticScreen extends Screen {
 
                     StillsuitPlayer.Stats totalStats = sPlayer.getTotalStats();
 
-                    int waterStored = totalStats.waterStored();
-                    int capacity = totalStats.capacity();
-                    GuiUtils.drawCenteredScaledString(guiGraphics, parent.font, Component.literal("Water Stored:").withStyle(ChatFormatting.BLACK), middleX, this.topPos + 27,0.8f, 0x000000);
-                    GuiUtils.drawCenteredStringNoShadow(guiGraphics, parent.font, Component.literal(waterStored + "/" + capacity + " mB").withStyle(ChatFormatting.DARK_AQUA), middleX, this.topPos + 27 + parent.font.lineHeight, 0x000000);
-
                     int retentionPercentage = totalStats.retentionPercentage();
-                    GuiUtils.drawCenteredScaledString(guiGraphics, parent.font, Component.literal("Retention Percentage:").withStyle(ChatFormatting.BLACK), middleX, this.topPos + 45,0.8f, 0x000000);
-                    GuiUtils.drawCenteredStringNoShadow(guiGraphics, parent.font, Component.literal(retentionPercentage + "%").withStyle(ChatFormatting.AQUA), middleX, this.topPos + 45 + parent.font.lineHeight, 0x000000);
+                    Component retentionText = Component.literal(retentionPercentage + "%").withStyle(ChatFormatting.AQUA);
+                    GuiUtils.drawCenteredScaledString(guiGraphics, parent.font, Component.literal("Retention Percentage:").withStyle(ChatFormatting.BLACK), middleX, this.topPos + 27,0.8f, 0x000000);
+                    GuiUtils.drawCenteredStringNoShadow(guiGraphics, parent.font, retentionText, middleX, this.topPos + 27 + parent.font.lineHeight, 0x000000);
+                    int bonusQuench = totalStats.bonusQuenchPercentage();
+                    if (bonusQuench > 0) {
+                        Component quenchText =Component.literal("(+" + bonusQuench + "% Quench)").withStyle(ChatFormatting.BLUE);
+                        GuiUtils.drawScaledString(guiGraphics, parent.font, quenchText, middleX + parent.font.width(retentionText)/2 + 1, this.topPos + 25 + parent.font.lineHeight,0.5f, 0x000000);
+                    }
 
                     int defaultRetentionTime = DunedConfig.SWEAT_PROCESS_TIME.get();
                     int retentionTimeReduction = totalStats.timeReduction();
                     int retentionTime = defaultRetentionTime - retentionTimeReduction;
-                    GuiUtils.drawCenteredScaledString(guiGraphics, parent.font, Component.literal("Retention Time:").withStyle(ChatFormatting.BLACK), middleX, this.topPos + 63,0.8f, 0x000000);
-                    GuiUtils.drawCenteredStringNoShadow(guiGraphics, parent.font, Component.literal(retentionTime + "s (from " + defaultRetentionTime + "s)").withStyle(ChatFormatting.YELLOW), middleX, this.topPos + 63 + parent.font.lineHeight, 0x000000);
+                    GuiUtils.drawCenteredScaledString(guiGraphics, parent.font, Component.literal("Retention Time:").withStyle(ChatFormatting.BLACK), middleX, this.topPos + 45,0.8f, 0x000000);
+                    GuiUtils.drawCenteredStringNoShadow(guiGraphics, parent.font, Component.literal(retentionTime + "s (from " + defaultRetentionTime + "s)").withStyle(ChatFormatting.YELLOW), middleX, this.topPos + 45 + parent.font.lineHeight, 0x000000);
+
+
+                    int waterStored = totalStats.waterStored();
+                    int capacity = totalStats.capacity();
+                    GuiUtils.drawCenteredScaledString(guiGraphics, parent.font, Component.literal("Water Stored:").withStyle(ChatFormatting.BLACK), middleX, this.topPos + 63,0.8f, 0x000000);
+                    GuiUtils.drawCenteredStringNoShadow(guiGraphics, parent.font, Component.literal(waterStored + "/" + capacity + " mB").withStyle(ChatFormatting.DARK_AQUA), middleX, this.topPos + 63 + parent.font.lineHeight, 0x000000);
+
 
                     // SWEAT (RETENTION) PROCESS
                     GuiUtils.drawCenteredLinesWithLabel(guiGraphics, parent.font, Component.literal("Retention\nProcess"), GuiUtils.Label.TITLE_LABEL, middleX, this.topPos + 93, 0, 0, 0, 0, 0x000000);
@@ -582,6 +591,7 @@ public class StillsuitDiagnosticScreen extends Screen {
                         GuiUtils.drawCenteredScaledString(guiGraphics, parent.font, Component.literal("Progress:").withStyle(ChatFormatting.BLACK), middleX, this.topPos + 133,1.0f, 0x000000);
                         GuiUtils.drawCenteredStringNoShadow(guiGraphics, parent.font, Component.literal((int)((float)sweatProcessTicks/20.0f) + "s/" + (int)((float)totalSweatProcessTicks/20.0f) + "s" + " (" + progress + "%)").withStyle(ChatFormatting.YELLOW), middleX, this.topPos + 133 + parent.font.lineHeight, 0x000000);
                     }
+
 
                     // SWEAT EVAPORATION
                     int sweatEvaporationTicks = thirstData.getSweatEvaporationTicks(); // IN TICKS

@@ -70,6 +70,7 @@ public class ModItems {
     public static final RegistryObject<Item> STILLSUIT_UPGRADE_TIME_REDUCTION_NETHERITE = ITEMS.register("stillsuit_upgrade_time_reduction_netherite",
             () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(4), StillsuitUpgradeItem.Type.TIME_REDUCTION, StillsuitUpgradeItem.Tier.NETHERITE));
 
+
     public static final RegistryObject<Item> STILLSUIT_UPGRADE_BONUS_QUENCH_PERCENTAGE = ITEMS.register("stillsuit_upgrade_bonus_quench_percentage",
             () -> new StillsuitUpgradeItem(new Item.Properties().stacksTo(4), StillsuitUpgradeItem.Type.BONUS_QUENCH_PERCENTAGE, StillsuitUpgradeItem.Tier.SINGLE));
 
@@ -82,6 +83,9 @@ public class ModItems {
             () -> new StillsuitAttachmentItem(new Item.Properties().stacksTo(1), StillsuitAttachmentItem.Attachment.STILLHOOD));
     public static final RegistryObject<Item> STILLSUIT_ATTACHMENT_HEATSINK = ITEMS.register("stillsuit_attachment_heatsink",
             () -> new StillsuitAttachmentItem(new Item.Properties().stacksTo(1), StillsuitAttachmentItem.Attachment.HEATSINK));
+    public static final RegistryObject<Item> STILLSUIT_ATTACHMENT_WATER_FILTER = ITEMS.register("stillsuit_attachment_water_filter",
+            () -> new StillsuitAttachmentItem(new Item.Properties().stacksTo(1), StillsuitAttachmentItem.Attachment.WATER_FILTER));
+
 
     public static final RegistryObject<Item> SWEAT_BUCKET = ITEMS.register("sweat_bucket",
             () -> new BucketItem(ModFluids.SWEAT_SOURCE, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));

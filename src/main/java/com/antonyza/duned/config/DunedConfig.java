@@ -30,7 +30,9 @@ public class DunedConfig {
     public static ForgeConfigSpec.DoubleValue SPICY_POT_SPEEDUP;
     public static ForgeConfigSpec.ConfigValue<Integer> SPICY_CAMPFIRE_BURN_TIME;
     public static ForgeConfigSpec.ConfigValue<Boolean> OXIDIZE_SPICE_IN_CREATIVE;
-    public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_UPGRADER_TIME;
+    public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_UPGRADES_TIME;
+    public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_ATTACHMENTS_TIME;
+    public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_HEAT_SINK_WATER;
 
     static {
         // THIRST
@@ -105,8 +107,8 @@ public class DunedConfig {
                 ), entry -> entry instanceof String && ((String)entry).contains("|"));
         BUILDER.pop();
 
-        BUILDER.push("Upgrader");
-            STILLSUIT_UPGRADER_TIME = BUILDER.comment("Time in seconds that it takes to upgrade a stillsuit (in a stillsuit upgrader) with an upgrade.").defineInRange("stillsuit_upgrader_time", 20, 0, Integer.MAX_VALUE);
+        BUILDER.push("Upgrades");
+            STILLSUIT_UPGRADES_TIME = BUILDER.comment("Time in seconds that it takes to upgrade a stillsuit (in a stillsuit upgrader) with an upgrade.").defineInRange("stillsuit_upgrades_time", 20, 0, Integer.MAX_VALUE);
             STILLSUIT_RETENTION_PERCENTAGE_UPGRADES = BUILDER.comment(
                     "Retention percentage that gets added to a stillsuit armor (base% + upgrade%) for each upgrade tier.",
                                 "Range should be 0 - 100.",
@@ -144,7 +146,16 @@ public class DunedConfig {
 
         BUILDER.pop();
 
+
+        BUILDER.push("Attachments");
+            STILLSUIT_ATTACHMENTS_TIME = BUILDER.comment("Time in seconds that it takes to upgrade a stillsuit (in a stillsuit upgrader) with an attachment.").defineInRange("stillsuit_attachments_time", 40, 0, Integer.MAX_VALUE);
+            STILLSUIT_HEAT_SINK_WATER = BUILDER.comment("Amount of water, in mB, that is consumed by the Heat Sink Stillsuit attachment whenever it extinguishes a player.").defineInRange("stillsuit_heatsink_water", 500, 0, Integer.MAX_VALUE);
+
+
         BUILDER.pop();
+
+        BUILDER.pop();
+
 
 
         // SPICE

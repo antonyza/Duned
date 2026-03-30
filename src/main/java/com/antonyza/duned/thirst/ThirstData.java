@@ -55,11 +55,16 @@ public class ThirstData implements IThirst {
     }
 
     public void drink(ServerPlayer player, int thirstValue) {
-
-        // add bonus water to stillsuit from bonus quench upgrade
-        // only the thirst value that doesnt overfill
-        // 0 for negative values
         StillsuitPlayer sPlayer = StillsuitPlayer.of(player);
+
+        // water filter stillsuit attachment (negate water loss)
+        if (sPlayer.hasAttachment(StillsuitAttachmentItem.Attachment.WATER_FILTER)) {
+            if (thirstValue < 0) thirstValue = 0;
+        }
+
+
+        // bonus quench upgrade (to stillsuit water tank)
+        // only the thirst value that doesnt overfill water bar (0 added water for negative values)
         int value = Math.max(0, thirstLevel + thirstValue > 20 ? 20 - thirstLevel : thirstValue);
         float bonusQuenchPercentage = (float)sPlayer.getTotalBonusQuenchPercentage() / 100.0f; // 0.0 - 1.0
         int bonusStillsuitWater = (int) ((float)(value * 500) * bonusQuenchPercentage); // 0 if bonus quench is 0%

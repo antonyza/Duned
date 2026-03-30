@@ -5,7 +5,6 @@ import com.antonyza.duned.item.custom.StillsuitAttachmentItem;
 import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
 import com.antonyza.duned.menu.StillsuitUpgraderMenu;
 import com.antonyza.duned.stillsuit.StillsuitItem;
-import com.antonyza.duned.util.GeneralUtils;
 import com.antonyza.duned.util.StillsuitUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -15,13 +14,11 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -35,7 +32,6 @@ import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache
 import software.bernie.geckolib.core.animation.*;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
-import software.bernie.geckolib.util.RenderUtils;
 
 public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuProvider, GeoBlockEntity {
 
@@ -166,9 +162,9 @@ public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuPro
 
     public int getTotalUpgradeTicks(ItemStack upgradeOrAttachment){
         if (StillsuitUpgradeItem.isUpgradeItem(upgradeOrAttachment)){
-            return DunedConfig.STILLSUIT_UPGRADER_TIME.get() * 20;
+            return DunedConfig.STILLSUIT_UPGRADES_TIME.get() * 20;
         }else if (StillsuitAttachmentItem.isAttachmentItem(upgradeOrAttachment)){
-            return 2 * DunedConfig.STILLSUIT_UPGRADER_TIME.get() * 20;
+            return DunedConfig.STILLSUIT_ATTACHMENTS_TIME.get() * 20;
         }else{
             return 0;
         }

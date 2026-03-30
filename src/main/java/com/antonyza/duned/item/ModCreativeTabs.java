@@ -46,6 +46,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.STILLSUIT_ATTACHMENT_STILLTUBE.get());
                         output.accept(ModItems.STILLSUIT_ATTACHMENT_STILLHOOD.get());
                         output.accept(ModItems.STILLSUIT_ATTACHMENT_HEATSINK.get());
+                        output.accept(ModItems.STILLSUIT_ATTACHMENT_WATER_FILTER.get());
                         output.accept(ModItems.SWEAT_BUCKET.get());
                         output.accept(ModBlocks.SPICY_CAMPFIRE.get());
                         output.accept(ModBlocks.BOILING_POT.get());

@@ -11,6 +11,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 
 // Handles sweat - water process and stillsuit water to body water (drinking)
@@ -58,12 +60,20 @@ public class StillsuitProcess {
     public void tick(Player player){
         StillsuitPlayer sPlayer = StillsuitPlayer.of(player);
 
-        // Sweat to water process
+        handleSweatProcessing(sPlayer);
+        handleDrinking(sPlayer);
+        handleAttachments(sPlayer);
+    }
+
+
+
+
+    public void handleSweatProcessing(StillsuitPlayer sPlayer){
 
         // Update process status
         // May be set inactive if not possible to process sweat anymore
         // Restarts the process if it can process
-        sweatProcessStatus = getValidatedSweatProcessStatus(player, sweatProcessStatus);
+        sweatProcessStatus = getValidatedSweatProcessStatus(sPlayer.player, sweatProcessStatus);
         if (sweatProcessStatus == Status.ACTIVE) {
             sweatProcessTicks++;
             int totalReductionTime = sPlayer.getTotalTimeReduction();
@@ -93,10 +103,10 @@ public class StillsuitProcess {
 
                 processedToWater = 0;
                 sweatProcessTicks = 0;
-                sweatProcessStatus = getValidatedSweatProcessStatus(player, sweatProcessStatus); // Update instantly to not cause desync issues in stillsuit screen stats (mid-ticks)
+                sweatProcessStatus = getValidatedSweatProcessStatus(sPlayer.player, sweatProcessStatus); // Update instantly to not cause desync issues in stillsuit screen stats (mid-ticks)
 
                 if (isScreenOpen){
-                    player.playNotifySound(SoundEvents.BOTTLE_FILL_DRAGONBREATH, SoundSource.PLAYERS, 0.5f, 1.0f);
+                    sPlayer.player.playNotifySound(SoundEvents.BOTTLE_FILL_DRAGONBREATH, SoundSource.PLAYERS, 0.5f, 1.0f);
                 }
             }
         }else if (sweatProcessStatus != Status.PAUSED){ // Reset ticks only when not paused
@@ -110,11 +120,15 @@ public class StillsuitProcess {
             }
             processedToWater = 0;
         }
+    }
 
 
+
+
+    public void handleDrinking(StillsuitPlayer sPlayer){
 
         // Drinking process (disable if data changed midway)
-        if (!canDrink(player)) {
+        if (!canDrink(sPlayer.player)) {
             drinking = false;
         }
 
@@ -145,7 +159,7 @@ public class StillsuitProcess {
                 removedWater = 0;
                 drinking = false;
 
-                player.playNotifySound(SoundEvents.GENERIC_DRINK, SoundSource.PLAYERS, 0.5f, 1.0f);
+                sPlayer.player.playNotifySound(SoundEvents.GENERIC_DRINK, SoundSource.PLAYERS, 0.5f, 1.0f);
             }
         }else{
             drinkingTicks = 0;
@@ -154,14 +168,30 @@ public class StillsuitProcess {
             }
             removedWater = 0;
         }
+    }
 
 
 
-        // FROM ATTACHMENTS
+    public void handleAttachments(StillsuitPlayer sPlayer){
+
+        // STILLTUBE (AUTO-DRINK)
         if (sPlayer.hasAttachment(StillsuitAttachmentItem.Attachment.STILLTUBE)){
-            if (player.tickCount % (DunedConfig.STILLSUIT_DRINK_TIME.get() * 20 + 20) == 0) setDrinking(player, true); // roughly 1 second delay per drink
+            if (sPlayer.player.tickCount % (DunedConfig.STILLSUIT_DRINK_TIME.get() * 20 + 20) == 0) setDrinking(sPlayer.player, true); // roughly 1 second delay per drink
+        }
+
+        // HEATSINK (EXTINGUISH)
+        if (sPlayer.hasAttachment(StillsuitAttachmentItem.Attachment.HEATSINK)){
+            int waterRequired = DunedConfig.STILLSUIT_ATTACHMENTS_TIME.get();
+            if (sPlayer.player.isOnFire() && !sPlayer.player.hasEffect(MobEffects.FIRE_RESISTANCE) && sPlayer.getTotalWaterStored() >= waterRequired){
+                sPlayer.player.clearFire();
+                sPlayer.player.extinguishFire();
+                sPlayer.player.playNotifySound(SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.0F, 1.3F);
+                sPlayer.player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200, 0));
+                sPlayer.removeStillsuitWater(waterRequired);
+            }
         }
     }
+
 
 
     public boolean dataChanged(){

@@ -160,6 +160,7 @@ public class StillsuitUtils {
             case STILLTUBE -> ModItems.STILLSUIT_ATTACHMENT_STILLTUBE.get();
             case STILLHOOD -> ModItems.STILLSUIT_ATTACHMENT_STILLHOOD.get();
             case HEATSINK -> ModItems.STILLSUIT_ATTACHMENT_HEATSINK.get();
+            case WATER_FILTER -> ModItems.STILLSUIT_ATTACHMENT_WATER_FILTER.get();
             default -> null;
         };
         return item != null ? new ItemStack(item) : ItemStack.EMPTY;

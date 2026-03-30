@@ -66,6 +66,7 @@
   "item.duned.stillsuit_attachment_stilltube": "Stillsuit Attachment",
   "item.duned.stillsuit_attachment_stillhood": "Stillsuit Attachment",
   "item.duned.stillsuit_attachment_heatsink": "Stillsuit Attachment",
+  "item.duned.stillsuit_attachment_water_filter": "Stillsuit Attachment",
   "tooltip.duned.is_stillsuit": "STILLSUIT ARMOR",
   "tooltip.duned.boiling_pot.boiled": "Full (Boiled)",
   "tooltip.duned.stillsuit_upgrade.retention_percentage": "Retention Percentage",
@@ -98,5 +99,7 @@
   "tooltip.duned.stillsuit_attachment.stillhood.name": "Stillhood",
   "tooltip.duned.stillsuit_attachment.stillhood.desc": "Negates all negative\nsun effects",
   "tooltip.duned.stillsuit_attachment.heatsink.name": "Heat Sink",
-  "tooltip.duned.stillsuit_attachment.heatsink.desc": "Extinguishes player\nby consuming\nStillsuit water"
+  "tooltip.duned.stillsuit_attachment.heatsink.desc": "Extinguishes player\nby consuming\nStillsuit water",
+  "tooltip.duned.stillsuit_attachment.water_filter.name": "Water Filter",
+  "tooltip.duned.stillsuit_attachment.water_filter.desc": "Negates water loss\nfrom drinks and\nfoods"
 }

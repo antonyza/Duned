@@ -20,8 +20,10 @@ public class StillsuitAttachmentItem extends Item {
         STILLTUBE(ArmorSlot.HEAD, SlotPosition.TOP, "stilltube", "tooltip.duned.stillsuit_attachment.stilltube.name", "tooltip.duned.stillsuit_attachment.stilltube.desc", ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "item/empty_slot_stilltube")),
         STILLHOOD(ArmorSlot.HEAD, SlotPosition.BOTTOM, "stillhood", "tooltip.duned.stillsuit_attachment.stillhood.name", "tooltip.duned.stillsuit_attachment.stillhood.desc", ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "item/empty_slot_stillhood")),
 
-        HEATSINK(ArmorSlot.CHEST, SlotPosition.TOP, "heatsink", "tooltip.duned.stillsuit_attachment.heatsink.name", "tooltip.duned.stillsuit_attachment.heatsink.desc", ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "item/empty_slot_heatsink"));
+        HEATSINK(ArmorSlot.CHEST, SlotPosition.TOP, "heatsink", "tooltip.duned.stillsuit_attachment.heatsink.name", "tooltip.duned.stillsuit_attachment.heatsink.desc", ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "item/empty_slot_heatsink")),
+        WATER_FILTER(ArmorSlot.CHEST, SlotPosition.BOTTOM, "water_filter", "tooltip.duned.stillsuit_attachment.water_filter.name", "tooltip.duned.stillsuit_attachment.water_filter.desc", ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "item/empty_slot_water_filter"));
 
+        
 
         public enum SlotPosition {
             TOP,
