@@ -8,7 +8,6 @@ import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
 import com.antonyza.duned.util.GeneralUtils;
 import com.antonyza.duned.util.StillsuitUtils;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Equipable;
@@ -25,6 +24,7 @@ public class StillsuitItem {
     public static final String STILLSUIT_NBT = "stillsuit_stats";
     public static final String STILLSUIT_UPGRADES_NBT = "upgrades";
     public static final String STILLSUIT_ATTACHMENTS_NBT = "attachments";
+    public static final int MAX_ATTACHMENTS = 2;
 
     public final ItemStack stack; // only held if its a stillsuit item, else ItemStack.EMPTY
 
@@ -388,16 +388,25 @@ public class StillsuitItem {
         return false;
     }
 
-    public boolean canAttachWith(ItemStack attachment){
+    public boolean isAttachmentSlotCompatible (ItemStack attachment){
         if (!isStillsuit() || !StillsuitAttachmentItem.isAttachmentItem(attachment)){
             return false;
         }
 
         StillsuitAttachmentItem attachmentItem = (StillsuitAttachmentItem) attachment.getItem();
         EquipmentSlot stillsuitSlot = LivingEntity.getEquipmentSlotForItem(stack);
-        if (attachmentItem.attachment.getSlot() != stillsuitSlot) return false; // incompatible piece
+        return attachmentItem.attachment.getSlot() == stillsuitSlot;
+    }
 
-        return !hasAttachment(attachmentItem.attachment);
+    public boolean canAttachWith(ItemStack attachment){
+        if (!isStillsuit() || !StillsuitAttachmentItem.isAttachmentItem(attachment)){
+            return false;
+        }
+
+        StillsuitAttachmentItem attachmentItem = (StillsuitAttachmentItem) attachment.getItem();
+        if (!isAttachmentSlotCompatible(attachment)) return false; // incompatible piece
+        if (hasAttachment(attachmentItem.attachment)) return false; // already has it
+        return getAttachmentsCount() < MAX_ATTACHMENTS; // max reached
     }
 
 
@@ -430,8 +439,14 @@ public class StillsuitItem {
 
 
     // only equipped attachments
+    public int getAttachmentsCount(){
+        CompoundTag attachmentsTag = getStillsuitAttachmentsTag();
+        return attachmentsTag != null ? attachmentsTag.getAllKeys().size() : 0;
+    }
     public List<StillsuitAttachmentItem.Attachment> getAppliedAttachments(){
         List<StillsuitAttachmentItem.Attachment> attachments = new ArrayList<>();
+        if (getAttachmentsCount() == 0) return attachments;
+
 
         for (StillsuitAttachmentItem.Attachment attachment : StillsuitAttachmentItem.Attachment.values()) {
             if (hasAttachment(attachment)){
@@ -440,6 +455,8 @@ public class StillsuitItem {
         }
         return attachments;
     }
+
+
 
     // returns all (applicable) attachments for the stillsuit, equipped or non-equipped
     public List<StillsuitAttachmentItem.Attachment> getAllAttachments(){

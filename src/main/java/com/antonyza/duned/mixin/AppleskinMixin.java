@@ -35,7 +35,7 @@ public class AppleskinMixin {
                 ItemStack stack = event.itemStack;
 
                 int thirstLevel = thirstData.getThirstLevel();
-                int thirstValue = ThirstUtils.getThirstValue(stack);
+                int thirstValue = ThirstUtils.getPlayerThirstValue(player, stack);
                 int modifiedThirst = Math.max(0, Math.min(20, thirstLevel + thirstValue));
                 if (modifiedThirst <= DunedConfig.STOP_REGEN_LEVEL.get()){
                     shouldCancelOverlay.set(true);

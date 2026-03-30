@@ -126,7 +126,7 @@ public class ThirstAppleskinHUDPlugin {
             return;
         }
 
-        int thirstRestored = ThirstUtils.getThirstValue(heldItem);
+        int thirstRestored = ThirstUtils.getPlayerThirstValue(player, heldItem);
         int currentThirst = 0;
         int currentSweat = 0;
         var cap = player.getCapability(ModCapabilities.PLAYER_THIRST).resolve();

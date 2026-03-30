@@ -63,7 +63,7 @@ public class ThirstAppleskinTooltipPlugin {
         private String thirstBarsText;
 
         ThirstTooltip(ItemStack itemStack) {
-            this.thirstValue = ThirstUtils.getThirstValue(itemStack);
+            this.thirstValue = ThirstUtils.getRawThirstValue(itemStack);
             this.thirstBars = (int) Math.ceil((double) ((float) Math.abs(this.thirstValue) / 2.0F));
             if (this.thirstBars > 10) {
                 this.thirstBarsText = "x" + (this.thirstValue < 0 ? -1 : 1) * this.thirstBars;

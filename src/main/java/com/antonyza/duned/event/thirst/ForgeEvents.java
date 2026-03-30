@@ -119,7 +119,7 @@ public class ForgeEvents {
         player.getCapability(ModCapabilities.PLAYER_THIRST).ifPresent(thirst -> {
             if (thirst instanceof ThirstData thirstData) {
 
-                int thirstValue = ThirstUtils.getThirstValue(item);
+                int thirstValue = ThirstUtils.getPlayerThirstValue(player, item);
                 if ((thirstValue > 0 && thirstData.isThirstFull()) || (thirstValue < 0 && thirstData.isThirstEmpty())) {
                     shouldDrink.set(false);
                 }
@@ -142,7 +142,7 @@ public class ForgeEvents {
 
             ItemStack item = event.getItem();
             if (ThirstUtils.isDrinkable(item)){
-                int thirstValue = ThirstUtils.getThirstValue(item);
+                int thirstValue = ThirstUtils.getPlayerThirstValue(player, item);
 
                 player.getCapability(ModCapabilities.PLAYER_THIRST).ifPresent(thirst -> {
                     if (thirst instanceof ThirstData thirstData) {

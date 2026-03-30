@@ -87,6 +87,7 @@
   "tooltip.duned.stillsuit_upgrader.error_has_attachment": "Attachment already installed!",
   "tooltip.duned.stillsuit_upgrader.error_incompatible_attachment": "Incompatible attachment!",
   "tooltip.duned.stillsuit_upgrader.error_not_valid_item": "Not a valid upgrade/attachment item!",
+  "tooltip.duned.stillsuit_upgrader.error_max_attachments": "Cannot insert more attachments!",
   "tooltip.duned.stillsuit_upgrader.upgrades": "Upgrades",
   "tooltip.duned.stillsuit_upgrader.attachments": "Att/ments",
   "tooltip.duned.stillsuit_attachment.helmet": "Helmet",

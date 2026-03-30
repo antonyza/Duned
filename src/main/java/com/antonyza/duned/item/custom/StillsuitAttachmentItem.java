@@ -17,18 +17,13 @@ import java.util.List;
 
 public class StillsuitAttachmentItem extends Item {
     public enum Attachment {
-        STILLTUBE(ArmorSlot.HEAD, SlotPosition.TOP, "stilltube", "tooltip.duned.stillsuit_attachment.stilltube.name", "tooltip.duned.stillsuit_attachment.stilltube.desc", ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "item/empty_slot_stilltube")),
-        STILLHOOD(ArmorSlot.HEAD, SlotPosition.BOTTOM, "stillhood", "tooltip.duned.stillsuit_attachment.stillhood.name", "tooltip.duned.stillsuit_attachment.stillhood.desc", ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "item/empty_slot_stillhood")),
+        STILLTUBE(ArmorSlot.HEAD, "stilltube", "tooltip.duned.stillsuit_attachment.stilltube.name", "tooltip.duned.stillsuit_attachment.stilltube.desc"),
+        STILLHOOD(ArmorSlot.HEAD, "stillhood", "tooltip.duned.stillsuit_attachment.stillhood.name", "tooltip.duned.stillsuit_attachment.stillhood.desc"),
 
-        HEATSINK(ArmorSlot.CHEST, SlotPosition.TOP, "heatsink", "tooltip.duned.stillsuit_attachment.heatsink.name", "tooltip.duned.stillsuit_attachment.heatsink.desc", ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "item/empty_slot_heatsink")),
-        WATER_FILTER(ArmorSlot.CHEST, SlotPosition.BOTTOM, "water_filter", "tooltip.duned.stillsuit_attachment.water_filter.name", "tooltip.duned.stillsuit_attachment.water_filter.desc", ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "item/empty_slot_water_filter"));
+        HEATSINK(ArmorSlot.CHEST,"heatsink", "tooltip.duned.stillsuit_attachment.heatsink.name", "tooltip.duned.stillsuit_attachment.heatsink.desc"),
+        WATER_FILTER(ArmorSlot.CHEST,"water_filter", "tooltip.duned.stillsuit_attachment.water_filter.name", "tooltip.duned.stillsuit_attachment.water_filter.desc");
 
-        
 
-        public enum SlotPosition {
-            TOP,
-            BOTTOM;
-        }
 
         private enum ArmorSlot {
             HEAD(EquipmentSlot.HEAD, "tooltip.duned.stillsuit_attachment.helmet"),
@@ -48,18 +43,14 @@ public class StillsuitAttachmentItem extends Item {
             }
         }
         private final ArmorSlot armorSlot;
-        public final SlotPosition slotPos;
         public final String nbtKey;
         public final String nameKey; // translation key
         public final String descriptionKey;
-        public final ResourceLocation emptyTexture;
-        Attachment(ArmorSlot armorSlot, SlotPosition slotPos, String nbtKey, String nameKey, String descriptionKey, ResourceLocation emptyTexture) {
+        Attachment(ArmorSlot armorSlot, String nbtKey, String nameKey, String descriptionKey) {
             this.armorSlot = armorSlot;
-            this.slotPos = slotPos;
             this.nbtKey = nbtKey;
             this.nameKey = nameKey;
             this.descriptionKey = descriptionKey;
-            this.emptyTexture = emptyTexture;
         }
 
         MutableComponent getName(){

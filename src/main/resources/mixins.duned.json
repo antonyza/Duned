@@ -2,6 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.antonyza.duned.mixin",
+  "plugin": "com.antonyza.duned.mixin.MixinPlugin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "mixins.duned.refmap.json",
   "mixins": [

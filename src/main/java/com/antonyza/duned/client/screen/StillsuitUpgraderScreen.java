@@ -1,14 +1,11 @@
 package com.antonyza.duned.client.screen;
 
 import com.antonyza.duned.DunedMod;
-import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.item.custom.StillsuitAttachmentItem;
 import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
 import com.antonyza.duned.menu.StillsuitUpgraderMenu;
 import com.antonyza.duned.stillsuit.StillsuitItem;
 import com.antonyza.duned.util.GuiUtils;
-import com.antonyza.duned.util.StillsuitUtils;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -112,10 +109,14 @@ public class StillsuitUpgraderScreen extends AbstractContainerScreen<StillsuitUp
                 if (StillsuitUpgradeItem.isUpgradeItem(inserted)) {
                     tooltip.append(Component.translatable("tooltip.duned.stillsuit_upgrader.error_higher_tier")).withStyle(ChatFormatting.RED);
                 }else if (StillsuitAttachmentItem.isAttachmentItem(inserted)) {
-                    if (stillsuit.hasAttachment(inserted)){
+                    if (stillsuit.hasAttachment(inserted)) {
                         tooltip.append(Component.translatable("tooltip.duned.stillsuit_upgrader.error_has_attachment")).withStyle(ChatFormatting.RED);
-                    }else{
+                    }else if (!stillsuit.isAttachmentSlotCompatible(inserted)) {
                         tooltip.append(Component.translatable("tooltip.duned.stillsuit_upgrader.error_incompatible_attachment")).withStyle(ChatFormatting.RED);
+                    }else if (stillsuit.getAttachmentsCount() >= StillsuitItem.MAX_ATTACHMENTS){
+                        tooltip.append(Component.translatable("tooltip.duned.stillsuit_upgrader.error_max_attachments")).withStyle(ChatFormatting.RED);
+                    }else{
+                        tooltip.append(Component.translatable("tooltip.duned.stillsuit_upgrader.error_not_valid_item")).withStyle(ChatFormatting.RED);
                     }
                 }else{
                     tooltip.append(Component.translatable("tooltip.duned.stillsuit_upgrader.error_not_valid_item")).withStyle(ChatFormatting.DARK_RED);
