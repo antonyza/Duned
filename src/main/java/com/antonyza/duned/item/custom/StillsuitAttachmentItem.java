@@ -1,10 +1,8 @@
 package com.antonyza.duned.item.custom;
 
-import com.antonyza.duned.DunedMod;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -21,8 +19,10 @@ public class StillsuitAttachmentItem extends Item {
         STILLHOOD(ArmorSlot.HEAD, "stillhood", "tooltip.duned.stillsuit_attachment.stillhood.name", "tooltip.duned.stillsuit_attachment.stillhood.desc"),
 
         HEATSINK(ArmorSlot.CHEST,"heatsink", "tooltip.duned.stillsuit_attachment.heatsink.name", "tooltip.duned.stillsuit_attachment.heatsink.desc"),
-        WATER_FILTER(ArmorSlot.CHEST,"water_filter", "tooltip.duned.stillsuit_attachment.water_filter.name", "tooltip.duned.stillsuit_attachment.water_filter.desc");
+        WATER_FILTER(ArmorSlot.CHEST,"water_filter", "tooltip.duned.stillsuit_attachment.water_filter.name", "tooltip.duned.stillsuit_attachment.water_filter.desc"),
 
+
+        KINETIC_SOLES(ArmorSlot.FEET, "kinetic_soles", "tooltip.duned.stillsuit_attachment.kinetic_soles.name", "tooltip.duned.stillsuit_attachment.kinetic_soles.desc");
 
 
         private enum ArmorSlot {

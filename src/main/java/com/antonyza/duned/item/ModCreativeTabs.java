@@ -23,6 +23,8 @@ public class ModCreativeTabs {
                         output.accept(ModItems.SPICE_MELANGE_OXIDIZED.get());
                         output.accept(ModItems.SPICY_STEW_FRESH.get());
                         output.accept(ModItems.BOILED_WATER_BOTTLE.get());
+                        output.accept(ModBlocks.SPICY_CAMPFIRE.get());
+                        output.accept(ModBlocks.BOILING_POT.get());
                         output.accept(ModItems.STILLSUIT_HELMET.get());
                         output.accept(ModItems.STILLSUIT_CHESTPLATE.get());
                         output.accept(ModItems.STILLSUIT_LEGGINGS.get());
@@ -47,9 +49,8 @@ public class ModCreativeTabs {
                         output.accept(ModItems.STILLSUIT_ATTACHMENT_STILLHOOD.get());
                         output.accept(ModItems.STILLSUIT_ATTACHMENT_HEATSINK.get());
                         output.accept(ModItems.STILLSUIT_ATTACHMENT_WATER_FILTER.get());
+                        output.accept(ModItems.STILLSUIT_ATTACHMENT_KINETIC_SOLES.get());
                         output.accept(ModItems.SWEAT_BUCKET.get());
-                        output.accept(ModBlocks.SPICY_CAMPFIRE.get());
-                        output.accept(ModBlocks.BOILING_POT.get());
                     })
                     .build());
 

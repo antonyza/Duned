@@ -8,8 +8,11 @@ import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 public class StillsuitUtils {
 
@@ -155,14 +158,16 @@ public class StillsuitUtils {
 
     // ATTACHMENTS
 
+    private static final Map<StillsuitAttachmentItem.Attachment, Item> ATTACHMENT_ITEM_MAP = new EnumMap<>(StillsuitAttachmentItem.Attachment.class);
     public static ItemStack createAttachmentStack(StillsuitAttachmentItem.Attachment attachment){
-        Item item = switch (attachment) {
-            case STILLTUBE -> ModItems.STILLSUIT_ATTACHMENT_STILLTUBE.get();
-            case STILLHOOD -> ModItems.STILLSUIT_ATTACHMENT_STILLHOOD.get();
-            case HEATSINK -> ModItems.STILLSUIT_ATTACHMENT_HEATSINK.get();
-            case WATER_FILTER -> ModItems.STILLSUIT_ATTACHMENT_WATER_FILTER.get();
-            default -> null;
-        };
+        if (ATTACHMENT_ITEM_MAP.isEmpty()){
+            for (Item registryItem : ForgeRegistries.ITEMS.getValues()){
+                if (registryItem instanceof StillsuitAttachmentItem attachmentItem){
+                    ATTACHMENT_ITEM_MAP.put(attachmentItem.attachment, attachmentItem);
+                }
+            }
+        }
+        Item item = ATTACHMENT_ITEM_MAP.get(attachment);
         return item != null ? new ItemStack(item) : ItemStack.EMPTY;
     }
 

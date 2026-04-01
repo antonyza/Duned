@@ -13,6 +13,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 
 // Handles sweat - water process and stillsuit water to body water (drinking)
@@ -181,7 +183,7 @@ public class StillsuitProcess {
 
         // HEATSINK (EXTINGUISH)
         if (sPlayer.hasAttachment(StillsuitAttachmentItem.Attachment.HEATSINK)){
-            int waterRequired = DunedConfig.STILLSUIT_ATTACHMENTS_TIME.get();
+            int waterRequired = DunedConfig.STILLSUIT_HEAT_SINK_WATER.get();
             if (sPlayer.player.isOnFire() && !sPlayer.player.hasEffect(MobEffects.FIRE_RESISTANCE) && sPlayer.getTotalWaterStored() >= waterRequired){
                 sPlayer.player.clearFire();
                 sPlayer.player.extinguishFire();
