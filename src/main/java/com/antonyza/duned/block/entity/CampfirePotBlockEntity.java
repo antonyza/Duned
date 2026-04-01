@@ -47,7 +47,7 @@ public class CampfirePotBlockEntity extends BlockEntity {
 
         // check water
         if (!be.hasWater()) {
-            if (be.boilTicks > 0){
+            if (be.boilTicks > 0){ // safety check
                 be.boilTicks = 0;
                 be.markUpdated();
             }
@@ -100,16 +100,23 @@ public class CampfirePotBlockEntity extends BlockEntity {
 
 
     public void setWaterLevel(int level){
-        this.waterLevel = GeneralUtils.clamp(0, level, BoilingPotBlock.capacity);
+        int newLevel = GeneralUtils.clamp(0, level, BoilingPotBlock.capacity);
+        if (this.waterLevel == newLevel) return;
+        this.waterLevel = newLevel;
+
+        // set boiled to false if empty
+        if (this.waterLevel == 0){
+            this.boilTicks = 0;
+        }
 
         // Sync with blockstate
         if (this.level != null && !this.level.isClientSide){
             BlockState state = this.getBlockState();
             if (state.hasProperty(CampfirePotBlock.LEVEL)){
-                int currentLevel = state.getValue(CampfirePotBlock.LEVEL);
-                if (currentLevel != this.waterLevel) this.level.setBlock(this.worldPosition, state.setValue(CampfirePotBlock.LEVEL, this.waterLevel), 3);
+                this.level.setBlock(this.worldPosition, state.setValue(CampfirePotBlock.LEVEL, this.waterLevel), 3);
             }
         }
+
         this.markUpdated();
     }
     public void addWaterLevel(int amount){

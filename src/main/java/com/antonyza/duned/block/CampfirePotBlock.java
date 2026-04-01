@@ -11,17 +11,22 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SmokingRecipe;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -43,6 +48,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Optional;
 
 public class CampfirePotBlock extends BaseEntityBlock {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
@@ -179,22 +186,42 @@ public class CampfirePotBlock extends BaseEntityBlock {
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof CampfirePotBlockEntity potBE){
 
+            // water interactions
+            int currentLevel = potBE.getWaterLevel();
+            boolean isBoiled = potBE.isBoiled(state);
             boolean shouldBeBoiled = heldItem.is(ModItems.BOILED_WATER_BOTTLE.get());
-            InteractionResult result = BoilingPotBlock.handleWaterInteractions(level, pos, player, hand, potBE.getWaterLevel(), BoilingPotBlock.capacity, potBE.isBoiled(state), (toAdd) -> {
-                int newLevel = GeneralUtils.clamp(0, potBE.getWaterLevel() + toAdd, BoilingPotBlock.capacity);
-                boolean newBoiled = potBE.isBoiled(state); // Keep current status by default
+            InteractionResult result = BoilingPotBlock.handleWaterInteractions(level, pos, player, hand, currentLevel, BoilingPotBlock.capacity, isBoiled, (toAdd) -> {
+                potBE.addWaterLevel(toAdd);
 
                 if (toAdd > 0) {
-                    newBoiled = shouldBeBoiled;
-                } else if (newLevel == 0) {
-                    // reset boiled
-                    newBoiled = false;
+                    potBE.setBoiledStatus(state, shouldBeBoiled);
                 }
-
-                potBE.setBoiledStatus(state, newBoiled);
-                potBE.addWaterLevel(toAdd);
             });
             if (result != InteractionResult.PASS) return result;
+
+
+            // cooking with boiled water -> REMOVE WATER
+            boolean isBoiling = potBE.isBoiling(state); // has water and is lit
+            if (isBoiling && isBoiled && !heldItem.isEmpty()){
+                SimpleContainer container = new SimpleContainer(heldItem);
+                Optional<SmokingRecipe> recipe = level.getRecipeManager().getRecipeFor(RecipeType.SMOKING, container, level);
+
+                if (recipe.isPresent()){
+                    if (!level.isClientSide){
+                        ItemStack resultStack = recipe.get().assemble(container, level.registryAccess());
+
+                        if (!resultStack.isEmpty()) {
+                            player.setItemInHand(hand, ItemUtils.createFilledResult(heldItem, player, resultStack));
+
+                            potBE.addWaterLevel(-1);
+
+                            level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 1.0F);
+                            level.gameEvent(null, GameEvent.FLUID_PICKUP, pos);
+                        }
+                    }
+                    return InteractionResult.sidedSuccess(level.isClientSide);
+                }
+            }
         }
 
 
@@ -243,7 +270,7 @@ public class CampfirePotBlock extends BaseEntityBlock {
     public int getAnalogOutputSignal(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos) {
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof CampfirePotBlockEntity potBE){
-            if (!potBE.hasWater()) return 0;
+            if (!potBE.isBoiling(state)) return 0;
             if (potBE.isBoiled(state)) return 15;
 
             float progress = potBE.getBoilingProgress(state);

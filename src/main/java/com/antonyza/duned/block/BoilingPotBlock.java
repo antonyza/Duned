@@ -1,6 +1,7 @@
 package com.antonyza.duned.block;
 
 import com.antonyza.duned.item.ModItems;
+import com.antonyza.duned.particle.ModParticles;
 import com.antonyza.duned.util.GeneralUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -8,19 +9,27 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.RecipeHolder;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.crafting.CampfireCookingRecipe;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SmokingRecipe;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -43,6 +52,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.IntConsumer;
 
 public class BoilingPotBlock extends AbstractCauldronBlock implements SimpleWaterloggedBlock {
@@ -68,19 +78,8 @@ public class BoilingPotBlock extends AbstractCauldronBlock implements SimpleWate
 
         boolean shouldBeBoiled = player.getItemInHand(hand).is(ModItems.BOILED_WATER_BOTTLE.get());
         InteractionResult result = handleWaterInteractions(level, pos, player, hand, state.getValue(LEVEL), capacity, state.getValue(BOILED), (toAdd) -> {
-            int newLevel = GeneralUtils.clamp(0, state.getValue(LEVEL) + toAdd, capacity);
-            boolean newBoiled = state.getValue(BOILED); // keep current status by default
-
-            if (toAdd > 0) {
-                newBoiled = shouldBeBoiled;
-            } else if (newLevel == 0) {
-                // reset the boil
-                newBoiled = false;
-            }
-
-            BlockState newState = state.setValue(LEVEL, newLevel).setValue(BOILED, newBoiled);
-            level.setBlock(pos, newState, 3);
-            level.updateNeighborsAt(pos, this);
+            boolean newBoiledStatus = (toAdd > 0) ? shouldBeBoiled : state.getValue(BOILED);
+            addWaterLevel(level, pos, state, toAdd, newBoiledStatus);
         });
         if (result != InteractionResult.PASS) return result;
 
@@ -93,24 +92,8 @@ public class BoilingPotBlock extends AbstractCauldronBlock implements SimpleWate
         // Glass Bottle -> Take
         if (stack.is(Items.GLASS_BOTTLE) && currentLevel > 0) {
             if (!level.isClientSide) {
-                ItemStack waterBottle;
-                if (boiled){
-                    waterBottle = new ItemStack(ModItems.BOILED_WATER_BOTTLE.get());
-                }else{
-                    waterBottle = PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
-                }
-                if (!player.isCreative()){
-                    stack.shrink(1);
-                    if (stack.isEmpty() && !player.getInventory().contains(waterBottle)){
-                        player.setItemInHand(hand, waterBottle);
-                    }else if (!player.getInventory().add(waterBottle)){
-                        player.drop(waterBottle, false);
-                    }
-                }else{
-                    if (!player.getInventory().contains(waterBottle)){
-                        player.getInventory().add(waterBottle);
-                    }
-                }
+                ItemStack waterBottle = boiled ? new ItemStack(ModItems.BOILED_WATER_BOTTLE.get()) : PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
+                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, waterBottle));
 
                 updater.accept(-1);
 
@@ -123,15 +106,8 @@ public class BoilingPotBlock extends AbstractCauldronBlock implements SimpleWate
         // Potion (Water/Boiled Water) -> Add
         if (((stack.is(Items.POTION) && PotionUtils.getPotion(stack) == Potions.WATER) || stack.is(ModItems.BOILED_WATER_BOTTLE.get())) && currentLevel < capacity){
             if (!level.isClientSide) {
-                if (!player.isCreative()) {
-                    ItemStack emptyBottle = new ItemStack(Items.GLASS_BOTTLE);
-                    stack.shrink(1);
-                    if (stack.isEmpty()) {
-                        player.setItemInHand(hand, emptyBottle);
-                    } else if (!player.getInventory().add(emptyBottle)) {
-                        player.drop(emptyBottle, false);
-                    }
-                }
+                ItemStack emptyBottle = new ItemStack(Items.GLASS_BOTTLE);
+                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, emptyBottle));
 
                 updater.accept(1);
 
@@ -145,13 +121,18 @@ public class BoilingPotBlock extends AbstractCauldronBlock implements SimpleWate
     }
 
 
-    private void setWaterLevel(Level level, BlockPos pos, BlockState state, int newLevel) {
+    // can also set boiled status from these 2 methods as well
+    // pass state.getValue(BOILED) to keep (automatically sets false if water level becomes 0)
+    // blame minecraft code
+    private void setWaterLevel(Level level, BlockPos pos, BlockState state, int newLevel, boolean boiledStatus) {
         int cappedLvl = GeneralUtils.clamp(0, newLevel, capacity);
-        level.setBlock(pos, state.setValue(LEVEL, cappedLvl), 3);
-        level.updateNeighborsAt(pos, this);
+        boolean newBoiled = (cappedLvl == 0) ? false : boiledStatus;
+        if (state.getValue(LEVEL) == cappedLvl && state.getValue(BOILED) == newBoiled) return;
+
+        level.setBlock(pos, state.setValue(LEVEL, cappedLvl).setValue(BOILED, newBoiled), 3);
     }
-    private void addWaterLevel(Level level, BlockPos pos, BlockState state, int toAdd) {
-        setWaterLevel(level, pos, state, state.getValue(LEVEL) + toAdd);
+    private void addWaterLevel(Level level, BlockPos pos, BlockState state, int toAdd, boolean boiledStatus) {
+        setWaterLevel(level, pos, state, state.getValue(LEVEL) + toAdd, boiledStatus);
     }
 
     public static ItemStack getPotItemStack(int waterLevel, boolean isBoiled){
@@ -211,7 +192,7 @@ public class BoilingPotBlock extends AbstractCauldronBlock implements SimpleWate
     @Override
     public void handlePrecipitation(BlockState state, Level level, BlockPos pos, Biome.Precipitation precipitation) {
         if (shouldHandlePrecipitation(level, state, precipitation)) {
-            this.addWaterLevel(level, pos, state, 1);
+            this.addWaterLevel(level, pos, state, 1, state.getValue(BOILED));
             level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(state));
         }
     }
