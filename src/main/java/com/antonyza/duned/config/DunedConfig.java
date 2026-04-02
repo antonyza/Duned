@@ -33,6 +33,7 @@ public class DunedConfig {
     public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_UPGRADES_TIME;
     public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_ATTACHMENTS_TIME;
     public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_HEAT_SINK_WATER;
+    public static ForgeConfigSpec.ConfigValue<Double> STILLSUIT_KINETIC_SOLES_BOOST;
 
     static {
         // THIRST
@@ -150,7 +151,7 @@ public class DunedConfig {
         BUILDER.push("Attachments");
             STILLSUIT_ATTACHMENTS_TIME = BUILDER.comment("Time in seconds that it takes to upgrade a stillsuit (in a stillsuit upgrader) with an attachment.").defineInRange("stillsuit_attachments_time", 40, 0, Integer.MAX_VALUE);
             STILLSUIT_HEAT_SINK_WATER = BUILDER.comment("Amount of water, in mB, that is consumed by the Heat Sink Stillsuit attachment whenever it extinguishes a player.").defineInRange("stillsuit_heatsink_water", 500, 0, Integer.MAX_VALUE);
-
+            STILLSUIT_KINETIC_SOLES_BOOST = BUILDER.comment("Multiplicative modifier upon the base player speed from the Kinetic Soles Stillsuit Attachment when on sand blocks. For example, 1.0 gives no speed boost while 1.3 gives 30% speed boost.").defineInRange("stillsuit_kinetic_soles_boost", 1.2, 1.0, 10.0);
 
         BUILDER.pop();
 
