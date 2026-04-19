@@ -52,6 +52,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleItem(ModItems.STILLSUIT_ATTACHMENT_STILLHOOD);
         simpleItem(ModItems.STILLSUIT_ATTACHMENT_HEATSINK);
         simpleItem(ModItems.STILLSUIT_ATTACHMENT_WATER_FILTER);
+        simpleItem(ModItems.STILLSUIT_ATTACHMENT_STILLAID);
         simpleItem(ModItems.STILLSUIT_ATTACHMENT_KINETIC_SOLES);
 
 

@@ -157,7 +157,7 @@ public class StillsuitUtils {
 
 
     // ATTACHMENTS
-
+    // cache map of attachments -> item
     private static final Map<StillsuitAttachmentItem.Attachment, Item> ATTACHMENT_ITEM_MAP = new EnumMap<>(StillsuitAttachmentItem.Attachment.class);
     public static ItemStack createAttachmentStack(StillsuitAttachmentItem.Attachment attachment){
         if (ATTACHMENT_ITEM_MAP.isEmpty()){

@@ -4,12 +4,18 @@ import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.item.custom.StillsuitAttachmentItem;
 import com.antonyza.duned.stillsuit.StillsuitPlayer;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -59,6 +65,32 @@ public class ForgeEvents {
             } else {
                 if (hasModifierApplied){
                     speedAttribute.removeModifier(KINETIC_SOLES_SPEED_UUID);
+                }
+            }
+        }
+    }
+
+
+
+
+    // stillaid attachment
+    @SubscribeEvent
+    public static void onLivingDamage(LivingDamageEvent event){
+        if (event.getEntity() instanceof ServerPlayer serverPlayer){
+            StillsuitPlayer sPlayer = StillsuitPlayer.of(serverPlayer);
+            if (sPlayer.hasAttachment(StillsuitAttachmentItem.Attachment.STILLAID) && event.getAmount() > 0) { // has attachment & actually got damaged
+                double chance = DunedConfig.STILLSUIT_STILLAID_CHANCE.get();
+                int waterCost = DunedConfig.STILLSUIT_STILLAID_WATER.get();
+                if (sPlayer.getTotalWaterStored() >= waterCost && serverPlayer.getRandom().nextDouble() < chance){
+                    event.setCanceled(true);
+                    sPlayer.removeStillsuitWater(waterCost);
+
+                    serverPlayer.playNotifySound(SoundEvents.GUARDIAN_DEATH, SoundSource.PLAYERS, 2.0F, 1.0F);
+                    ServerLevel serverLevel = (ServerLevel) serverPlayer.level();
+                    serverLevel.sendParticles(ParticleTypes.TOTEM_OF_UNDYING,
+                            serverPlayer.getX(), serverPlayer.getY() + 1.0, serverPlayer.getZ(),
+                            30, 0.5, 0.5, 0.5, 0.2
+                    );
                 }
             }
         }

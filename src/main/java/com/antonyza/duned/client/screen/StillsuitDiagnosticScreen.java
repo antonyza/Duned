@@ -100,6 +100,17 @@ public class StillsuitDiagnosticScreen extends Screen {
         this.clearWidgets();
         super.init();
 
+        // stop any item usage when opening from keybind
+        assert this.minecraft != null;
+        assert this.minecraft.player != null;
+        if (this.minecraft.player.isUsingItem()){
+            assert this.minecraft.gameMode != null;
+            this.minecraft.gameMode.releaseUsingItem(this.minecraft.player);
+        }
+        this.minecraft.options.keyUse.setDown(false);
+        this.minecraft.options.keyAttack.setDown(false);
+
+
         this.leftPos = (this.width - Sprite.MAIN_GUI.width) / 2;
         this.topPos = (this.height - Sprite.MAIN_GUI.height) / 2;
 

@@ -67,6 +67,7 @@
   "item.duned.stillsuit_attachment_stillhood": "Stillsuit Attachment",
   "item.duned.stillsuit_attachment_heatsink": "Stillsuit Attachment",
   "item.duned.stillsuit_attachment_water_filter": "Stillsuit Attachment",
+  "item.duned.stillsuit_attachment_stillaid": "Stillsuit Attachment",
   "item.duned.stillsuit_attachment_kinetic_soles": "Stillsuit Attachment",
   "tooltip.duned.is_stillsuit": "STILLSUIT ARMOR",
   "tooltip.duned.boiling_pot.boiled": "Full (Boiled)",
@@ -104,6 +105,8 @@
   "tooltip.duned.stillsuit_attachment.heatsink.desc": "Extinguishes player\nby consuming\nStillsuit water",
   "tooltip.duned.stillsuit_attachment.water_filter.name": "Water Filter",
   "tooltip.duned.stillsuit_attachment.water_filter.desc": "Negates water loss\nfrom drinks and\nfoods",
+  "tooltip.duned.stillsuit_attachment.stillaid.name": "Stillaid",
+  "tooltip.duned.stillsuit_attachment.stillaid.desc": "Small chance to\nnegate damage by\nconsuming water",
   "tooltip.duned.stillsuit_attachment.kinetic_soles.name": "Kinetic Soles",
   "tooltip.duned.stillsuit_attachment.kinetic_soles.desc": "Speeds up the\nretention process\nthrough sprinting\n\nProvides speed\nboost on sand"
 }

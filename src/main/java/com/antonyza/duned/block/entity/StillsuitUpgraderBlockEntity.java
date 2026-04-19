@@ -52,6 +52,7 @@ public class StillsuitUpgraderBlockEntity extends BlockEntity implements MenuPro
         public boolean isItemValid(int slot, @NotNull ItemStack stack){
             if (slot == 0){
                 return StillsuitItem.of(stack).isStillsuit();
+
             }else if (slot == 1){
                 return StillsuitUpgradeItem.isUpgradeItem(stack) || StillsuitAttachmentItem.isAttachmentItem(stack);
             }else{

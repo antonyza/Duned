@@ -21,6 +21,7 @@ public class StillsuitAttachmentItem extends Item {
         HEATSINK(ArmorSlot.CHEST,"heatsink", "tooltip.duned.stillsuit_attachment.heatsink.name", "tooltip.duned.stillsuit_attachment.heatsink.desc"),
         WATER_FILTER(ArmorSlot.CHEST,"water_filter", "tooltip.duned.stillsuit_attachment.water_filter.name", "tooltip.duned.stillsuit_attachment.water_filter.desc"),
 
+        STILLAID(ArmorSlot.LEGS, "stillaid", "tooltip.duned.stillsuit_attachment.stillaid.name", "tooltip.duned.stillsuit_attachment.stillaid.desc"),
 
         KINETIC_SOLES(ArmorSlot.FEET, "kinetic_soles", "tooltip.duned.stillsuit_attachment.kinetic_soles.name", "tooltip.duned.stillsuit_attachment.kinetic_soles.desc");
 
