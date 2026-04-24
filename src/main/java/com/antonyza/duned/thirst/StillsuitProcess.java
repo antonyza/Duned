@@ -13,8 +13,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 
 // Handles sweat - water process and stillsuit water to body water (drinking)
@@ -37,6 +35,7 @@ public class StillsuitProcess {
     private int sweatProcessTicks = 0; // IN TICKS
     private int lastSweatProcessTicks = -1;
     private int processedToWater = 0; // Amount of sweat processed to water during the sweat filtration process
+    private int sprintingTicks = 0; // for kinetic soles attachment
 
     private boolean drinking = false; // Triggers drinking process
     private boolean lastDrinking = false;
@@ -78,9 +77,7 @@ public class StillsuitProcess {
         sweatProcessStatus = getValidatedSweatProcessStatus(sPlayer.player, sweatProcessStatus);
         if (sweatProcessStatus == Status.ACTIVE) {
             sweatProcessTicks++;
-            int totalReductionTime = sPlayer.getTotalTimeReduction();
-            int totalProcessTimeTicks = (DunedConfig.SWEAT_PROCESS_TIME.get() - totalReductionTime) * 20;
-            if (totalProcessTimeTicks == 0) totalProcessTimeTicks = 1;
+            int totalProcessTimeTicks = getTotalSweatProcessTicks(sPlayer);
             float progress = (float)sweatProcessTicks / (float)totalProcessTimeTicks * 100; // 0-100%
 
             int totalWaterExpected = StillsuitUtils.retentionPercentageToWater(sPlayer.getTotalRetentionPercentage());
@@ -192,6 +189,17 @@ public class StillsuitProcess {
                 sPlayer.removeStillsuitWater(waterRequired);
             }
         }
+
+        // KINETIC SOLES (speed up sweat process when sprinting)+
+        if (sPlayer.hasAttachment(StillsuitAttachmentItem.Attachment.KINETIC_SOLES) && sweatProcessStatus == Status.ACTIVE){
+            if (sPlayer.player.isSprinting()) sprintingTicks++;
+            if (sprintingTicks >= 5){
+                sprintingTicks = 0;
+                sweatProcessTicks++;
+            }
+        }else{
+            sprintingTicks = 0;
+        }
     }
 
 
@@ -272,8 +280,10 @@ public class StillsuitProcess {
     }
 
     public void pauseSweatProcess(Player player, boolean setPaused){
-        if (setPaused) this.sweatProcessStatus = getValidatedSweatProcessStatus(player, Status.PAUSED); // try to set paused
-        else this.sweatProcessStatus =  getValidatedSweatProcessStatus(player, Status.ACTIVE); // try to set active
+        if (setPaused)
+            this.sweatProcessStatus = getValidatedSweatProcessStatus(player, Status.PAUSED); // try to set paused
+        else
+            this.sweatProcessStatus =  getValidatedSweatProcessStatus(player, Status.ACTIVE); // try to set active
     }
 
     public int getSweatProcessTicks(){
@@ -283,6 +293,14 @@ public class StillsuitProcess {
     public void setSweatProcessTicks(int sweatProcessTicks){
         int max = DunedConfig.SWEAT_PROCESS_TIME.get() * 20;
         this.sweatProcessTicks = GeneralUtils.clamp(0, sweatProcessTicks, max);
+    }
+
+    public int getTotalSweatProcessTicks(StillsuitPlayer sPlayer){
+        int totalReductionTime = sPlayer.getTotalTimeReduction();
+        int totalProcessTimeTicks = (DunedConfig.SWEAT_PROCESS_TIME.get() - totalReductionTime) * 20;
+        if (totalProcessTimeTicks == 0) totalProcessTimeTicks = 1;
+
+        return totalProcessTimeTicks;
     }
 
     public boolean isDrinking(){
@@ -319,6 +337,7 @@ public class StillsuitProcess {
         sweatProcessStatus = Status.INACTIVE;
         sweatProcessTicks = 0;
         processedToWater = 0;
+        sprintingTicks = 0;
         drinking = false;
         drinkingTicks = 0;
         isScreenOpen = false;

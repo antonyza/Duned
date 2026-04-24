@@ -35,6 +35,7 @@ public class DunedConfig {
     public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_HEAT_SINK_WATER;
     public static ForgeConfigSpec.ConfigValue<Double> STILLSUIT_STILLAID_CHANCE;
     public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_STILLAID_WATER;
+    public static ForgeConfigSpec.ConfigValue<Double> STILLSUIT_CRAMPONS_CLIMBING_SPEED;
     public static ForgeConfigSpec.ConfigValue<Double> STILLSUIT_KINETIC_SOLES_BOOST;
 
     static {
@@ -153,8 +154,9 @@ public class DunedConfig {
         BUILDER.push("Attachments");
             STILLSUIT_ATTACHMENTS_TIME = BUILDER.comment("Time in seconds that it takes to upgrade a stillsuit (in a stillsuit upgrader) with an attachment.").defineInRange("stillsuit_attachments_time", 40, 0, Integer.MAX_VALUE);
             STILLSUIT_HEAT_SINK_WATER = BUILDER.comment("Amount of water, in mB, that is consumed by the Heat Sink Stillsuit attachment whenever it extinguishes a player.").defineInRange("stillsuit_heatsink_water", 500, 0, Integer.MAX_VALUE);
-            STILLSUIT_STILLAID_CHANCE = BUILDER.comment("Chance that the Stillaid Stillsuit Attachment will negate an incoming damage.").defineInRange("stillsuit_stillaid_chance", 0.02, 0.0, 1.0);
+            STILLSUIT_STILLAID_CHANCE = BUILDER.comment("Chance that the Stillaid Stillsuit Attachment will negate any incoming damage.").defineInRange("stillsuit_stillaid_chance", 0.05, 0.0, 1.0);
             STILLSUIT_STILLAID_WATER = BUILDER.comment("Amount of water, in mB, that is consumed by the Stillaid Stillsuit Attachment whenever it negates damage.").defineInRange("stillsuit_stillaid_water", 100, 0, Integer.MAX_VALUE);
+            STILLSUIT_CRAMPONS_CLIMBING_SPEED = BUILDER.comment("Climbing speed from the Crampons Stillsuit Attachment. For reference, ladder climbing speed is 0.15.").defineInRange("stillsuit_crampons_climbing_speed", 0.08, 0.0, 1.0);
             STILLSUIT_KINETIC_SOLES_BOOST = BUILDER.comment("Multiplicative modifier upon the base player speed from the Kinetic Soles Stillsuit Attachment when on sand blocks. For example, 1.0 gives no speed boost while 1.3 gives 30% speed boost.").defineInRange("stillsuit_kinetic_soles_boost", 1.2, 1.0, 10.0);
 
         BUILDER.pop();

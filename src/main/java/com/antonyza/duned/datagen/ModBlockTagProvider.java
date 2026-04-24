@@ -5,6 +5,7 @@ import com.antonyza.duned.block.ModBlocks;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.common.data.BlockTagsProvider;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.NotNull;
@@ -28,5 +29,38 @@ public class ModBlockTagProvider extends BlockTagsProvider {
 
         this.tag(BlockTags.CAMPFIRES)
                 .add(ModBlocks.SPICY_CAMPFIRE.get());
+
+
+
+        this.tag(ModTags.Blocks.ALL_SAND_BLOCKS).addTag(BlockTags.SAND);
+        this.tag(ModTags.Blocks.ALL_SAND_BLOCKS).add(
+                        Blocks.SANDSTONE,
+                        Blocks.CHISELED_SANDSTONE,
+                        Blocks.CUT_SANDSTONE,
+                        Blocks.SMOOTH_SANDSTONE,
+
+                        Blocks.RED_SANDSTONE,
+                        Blocks.CHISELED_RED_SANDSTONE,
+                        Blocks.CUT_RED_SANDSTONE,
+                        Blocks.SMOOTH_RED_SANDSTONE,
+
+                        Blocks.SANDSTONE_STAIRS,
+                        Blocks.SMOOTH_SANDSTONE_STAIRS,
+
+                        Blocks.RED_SANDSTONE_STAIRS,
+                        Blocks.SMOOTH_RED_SANDSTONE_STAIRS,
+
+                        Blocks.SANDSTONE_SLAB,
+                        Blocks.CUT_SANDSTONE_SLAB,
+                        Blocks.SMOOTH_SANDSTONE_SLAB,
+
+                        Blocks.RED_SANDSTONE_SLAB,
+                        Blocks.CUT_RED_SANDSTONE_SLAB,
+                        Blocks.SMOOTH_RED_SANDSTONE_SLAB,
+
+                        Blocks.SANDSTONE_WALL,
+                        Blocks.RED_SANDSTONE_WALL
+                );
+        this.tag(ModTags.Blocks.CRAMPON_CLIMBABLE).addTag(ModTags.Blocks.ALL_SAND_BLOCKS);
     }
 }

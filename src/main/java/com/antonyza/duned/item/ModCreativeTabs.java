@@ -50,6 +50,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.STILLSUIT_ATTACHMENT_HEATSINK.get());
                         output.accept(ModItems.STILLSUIT_ATTACHMENT_WATER_FILTER.get());
                         output.accept(ModItems.STILLSUIT_ATTACHMENT_STILLAID.get());
+                        output.accept(ModItems.STILLSUIT_ATTACHMENT_CRAMPONS.get());
                         output.accept(ModItems.STILLSUIT_ATTACHMENT_KINETIC_SOLES.get());
                         output.accept(ModItems.SWEAT_BUCKET.get());
                     })

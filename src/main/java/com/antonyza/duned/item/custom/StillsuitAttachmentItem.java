@@ -23,6 +23,7 @@ public class StillsuitAttachmentItem extends Item {
 
         STILLAID(ArmorSlot.LEGS, "stillaid", "tooltip.duned.stillsuit_attachment.stillaid.name", "tooltip.duned.stillsuit_attachment.stillaid.desc"),
 
+        CRAMPONS(ArmorSlot.FEET, "crampons", "tooltip.duned.stillsuit_attachment.crampons.name", "tooltip.duned.stillsuit_attachment.crampons.desc"),
         KINETIC_SOLES(ArmorSlot.FEET, "kinetic_soles", "tooltip.duned.stillsuit_attachment.kinetic_soles.name", "tooltip.duned.stillsuit_attachment.kinetic_soles.desc");
 
 

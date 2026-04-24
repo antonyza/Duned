@@ -17,6 +17,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
@@ -65,7 +66,7 @@ public class ClientEvents {
         StillsuitItem stillsuit = StillsuitItem.of(event.getItemStack());
 
         if (stillsuit.isStillsuit()) {
-            tooltip.add(1, Component.translatable("tooltip.duned.is_stillsuit").withStyle(ChatFormatting.GREEN)); // below item name
+            tooltip.add(1, Component.literal("➤ ").append(Component.translatable("tooltip.duned.is_stillsuit")).withStyle(Style.EMPTY.withColor(0xa3988d))); // below item name
 
             List<Component> altLines = new ArrayList<>();
 
