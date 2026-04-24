@@ -22,6 +22,7 @@ public class StillsuitAttachmentItem extends Item {
         WATER_FILTER(ArmorSlot.CHEST,"water_filter", "tooltip.duned.stillsuit_attachment.water_filter.name", "tooltip.duned.stillsuit_attachment.water_filter.desc"),
 
         STILLAID(ArmorSlot.LEGS, "stillaid", "tooltip.duned.stillsuit_attachment.stillaid.name", "tooltip.duned.stillsuit_attachment.stillaid.desc"),
+        STILLPADS(ArmorSlot.LEGS, "stillpads", "tooltip.duned.stillsuit_attachment.stillpads.name", "tooltip.duned.stillsuit_attachment.stillpads.desc"),
 
         CRAMPONS(ArmorSlot.FEET, "crampons", "tooltip.duned.stillsuit_attachment.crampons.name", "tooltip.duned.stillsuit_attachment.crampons.desc"),
         KINETIC_SOLES(ArmorSlot.FEET, "kinetic_soles", "tooltip.duned.stillsuit_attachment.kinetic_soles.name", "tooltip.duned.stillsuit_attachment.kinetic_soles.desc");

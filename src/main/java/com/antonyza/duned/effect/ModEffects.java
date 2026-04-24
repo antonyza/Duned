@@ -18,6 +18,9 @@ public class ModEffects{
     public static final RegistryObject<MobEffect> HYDRATION = EFFECTS.register("hydration",
             () -> new HydrationEffect(MobEffectCategory.BENEFICIAL, 0x8fcdde));
 
+    public static final RegistryObject<MobEffect> LIMPING = EFFECTS.register("limping",
+            () -> new LimpingEffect(MobEffectCategory.HARMFUL, 0x8B7355));
+
     public static void register(IEventBus eventBus) {
         EFFECTS.register(eventBus);
     }

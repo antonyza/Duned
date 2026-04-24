@@ -87,6 +87,8 @@ public class ModItems {
             () -> new StillsuitAttachmentItem(new Item.Properties().stacksTo(1), StillsuitAttachmentItem.Attachment.WATER_FILTER));
     public static final RegistryObject<Item> STILLSUIT_ATTACHMENT_STILLAID = ITEMS.register("stillsuit_attachment_stillaid",
             () -> new StillsuitAttachmentItem(new Item.Properties().stacksTo(1), StillsuitAttachmentItem.Attachment.STILLAID));
+    public static final RegistryObject<Item> STILLSUIT_ATTACHMENT_STILLPADS = ITEMS.register("stillsuit_attachment_stillpads",
+            () -> new StillsuitAttachmentItem(new Item.Properties().stacksTo(1), StillsuitAttachmentItem.Attachment.STILLPADS));
     public static final RegistryObject<Item> STILLSUIT_ATTACHMENT_CRAMPONS = ITEMS.register("stillsuit_attachment_crampons",
             () -> new StillsuitAttachmentItem(new Item.Properties().stacksTo(1), StillsuitAttachmentItem.Attachment.CRAMPONS));
     public static final RegistryObject<Item> STILLSUIT_ATTACHMENT_KINETIC_SOLES = ITEMS.register("stillsuit_attachment_kinetic_soles",

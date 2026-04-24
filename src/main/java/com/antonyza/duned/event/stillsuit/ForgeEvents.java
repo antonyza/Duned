@@ -3,8 +3,10 @@ package com.antonyza.duned.event.stillsuit;
 import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.datagen.ModTags;
+import com.antonyza.duned.effect.ModEffects;
 import com.antonyza.duned.item.custom.StillsuitAttachmentItem;
 import com.antonyza.duned.stillsuit.StillsuitPlayer;
+import com.antonyza.duned.util.GeneralUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -14,6 +16,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -23,10 +28,14 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 @Mod.EventBusSubscriber(modid = DunedMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ForgeEvents {
@@ -164,6 +173,69 @@ public class ForgeEvents {
                     );
                 }
             }
+        }
+    }
+
+
+    // stillpads attachment
+    private static boolean onSand(Player player){
+        AABB box = player.getBoundingBox();
+
+        // coordinates of the 4 bottom corners of players hitbox
+        double checkY = box.minY - 0.1;
+        BlockPos[] corners = new BlockPos[]{
+                BlockPos.containing(box.minX, checkY, box.minZ),
+                BlockPos.containing(box.maxX, checkY, box.minZ),
+                BlockPos.containing(box.minX, checkY, box.maxZ),
+                BlockPos.containing(box.maxX, checkY, box.maxZ)
+        };
+
+        // check all 4 corners
+        // if one of them is sand, then safe
+        for (BlockPos pos : corners) {
+            if (player.level().getBlockState(pos).is(BlockTags.SAND)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    @SubscribeEvent
+    public static void onPlayerFall(LivingFallEvent event){
+        if (event.getEntity() instanceof Player player && !player.level().isClientSide){
+            StillsuitPlayer sPlayer = StillsuitPlayer.of(player);
+
+            if (sPlayer.hasAttachment(StillsuitAttachmentItem.Attachment.STILLPADS) && onSand(player)){
+                event.setCanceled(true);
+
+                float fallDistance = event.getDistance();
+                if (fallDistance > 3.0F) {
+                    player.level().playSound(
+                            null,
+                            player.getX(), player.getY(), player.getZ(),
+                            SoundEvents.ARMOR_EQUIP_LEATHER,
+                            SoundSource.PLAYERS,
+                            1.5F,
+                            0.6F
+                    );
+                }
+                if (fallDistance > 10.0F) { // leg limping effect
+                    int maxLimpingTicks = DunedConfig.STILLSUIT_STILLPADS_MAX_LIMPING.get() * 20;
+                    int limpingTicks = (int)(fallDistance * DunedConfig.STILLSUIT_STILLPADS_MAX_LIMPING.get()); // blocks required to reach max limping time is always 20
+                    limpingTicks = GeneralUtils.clamp(0, limpingTicks, maxLimpingTicks);
+                    player.addEffect(new MobEffectInstance(ModEffects.LIMPING.get(), limpingTicks, 0, false, true, true));
+                }
+            }
+        }
+    }
+
+    // prevent jumping with the limping effect
+    @SubscribeEvent
+    public static void onJump(LivingEvent.LivingJumpEvent event){
+        LivingEntity entity = event.getEntity();
+
+        if (entity.hasEffect(ModEffects.LIMPING.get())){
+            entity.setDeltaMovement(entity.getDeltaMovement().x, 0.0, entity.getDeltaMovement().z);
+            entity.hurtMarked = true;
         }
     }
 }

@@ -6,6 +6,9 @@ import com.antonyza.duned.client.screen.StillsuitDiagnosticButton;
 import com.antonyza.duned.client.screen.StillsuitDiagnosticScreen;
 import com.antonyza.duned.client.StillsuitTooltipData;
 import com.antonyza.duned.config.DunedClientConfig;
+import com.antonyza.duned.config.DunedConfig;
+import com.antonyza.duned.effect.ModEffects;
+import com.antonyza.duned.item.custom.StillsuitAttachmentItem;
 import com.antonyza.duned.item.custom.StillsuitUpgradeItem;
 import com.antonyza.duned.stillsuit.StillsuitItem;
 import com.antonyza.duned.stillsuit.StillsuitPlayer;
@@ -18,12 +21,17 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ComputeFovModifierEvent;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RenderTooltipEvent;
 import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -56,6 +64,41 @@ public class ClientEvents {
         }
     }
 
+
+    // for the limping effect
+    @SubscribeEvent
+    public static void onFovModify(ComputeFovModifierEvent event) {
+        Player player = event.getPlayer();
+
+        if (player.hasEffect(ModEffects.LIMPING.get())) {
+            // force the FOV modifier back to normal (due to slowness)
+            event.setNewFovModifier(1.0F);
+        }
+    }
+
+
+    // limping effect bone sound
+    @SubscribeEvent
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event){
+        if (event.side.isClient() && event.phase == TickEvent.Phase.END) {
+            Player player = event.player;
+
+            if (player != null && player.hasEffect(ModEffects.LIMPING.get())){
+                boolean moving = Math.abs(player.xxa) > 0.01F || Math.abs(player.zza) > 0.01F;
+
+                MobEffectInstance effect = player.getEffect(ModEffects.LIMPING.get());
+                if (effect != null){
+                    int ticksLeft = effect.getDuration();
+                    int maxTicks = DunedConfig.STILLSUIT_STILLPADS_MAX_LIMPING.get() * 20;
+                    int segment = maxTicks / 3;
+
+                    if (ticksLeft > segment && ticksLeft % 25 == 0 && moving) { // for phases 1 and 2 when walking
+                        player.level().playLocalSound(player.getX(), player.getY(), player.getZ(), SoundEvents.SKELETON_STEP, player.getSoundSource(), 0.3F, 0.8F, false);
+                    }
+                }
+            }
+        }
+    }
 
 
 
