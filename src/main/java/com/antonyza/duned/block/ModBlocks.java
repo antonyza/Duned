@@ -11,7 +11,6 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.level.material.PushReaction;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -25,6 +24,12 @@ public class ModBlocks {
 
     public static final RegistryObject<LiquidBlock> SWEAT_BLOCK = BLOCKS.register("sweat_block",
             () -> new LiquidBlock(ModFluids.SWEAT_SOURCE, BlockBehaviour.Properties.copy(Blocks.WATER).noLootTable()));
+
+    public static final RegistryObject<Block> SPICE_SAND_OXIDIZED = registerBlockAndItem("spice_sand_oxidized",
+            () -> new SpiceBlock(true, BlockBehaviour.Properties.copy(Blocks.SAND).mapColor(MapColor.COLOR_ORANGE)));
+
+    public static final RegistryObject<Block> SPICE_SAND_FRESH = registerBlockAndItem("spice_sand_fresh",
+            () -> new SpiceBlock(false, BlockBehaviour.Properties.copy(Blocks.SAND).mapColor(MapColor.COLOR_PURPLE)));
 
 
     public static final RegistryObject<Block> SPICY_CAMPFIRE = registerBlockAndItem("spicy_campfire",

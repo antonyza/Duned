@@ -23,7 +23,7 @@ public class SpiceItemDecorator implements IItemDecorator {
         Level level = Minecraft.getInstance().level;
         if (level == null) return false;
         long ticksToOxidation = SpiceMelange.getTicksToOxidation(stack, level);
-        long maxTicks = DunedConfig.SPICE_OXIDATION_DAYS.get() * 24000L;
+        long maxTicks = 24000L; // 1 minecraft day
         float progress = (float)(maxTicks - ticksToOxidation) / (float)maxTicks;
         progress = GeneralUtils.clamp(0.0f, progress, 1.0f);
 

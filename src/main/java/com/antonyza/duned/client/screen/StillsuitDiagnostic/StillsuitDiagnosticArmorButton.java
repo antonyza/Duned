@@ -1,29 +1,31 @@
-package com.antonyza.duned.client.screen;
+package com.antonyza.duned.client.screen.StillsuitDiagnostic;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
+
 import java.util.function.Supplier;
 
-import static com.antonyza.duned.client.screen.StillsuitDiagnosticScreen.Sprite.STATS_BUTTON;
+import static com.antonyza.duned.client.screen.StillsuitDiagnostic.StillsuitDiagnosticScreen.Sprite.ARMOR_BUTTON;
 
-public class StillsuitDiagnosticStatsButton extends ImageButton {
-    private final Supplier<Boolean> isStatsOpen; // Live link to stillsuit screen's isStatsOpen
+public class StillsuitDiagnosticArmorButton extends ImageButton {
+    private final Supplier<Boolean> isArmorOpen; // Live link to stillsuit screen's isArmorOpen
 
-    public StillsuitDiagnosticStatsButton(int x, int y, OnPress onPress, Supplier<Boolean> isStatsOpen) {
+    public StillsuitDiagnosticArmorButton(int x, int y, Button.OnPress onPress, Supplier<Boolean> isArmorOpen) {
         super(x, y,
-                STATS_BUTTON.width, STATS_BUTTON.height,
-                STATS_BUTTON.u, STATS_BUTTON.v,
-                STATS_BUTTON.height,
+                ARMOR_BUTTON.width, ARMOR_BUTTON.height,
+                ARMOR_BUTTON.u, ARMOR_BUTTON.v,
+                ARMOR_BUTTON.height,
                 StillsuitDiagnosticScreen.TEXTURE,
                 StillsuitDiagnosticScreen.TEXTURE_WIDTH, StillsuitDiagnosticScreen.TEXTURE_HEIGHT,
                 onPress,
-                Component.translatable("screen.duned.stillsuit_diagnostic.stats")
+                Component.translatable("screen.duned.stillsuit_diagnostic.view_armor")
         );
 
-        this.isStatsOpen = isStatsOpen;
+        this.isArmorOpen = isArmorOpen;
     }
 
     @Override
@@ -31,8 +33,8 @@ public class StillsuitDiagnosticStatsButton extends ImageButton {
         // Position anchor through stillsuit screen
 
         int yOffset = this.yTexStart;
-        if (this.isHoveredOrFocused() || isStatsOpen.get()) {
-            yOffset += STATS_BUTTON.height;
+        if (this.isHoveredOrFocused() || isArmorOpen.get()) {
+            yOffset += ARMOR_BUTTON.height;
         }
         guiGraphics.blit(StillsuitDiagnosticScreen.TEXTURE,
                 this.getX(), this.getY(),

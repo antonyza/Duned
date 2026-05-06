@@ -15,6 +15,7 @@ public class DunedClientConfig {
     public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_BUTTON_Y_OFFSET;
     public static ForgeConfigSpec.ConfigValue<Boolean> SHOW_THIRST_VALUES_TOOLTIP;
     public static ForgeConfigSpec.ConfigValue<Boolean> ALWAYS_SHOW_THIRST_VALUES_TOOLTIP;
+    public static ForgeConfigSpec.ConfigValue<Boolean> SHOW_SPICE_SAND_PARTICLES;
 
 
     static {
@@ -29,6 +30,16 @@ public class DunedClientConfig {
         ALWAYS_SHOW_THIRST_VALUES_TOOLTIP = BUILDER.comment("If true, shows the thirst values of food and drinks in its tooltip automatically (without holding SHIFT).").define("alwaysShowThirstValuesInTooltip", true);
 
         BUILDER.pop();
+
+
+
+
+        BUILDER.push("Spice");
+
+        SHOW_SPICE_SAND_PARTICLES = BUILDER.comment("If true then particles on spice sand will be shown.").define("showSpiceSandParticles", true);
+
+        BUILDER.pop();
+
         SPEC = BUILDER.build();
     }
 }

@@ -25,7 +25,6 @@ public class DunedConfig {
     public static ForgeConfigSpec.ConfigValue<Integer> STOP_REGEN_LEVEL;
     public static ForgeConfigSpec.ConfigValue<Integer> STOP_SPRINTING_LEVEL;
     public static ForgeConfigSpec.ConfigValue<Boolean> DIZZINESS_WHEN_THIRSTY;
-    public static ForgeConfigSpec.ConfigValue<Integer> SPICE_OXIDATION_DAYS;
     public static ForgeConfigSpec.ConfigValue<Integer> POT_BOIL_TIME;
     public static ForgeConfigSpec.DoubleValue SPICY_POT_SPEEDUP;
     public static ForgeConfigSpec.ConfigValue<Integer> SPICY_CAMPFIRE_BURN_TIME;
@@ -170,7 +169,6 @@ public class DunedConfig {
         // SPICE
         BUILDER.push("Spice");
 
-        SPICE_OXIDATION_DAYS = BUILDER.comment("Time in days that a spice melange takes to fully oxidize when in inventory.").defineInRange("spiceOxidationTime", 1, 0, Integer.MAX_VALUE);
         SPICY_CAMPFIRE_BURN_TIME = BUILDER.comment("Time in seconds that a spicy campfire will stay lit until it burns out.").defineInRange("spicyCampfireBurnTime", 300, 0, Integer.MAX_VALUE);
         OXIDIZE_SPICE_IN_CREATIVE = BUILDER.comment("Should Fresh Spice Melange continue oxidizing when in creative/spectator mode?").define("oxidizeInCreative", false);
 

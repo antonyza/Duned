@@ -1,10 +1,12 @@
-package com.antonyza.duned.client.screen;
+package com.antonyza.duned.client.screen.StillsuitDiagnostic;
 
 import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.capabilities.ModCapabilities;
+import com.antonyza.duned.client.screen.PauseButton;
 import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.network.StillsuitActionPacket;
 import com.antonyza.duned.network.ModMessages;
+import com.antonyza.duned.stillsuit.StillsuitItem;
 import com.antonyza.duned.stillsuit.StillsuitPlayer;
 import com.antonyza.duned.thirst.StillsuitProcess;
 import com.antonyza.duned.thirst.ThirstData;
@@ -13,22 +15,27 @@ import com.antonyza.duned.util.GuiUtils;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class StillsuitDiagnosticScreen extends Screen {
 
@@ -40,6 +47,10 @@ public class StillsuitDiagnosticScreen extends Screen {
         MAIN_GUI(0, 0, 176, 176),
         STATS_GUI(176, 0, 100, 176),
         STATS_BUTTON(276, 0, 16, 16),
+        ARMOR_GUI(176, 176, 100, 176),
+        ARMOR_BUTTON(292, 0, 16, 16),
+        ARMOR_TAB(176, 352, 22, 21),
+        ARMOR_TAB_HIGHLIGHTED(198, 352, 22, 25),
         MAIN_BUTTON(276, 32, 10, 10),
         FILTER(18, 176, 9, 7),
         FILTER_SWEAT_PIPE(0, 176, 9, 21),
@@ -78,15 +89,18 @@ public class StillsuitDiagnosticScreen extends Screen {
 
 
     private int leftPos, topPos;
-
     private final Screen parentScreen;
     private Button backButton;
     private Button drinkButton;
     private PauseButton pauseButton;
-    private StillsuitDiagnosticStatsButton statsButton;
 
     private final StatsPanel statsPanel = new StatsPanel(this);
+    private StillsuitDiagnosticStatsButton statsButton;
     private boolean isStatsOpen = false;
+
+    private final ArmorPanel armorPanel = new ArmorPanel(this);
+    private StillsuitDiagnosticArmorButton armorButton;
+    private boolean isArmorOpen = false;
 
     private boolean sendingPackets = false;
 
@@ -94,6 +108,9 @@ public class StillsuitDiagnosticScreen extends Screen {
         super(Component.translatable("screen.duned.stillsuit_diagnostic.title"));
         this.parentScreen = parent;
     }
+
+
+
 
     @Override
     protected void init() {
@@ -110,26 +127,35 @@ public class StillsuitDiagnosticScreen extends Screen {
         this.minecraft.options.keyUse.setDown(false);
         this.minecraft.options.keyAttack.setDown(false);
 
-
+        // main gui initially centered (will change based on open panels below)
         this.leftPos = (this.width - Sprite.MAIN_GUI.width) / 2;
         this.topPos = (this.height - Sprite.MAIN_GUI.height) / 2;
 
-        // Stats panel
-        if (isStatsOpen){
-            this.statsPanel.init(this.leftPos - Sprite.STATS_GUI.width / 2 - 1, this.topPos);
-            this.leftPos += Sprite.STATS_GUI.width / 2 + 1; // recalculate
-            // total 2 pixels padding
-        }
 
-        // Stats button
+
+        // Stats and Armor panel
+        // firstly recalculate main gui's position based on whats open so the panels are anchored correctly to the sides
+        if (isStatsOpen) this.leftPos += Sprite.STATS_GUI.width / 2;
+        if (isArmorOpen) this.leftPos -= Sprite.ARMOR_GUI.width / 2;
+
+        // and then put the panels (total 2 pixels padding between the panels and the main gui)
+        if (isStatsOpen) this.statsPanel.init(this.leftPos - Sprite.STATS_GUI.width - 2, this.topPos);
+        if (isArmorOpen) this.armorPanel.init(this.leftPos + Sprite.MAIN_GUI.width + 2, this.topPos);
+
+        // and lastly their buttons with the same logic
         statsButton = new StillsuitDiagnosticStatsButton(this.leftPos + 3, this.topPos + 157, (button) -> toggleStatsPanel(), () -> this.isStatsOpen);
         this.addRenderableWidget(statsButton);
+        armorButton = new StillsuitDiagnosticArmorButton(this.leftPos + Sprite.MAIN_GUI.width - Sprite.ARMOR_BUTTON.width - 3, this.topPos + 157, (button) -> toggleArmorPanel(), () -> this.isArmorOpen);
+        this.addRenderableWidget(armorButton);
+
+
 
         // Back button
         backButton = Button.builder(Component.translatable("screen.duned.stillsuit_diagnostic.back"), (button) -> this.onClose())
-                .bounds(this.leftPos + Sprite.MAIN_GUI.width - 45, this.topPos + 150, 30, 15)
+                .bounds(this.leftPos + Sprite.MAIN_GUI.width / 2 - 15, this.topPos + 155, 30, 15)
                 .build();
         this.addRenderableWidget(backButton);
+
 
         // Drink button
         drinkButton = Button.builder(Component.translatable("screen.duned.stillsuit_diagnostic.drink"), (button) -> {
@@ -287,8 +313,9 @@ public class StillsuitDiagnosticScreen extends Screen {
                     }
                 }
 
-                // STATS PANEL
+                // STATS AND ARMOR PANELS
                 if (isStatsOpen) statsPanel.render(guiGraphics, mouseX, mouseY, partialTick);
+                if (isArmorOpen) armorPanel.render(guiGraphics, mouseX, mouseY, partialTick);
             }
         });
         guiGraphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
@@ -481,13 +508,24 @@ public class StillsuitDiagnosticScreen extends Screen {
     }
 
 
+    public Font getFont(){
+        return this.font;
+    }
 
+    @Override
+    public void tick() {
+        super.tick();
 
+        if (isArmorOpen) armorPanel.tick();
+    }
 
-
-
-
-
+    @Override
+    public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
+        if (this.isArmorOpen && this.armorPanel.mouseClicked(pMouseX, pMouseY, pButton)) {
+            return true;
+        }
+        return super.mouseClicked(pMouseX, pMouseY, pButton);
+    }
 
     @Override
     public void onClose() {
@@ -512,115 +550,30 @@ public class StillsuitDiagnosticScreen extends Screen {
 
 
 
+    // --------------------------------------
+    // -----        STATS PANEL         -----
+    // --------------------------------------
 
 
-
-    // STATS PANEL
     private void toggleStatsPanel(){
         isStatsOpen = !isStatsOpen;
-        this.init(); // restart with correct (leftPos) calculations
+        this.init(); // restart main gui with correct (left/topPos) calculations
     }
-    public static class StatsPanel{
-        private final StillsuitDiagnosticScreen parent;
-        private int leftPos, topPos;
-
-        public StatsPanel(StillsuitDiagnosticScreen parent){
-            this.parent = parent;
-        }
-
-        public void init(int leftPos, int topPos){
-            this.leftPos = leftPos;
-            this.topPos = topPos;
-        }
-
-        public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick){
-            // BACKGROUND
-            drawSprite(guiGraphics, Sprite.STATS_GUI, this.leftPos, this.topPos);
-
-            assert parent.minecraft != null;
-            Player player = parent.minecraft.player;
-            if (player == null || !StillsuitPlayer.of(player).isWearingAnyStillsuitArmor()) {
-                return;
-            }
-
-            StillsuitPlayer sPlayer = StillsuitPlayer.of(player);
-            player.getCapability(ModCapabilities.PLAYER_THIRST).ifPresent(thirst -> {
-                if (thirst instanceof ThirstData thirstData) {
-                    // STATS
-                    int middleX = this.leftPos + Sprite.STATS_GUI.width / 2;
-                    GuiUtils.drawCenteredStringWithLabel(guiGraphics, parent.font, Component.translatable("screen.duned.stillsuit_diagnostic.stats"), GuiUtils.Label.TITLE_LABEL, middleX, this.topPos + 12, 0, 0, 0, 0, 0x000000);
-
-                    StillsuitPlayer.Stats totalStats = sPlayer.getTotalStats();
-
-                    int retentionPercentage = totalStats.retentionPercentage();
-                    Component retentionText = Component.literal(retentionPercentage + "%").withStyle(ChatFormatting.AQUA);
-                    GuiUtils.drawCenteredScaledString(guiGraphics, parent.font, Component.literal("Retention Percentage:").withStyle(ChatFormatting.BLACK), middleX, this.topPos + 27,0.8f, 0x000000);
-                    GuiUtils.drawCenteredStringNoShadow(guiGraphics, parent.font, retentionText, middleX, this.topPos + 27 + parent.font.lineHeight, 0x000000);
-                    int bonusQuench = totalStats.bonusQuenchPercentage();
-                    if (bonusQuench > 0) {
-                        Component quenchText =Component.literal("(+" + bonusQuench + "% Quench)").withStyle(ChatFormatting.BLUE);
-                        GuiUtils.drawScaledString(guiGraphics, parent.font, quenchText, middleX + parent.font.width(retentionText)/2 + 1, this.topPos + 25 + parent.font.lineHeight,0.5f, 0x000000);
-                    }
-
-                    int defaultRetentionTime = DunedConfig.SWEAT_PROCESS_TIME.get();
-                    int retentionTimeReduction = totalStats.timeReduction();
-                    int retentionTime = defaultRetentionTime - retentionTimeReduction;
-                    GuiUtils.drawCenteredScaledString(guiGraphics, parent.font, Component.literal("Retention Time:").withStyle(ChatFormatting.BLACK), middleX, this.topPos + 45,0.8f, 0x000000);
-                    GuiUtils.drawCenteredStringNoShadow(guiGraphics, parent.font, Component.literal(retentionTime + "s (from " + defaultRetentionTime + "s)").withStyle(ChatFormatting.YELLOW), middleX, this.topPos + 45 + parent.font.lineHeight, 0x000000);
 
 
-                    int waterStored = totalStats.waterStored();
-                    int capacity = totalStats.capacity();
-                    GuiUtils.drawCenteredScaledString(guiGraphics, parent.font, Component.literal("Water Stored:").withStyle(ChatFormatting.BLACK), middleX, this.topPos + 63,0.8f, 0x000000);
-                    GuiUtils.drawCenteredStringNoShadow(guiGraphics, parent.font, Component.literal(waterStored + "/" + capacity + " mB").withStyle(ChatFormatting.DARK_AQUA), middleX, this.topPos + 63 + parent.font.lineHeight, 0x000000);
 
+    // --------------------------------------
+    // -----        ARMOR PANEL         -----
+    // --------------------------------------
 
-                    // SWEAT (RETENTION) PROCESS
-                    GuiUtils.drawCenteredLinesWithLabel(guiGraphics, parent.font, Component.literal("Retention\nProcess"), GuiUtils.Label.TITLE_LABEL, middleX, this.topPos + 93, 0, 0, 0, 0, 0x000000);
+    private void toggleArmorPanel() {
+        isArmorOpen = !isArmorOpen;
+        this.init(); // restart main gui with correct (left/topPos) calculations
 
-                    StillsuitProcess.Status sweatProcessStatus = thirstData.getStillsuitProcess().getSweatProcessStatus();
-                    Component processStatus;
-                    if (sweatProcessStatus == StillsuitProcess.Status.ACTIVE) {
-                        processStatus = Component.literal("PROCESSING").withStyle(ChatFormatting.GREEN);
-                    }else if (sweatProcessStatus == StillsuitProcess.Status.PAUSED){
-                        processStatus = Component.literal("PAUSED").withStyle(ChatFormatting.DARK_GRAY);
-                    }else if (thirstData.getSweatLevel() <= 0){ // inactive from here on
-                        processStatus = Component.literal("NO SWEAT FOUND").withStyle(ChatFormatting.DARK_RED);
-                    }else if (sPlayer.isWaterTankFull()) {
-                        processStatus = Component.literal("WATER TANK FULL").withStyle(ChatFormatting.DARK_RED);
-                    }else{
-                        processStatus = Component.literal("INACTIVE").withStyle(ChatFormatting.DARK_RED);
-                    }
-                    GuiUtils.drawCenteredScaledString(guiGraphics, parent.font, Component.literal("Status:").withStyle(ChatFormatting.BLACK), middleX, this.topPos + 114,1.0f, 0x000000);
-                    GuiUtils.drawCenteredStringNoShadow(guiGraphics, parent.font, processStatus, middleX, this.topPos + 114 + parent.font.lineHeight, 0x000000);
-
-                    if (sweatProcessStatus != StillsuitProcess.Status.INACTIVE) {
-                        int sweatProcessTicks = thirstData.getStillsuitProcess().getSweatProcessTicks(); // IN TICKS
-                        int totalSweatProcessTicks = DunedConfig.SWEAT_PROCESS_TIME.get() * 20 - retentionTimeReduction * 20; // IN TICKS
-                        if (totalSweatProcessTicks == 0) totalSweatProcessTicks = 1;
-                        int progress = (int) ((float)sweatProcessTicks / (float)totalSweatProcessTicks * 100);
-                        GuiUtils.drawCenteredScaledString(guiGraphics, parent.font, Component.literal("Progress:").withStyle(ChatFormatting.BLACK), middleX, this.topPos + 133,1.0f, 0x000000);
-                        GuiUtils.drawCenteredStringNoShadow(guiGraphics, parent.font, Component.literal((int)((float)sweatProcessTicks/20.0f) + "s/" + (int)((float)totalSweatProcessTicks/20.0f) + "s" + " (" + progress + "%)").withStyle(ChatFormatting.YELLOW), middleX, this.topPos + 133 + parent.font.lineHeight, 0x000000);
-                    }
-
-
-                    // SWEAT EVAPORATION
-                    int sweatEvaporationTicks = thirstData.getSweatEvaporationTicks(); // IN TICKS
-                    int defaultSweatEvaporationTicks = DunedConfig.SWEAT_EVAPORATION_TIME.get() * 20; // IN TICKS
-                    if (defaultSweatEvaporationTicks == 0) defaultSweatEvaporationTicks = 1;
-                    int progress = (int) ((float)sweatEvaporationTicks / (float)defaultSweatEvaporationTicks * 100);
-                    Component evaporationStatus;
-                    if (thirstData.willEvaporateSweat(player)){
-                        evaporationStatus = Component.literal((int)((float)sweatEvaporationTicks/20.0f) + "s/" + (int)((float)defaultSweatEvaporationTicks/20.0f) + "s" + " (" + progress + "%)").withStyle(ChatFormatting.YELLOW);
-                    }else{
-                        evaporationStatus = Component.literal("NOT EVAPORATING").withStyle(ChatFormatting.GREEN);
-                    }
-                    GuiUtils.drawCenteredScaledString(guiGraphics, parent.font, Component.literal("Sweat Evaporation:").withStyle(ChatFormatting.BLACK), middleX, this.topPos + 158,0.9f, 0x000000);
-                    GuiUtils.drawCenteredScaledString(guiGraphics, parent.font, evaporationStatus, middleX, this.topPos + 158 + parent.font.lineHeight, 0.9f, 0x000000);
-
-
-                }
-            });
+        if (isArmorOpen) {
+            armorPanel.onOpen();
+        }else{
+            armorPanel.onClose();
         }
     }
 }

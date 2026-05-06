@@ -19,6 +19,9 @@ import java.util.List;
 
 public class SpiceMelange extends Item {
 
+    public static final int DAYS_TO_OXIDIZE = 1;
+    public static final int TICKS_TO_OXIDIZE = DAYS_TO_OXIDIZE * 24000;
+
     public SpiceMelange(Properties properties) {
         super(properties);
     }
@@ -94,15 +97,14 @@ public class SpiceMelange extends Item {
             return 0;
         }
         if (level == null || !hasNBT(stack)){
-            return DunedConfig.SPICE_OXIDATION_DAYS.get() * 24000; // For inventory display default
+            return TICKS_TO_OXIDIZE; // For inventory display default
         }
 
         long creationDayTicks = stack.getTag().getLong("creationDay") * 24000L; // In ticks
         long currentDayTicks = level.getDayTime();
         long ageTicks = currentDayTicks - creationDayTicks;
-        long maxAgeTicks = DunedConfig.SPICE_OXIDATION_DAYS.get() * 24000L;
 
-        return Math.max(0, maxAgeTicks - ageTicks);
+        return Math.max(0, TICKS_TO_OXIDIZE - ageTicks);
     }
 
     public static boolean isOxidized(ItemStack stack){

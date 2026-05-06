@@ -3,7 +3,6 @@ package com.antonyza.duned.datagen;
 import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.block.ModBlocks;
 import com.antonyza.duned.item.ModItems;
-import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -11,7 +10,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraftforge.client.model.generators.ItemModelBuilder;
 import net.minecraftforge.client.model.generators.ItemModelProvider;
 import net.minecraftforge.client.model.generators.ModelFile;
-import net.minecraftforge.client.model.generators.loaders.CompositeModelBuilder;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.registries.RegistryObject;
 
@@ -59,6 +57,8 @@ public class ModItemModelProvider extends ItemModelProvider {
 
 
         simpleBlockItem(ModBlocks.STILLSUIT_UPGRADER);
+        simpleBlockItem(ModBlocks.SPICE_SAND_OXIDIZED);
+        simpleBlockItem(ModBlocks.SPICE_SAND_FRESH);
 
 
         // 2 LAYER TEXTURE ITEMS

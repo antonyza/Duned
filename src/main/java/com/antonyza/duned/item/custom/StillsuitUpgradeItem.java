@@ -63,8 +63,12 @@ public class StillsuitUpgradeItem extends Item {
         this.tier = tier;
     }
 
-    public static boolean isUpgradeItem(ItemStack stack){
+    public static boolean isUpgradeItem(@NotNull ItemStack stack){
         return !stack.isEmpty() && stack.getItem() instanceof StillsuitUpgradeItem upgradeItem && upgradeItem.type != Type.TEMPLATE;
+    }
+
+    public boolean isBetterThan(@NotNull Tier otherTier){
+        return this.tier.ordinal() > otherTier.ordinal();
     }
 
 

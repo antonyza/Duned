@@ -1,8 +1,7 @@
-package com.antonyza.duned.client.screen;
+package com.antonyza.duned.client.screen.StillsuitDiagnostic;
 
 import com.antonyza.duned.config.DunedClientConfig;
 import com.antonyza.duned.stillsuit.StillsuitPlayer;
-import com.antonyza.duned.util.StillsuitUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ImageButton;
@@ -12,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
 
-import static com.antonyza.duned.client.screen.StillsuitDiagnosticScreen.Sprite.MAIN_BUTTON;
+import static com.antonyza.duned.client.screen.StillsuitDiagnostic.StillsuitDiagnosticScreen.Sprite.MAIN_BUTTON;
 
 
 public class StillsuitDiagnosticButton extends ImageButton {

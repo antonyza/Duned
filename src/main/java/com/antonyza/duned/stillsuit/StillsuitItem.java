@@ -17,7 +17,6 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class StillsuitItem {
     public static final StillsuitItem EMPTY = new StillsuitItem(ItemStack.EMPTY);
@@ -84,50 +83,55 @@ public class StillsuitItem {
 
 
 
-    @Nullable
+    @Nullable // null if EMPTY (stillsuit)
     public CompoundTag getStillsuitUpgradesTag(){ // FOR GETTERS
         CompoundTag stillsuitTag = getStillsuitTag();
-        return hasStillsuitUpgradesTag() ? Objects.requireNonNull(getStillsuitTag()).getCompound(STILLSUIT_UPGRADES_NBT) : null;
+        if (stillsuitTag != null && stillsuitTag.contains(STILLSUIT_UPGRADES_NBT)) {
+            return stillsuitTag.getCompound(STILLSUIT_UPGRADES_NBT);
+        }
+        return null;
     }
 
     @Nullable // null if EMPTY
     private CompoundTag getOrCreateStillsuitUpgradesTag(){
         if (!isStillsuit()) return null;
-        if (hasStillsuitUpgradesTag()) return getStillsuitUpgradesTag();
 
+        // try to get upgrades tag
+        CompoundTag upgradesTag = getStillsuitUpgradesTag();
+        if (upgradesTag != null) return upgradesTag;
+
+        // not found so create it
         CompoundTag stillsuitTag = getOrCreateStillsuitTag(); // create incase of a Stillsuit Armor Item (which doesnt have nbt)
-        CompoundTag upgradesTag = new CompoundTag();
+        upgradesTag = new CompoundTag();
         stillsuitTag.put(STILLSUIT_UPGRADES_NBT, upgradesTag);
         return upgradesTag;
-    }
-
-    public boolean hasStillsuitUpgradesTag(){
-        CompoundTag stillsuitTag = getStillsuitTag();
-        return stillsuitTag != null && stillsuitTag.contains(STILLSUIT_UPGRADES_NBT);
     }
 
 
 
 
     @Nullable
-    public CompoundTag getStillsuitAttachmentsTag(){ // FOR GETTERS
-        return hasStillsuitAttachmentsTag() ? Objects.requireNonNull(getStillsuitTag()).getCompound(STILLSUIT_ATTACHMENTS_NBT) : null;
+    public CompoundTag getStillsuitAttachmentsTag(){
+        CompoundTag stillsuitTag = getStillsuitTag();
+        if (stillsuitTag != null && stillsuitTag.contains(STILLSUIT_ATTACHMENTS_NBT)) {
+            return stillsuitTag.getCompound(STILLSUIT_ATTACHMENTS_NBT);
+        }
+        return null;
     }
 
     @Nullable // null if stillsuit tag doesnt exist
     private CompoundTag getOrCreateStillsuitAttachmentsTag(){
         if (!isStillsuit()) return null;
-        if (hasStillsuitAttachmentsTag()) return getStillsuitAttachmentsTag();
 
+        // try to get attachments tag
+        CompoundTag attachmentsTag = getStillsuitAttachmentsTag();
+        if (attachmentsTag != null) return attachmentsTag;
+
+        // not found so create it
         CompoundTag stillsuitTag = getOrCreateStillsuitTag(); // create incase of a Stillsuit Armor Item (which doesnt have nbt)
-        CompoundTag attachmentsTag = new CompoundTag();
+        attachmentsTag = new CompoundTag();
         stillsuitTag.put(STILLSUIT_ATTACHMENTS_NBT, attachmentsTag);
         return attachmentsTag;
-    }
-
-    public boolean hasStillsuitAttachmentsTag(){
-        CompoundTag stillsuitTag = getStillsuitTag();
-        return stillsuitTag != null && stillsuitTag.contains(STILLSUIT_ATTACHMENTS_NBT);
     }
 
 
@@ -295,21 +299,22 @@ public class StillsuitItem {
 
     // STILLSUIT UPGRADES
 
-    public boolean canUpgradeWith(ItemStack upgrade){
-        if (!isStillsuit() || !StillsuitUpgradeItem.isUpgradeItem(upgrade)){
+    public boolean hasUpgradeType(StillsuitUpgradeItem.Type type){
+        if (type == StillsuitUpgradeItem.Type.TEMPLATE) return false;
+
+        CompoundTag upgradesTag = getStillsuitUpgradesTag();
+        return upgradesTag != null && upgradesTag.contains(type.nbtKey);
+    }
+
+    public boolean canUpgradeWith(ItemStack upgradeStack) {
+        if (!isStillsuit() || !StillsuitUpgradeItem.isUpgradeItem(upgradeStack)) {
             return false;
         }
 
-        // Do not downgrade
-        CompoundTag upgradesTag = getStillsuitUpgradesTag();
-        if (upgradesTag != null) {
-            StillsuitUpgradeItem upgradeItem = (StillsuitUpgradeItem) upgrade.getItem();
-            if (upgradesTag.contains(upgradeItem.type.nbtKey)) {
-                int currentTier = upgradesTag.getInt(upgradeItem.type.nbtKey);
-                return upgradeItem.tier.ordinal() > currentTier;
-            }
-        }
-        return true; // doesnt have any upgrades if null or doesnt contain specific nbt key
+        StillsuitUpgradeItem newUpgrade = (StillsuitUpgradeItem) upgradeStack.getItem();
+        StillsuitUpgradeItem.Tier currentTier = getUpgradeTier(newUpgrade.type);
+
+        return newUpgrade.isBetterThan(currentTier);
     }
 
     public void setUpgrade(ItemStack upgrade){
@@ -324,45 +329,65 @@ public class StillsuitItem {
 
 
     public void removeUpgrade(StillsuitUpgradeItem.Type type){
-        if (!isStillsuit()) return;
+        if (!hasUpgradeType(type)) return;
 
         CompoundTag upgradesTag = getStillsuitUpgradesTag();
-        if (upgradesTag != null && upgradesTag.contains(type.nbtKey)){
-            upgradesTag.remove(type.nbtKey);
-            if (upgradesTag.isEmpty()){
-                CompoundTag stillsuitTag = getStillsuitTag();
-                if (stillsuitTag != null){
-                    stillsuitTag.remove(STILLSUIT_UPGRADES_NBT);
-                }
+        upgradesTag.remove(type.nbtKey);
+        if (upgradesTag.isEmpty()){
+            CompoundTag stillsuitTag = getStillsuitTag();
+            if (stillsuitTag != null){
+                stillsuitTag.remove(STILLSUIT_UPGRADES_NBT);
             }
+        }
 
-            if (type == StillsuitUpgradeItem.Type.WATER_CAPACITY){
-                refreshWaterStored(); // clamp water stored if capacity changed
-            }
+        if (type == StillsuitUpgradeItem.Type.WATER_CAPACITY){
+            refreshWaterStored(); // clamp water stored if capacity changed
         }
     }
 
 
     public StillsuitUpgradeItem.Tier getUpgradeTier(StillsuitUpgradeItem.Type type){
-        if (!isStillsuit()) return StillsuitUpgradeItem.Tier.NONE;
+        if (!hasUpgradeType(type)) return StillsuitUpgradeItem.Tier.NONE;
 
-        CompoundTag upgradesTag = getStillsuitUpgradesTag();
-        if (upgradesTag != null && upgradesTag.contains(type.nbtKey)) {
-            int tierOrdinal = upgradesTag.getInt(type.nbtKey);
-            if (tierOrdinal >= 0 && tierOrdinal < StillsuitUpgradeItem.Tier.values().length) {
-                return StillsuitUpgradeItem.Tier.values()[tierOrdinal];
-            }
+        int tierOrdinal = getStillsuitUpgradesTag().getInt(type.nbtKey);
+        StillsuitUpgradeItem.Tier[] tiers = StillsuitUpgradeItem.Tier.values();
+        if (tierOrdinal >= 0 && tierOrdinal < tiers.length) {
+            return tiers[tierOrdinal];
         }
+
         return StillsuitUpgradeItem.Tier.NONE;
     }
 
     public int getUpgradeValue(StillsuitUpgradeItem.Type type){
-        if (!isStillsuit()) return 0;
         return StillsuitUtils.getUpgradeValue(type, getUpgradeTier(type));
     }
 
 
+    public int getUpgradesCount(){
+        CompoundTag upgradesTag = getStillsuitUpgradesTag();
+        return upgradesTag != null ? upgradesTag.getAllKeys().size() : 0;
+    }
+    public List<StillsuitUpgradeItem> getAppliedUpgrades(){
+        return getAppliedUpgradeStacks().stream()
+                .map(stack -> (StillsuitUpgradeItem) stack.getItem())
+                .toList();
+    }
+    public List<ItemStack> getAppliedUpgradeStacks(){
+        List<ItemStack> stacks = new ArrayList<>();
+        if (getUpgradesCount() == 0) return stacks;
 
+        for (StillsuitUpgradeItem.Type type : StillsuitUpgradeItem.Type.values()) {
+            if (hasUpgradeType(type)) {
+                StillsuitUpgradeItem.Tier tier = getUpgradeTier(type);
+                ItemStack upgradeStack = StillsuitUtils.createUpgradeStack(type, tier);
+
+                if (!upgradeStack.isEmpty() && upgradeStack.getItem() instanceof StillsuitUpgradeItem) {
+                    stacks.add(upgradeStack);
+                }
+            }
+        }
+        return stacks;
+    }
 
 
 
@@ -456,21 +481,4 @@ public class StillsuitItem {
         return attachments;
     }
 
-
-
-    // returns all (applicable) attachments for the stillsuit, equipped or non-equipped
-    public List<StillsuitAttachmentItem.Attachment> getAllAttachments(){
-        List<StillsuitAttachmentItem.Attachment> attachments = new ArrayList<>();
-        if (!isStillsuit()) return attachments;
-
-        stack.getEquipmentSlot();
-        EquipmentSlot stillsuitSlot = LivingEntity.getEquipmentSlotForItem(stack);
-        for (StillsuitAttachmentItem.Attachment attachment : StillsuitAttachmentItem.Attachment.values()) {
-            if (attachment.getSlot() == stillsuitSlot){
-                attachments.add(attachment);
-            }
-        }
-
-        return attachments;
-    }
 }

@@ -32,6 +32,11 @@ public class LimpingEffect extends MobEffect {
             MobEffectInstance activeEffect = entity.getEffect(this);
             if (activeEffect == null) return;
 
+            // disable sprinting
+            entity.setSprinting(false);
+
+            // prevent jumping in stillsuit forge events
+
 
             // LIMPING PHASES (slowness)
             int ticksLeft = activeEffect.getDuration();
@@ -71,8 +76,9 @@ public class LimpingEffect extends MobEffect {
     @Override
     public void removeAttributeModifiers(LivingEntity entity, @NotNull AttributeMap attributeMap, int amplifier) {
         AttributeInstance speedAttr = entity.getAttribute(Attributes.MOVEMENT_SPEED);
-
         if (speedAttr != null) speedAttr.removeModifier(LIMPING_SPEED_MODIFIER_UUID);
+
+        entity.setSprinting(true);
 
         super.removeAttributeModifiers(entity, attributeMap, amplifier);
     }

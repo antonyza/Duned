@@ -27,6 +27,10 @@ public class ModBlockTagProvider extends BlockTagsProvider {
                 .add(ModBlocks.SPICY_CAMPFIRE.get())
                 .add(ModBlocks.CAMPFIRE_POT.get());
 
+        this.tag(BlockTags.MINEABLE_WITH_SHOVEL)
+                .add(ModBlocks.SPICE_SAND_OXIDIZED.get())
+                .add(ModBlocks.SPICE_SAND_FRESH.get());
+
         this.tag(BlockTags.CAMPFIRES)
                 .add(ModBlocks.SPICY_CAMPFIRE.get());
 

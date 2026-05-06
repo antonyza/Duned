@@ -8,6 +8,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 public class StillsuitPlayer {
     public final Player player;
 
@@ -24,26 +28,46 @@ public class StillsuitPlayer {
 
 
     // COUNT ARMOR
-    public boolean isWearingAnyStillsuitArmor(){
-        for (ItemStack stack : player.getArmorSlots()){
+
+    private static final EquipmentSlot[] TOP_DOWN_ORDER = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+    private static final EquipmentSlot[] BOTTOM_UP_ORDER = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
+    // iterating gives boots - > helmet
+    public @NotNull List<StillsuitItem> getEquippedStillsuitArmor(){
+        List<StillsuitItem> stillsuits = new ArrayList<>(4);
+
+        for (EquipmentSlot slot : TOP_DOWN_ORDER) {
+            ItemStack stack = player.getItemBySlot(slot);
             if (StillsuitItem.isStillsuit(stack)){
-                return true;
+                stillsuits.add(StillsuitItem.of(stack));
             }
         }
-        return false;
+
+        return stillsuits;
+    }
+
+    // iterating gives helmet -> boots
+    public @NotNull List<StillsuitItem> getEquippedStillsuitArmorReverse(){
+        List<StillsuitItem> stillsuits = new ArrayList<>(4);
+
+        for (EquipmentSlot slot : BOTTOM_UP_ORDER) {
+            ItemStack stack = player.getItemBySlot(slot);
+            if (StillsuitItem.isStillsuit(stack)){
+                stillsuits.add(StillsuitItem.of(stack));
+            }
+        }
+
+        return stillsuits;
+    }
+
+    public boolean isWearingAnyStillsuitArmor(){
+        return !getEquippedStillsuitArmor().isEmpty();
     }
 
     public int countEquippedStillSuitArmor(){
-        int count = 0;
-        for (ItemStack stack : player.getArmorSlots()){
-            if (StillsuitItem.isStillsuit(stack)){
-                count++;
-            }
-        }
-        return count;
+        return getEquippedStillsuitArmor().size();
     }
     public boolean isWearingAllStillsuitArmor(){
-        return countEquippedStillSuitArmor() == 4;
+        return getEquippedStillsuitArmor().size() == 4;
     }
 
 
@@ -60,10 +84,7 @@ public class StillsuitPlayer {
         int waterStored = 0;
         int bonusQuenchPercentage = 0;
 
-        for (ItemStack stack : player.getArmorSlots()){
-            StillsuitItem stillsuit = StillsuitItem.of(stack);
-
-            // all below return 0 if not a stillsuit
+        for (StillsuitItem stillsuit : getEquippedStillsuitArmor()){
             retentionPercentage += stillsuit.getRetentionPercentage();
             timeReduction += stillsuit.getTimeReduction();
             capacity += stillsuit.getCapacity();
@@ -81,44 +102,43 @@ public class StillsuitPlayer {
         return new Stats(retentionPercentage, timeReduction, capacity, waterStored, bonusQuenchPercentage);
     }
 
-    public int getTotalRetentionPercentage(){
+    public int getTotalRetentionPercentage() {
         int total = 0;
-        for (ItemStack stack : player.getArmorSlots()){
-            total += StillsuitItem.of(stack).getRetentionPercentage();
+        for (StillsuitItem stillsuit : getEquippedStillsuitArmor()) {
+            total += stillsuit.getRetentionPercentage();
         }
         return GeneralUtils.clamp(0, total, 100);
     }
 
     public int getTotalTimeReduction(){
         int total = 0;
-        for (ItemStack stack : player.getArmorSlots()){
-            total += StillsuitItem.of(stack).getTimeReduction();
+        for (StillsuitItem stillsuit : getEquippedStillsuitArmor()){
+            total += stillsuit.getTimeReduction();
         }
-
         int sweatProcessTime = DunedConfig.SWEAT_PROCESS_TIME.get();
         return GeneralUtils.clamp(0, total, sweatProcessTime);
     }
 
-    public int getTotalCapacity(){
+    public int getTotalCapacity() {
         int total = 0;
-        for (ItemStack stack : player.getArmorSlots()){
-            total += StillsuitItem.of(stack).getCapacity();
+        for (StillsuitItem stillsuit : getEquippedStillsuitArmor()) {
+            total += stillsuit.getCapacity();
         }
         return Math.max(0, total);
     }
 
     public int getTotalBonusQuenchPercentage(){
         int total = 0;
-        for (ItemStack stack : player.getArmorSlots()){
-            total += StillsuitItem.of(stack).getBonusQuenchPercentage();
+        for (StillsuitItem stillsuit : getEquippedStillsuitArmor()){
+            total += stillsuit.getBonusQuenchPercentage();
         }
         return GeneralUtils.clamp(0, total, 100);
     }
 
     public int getTotalWaterStored(){
         int total = 0;
-        for (ItemStack stack : player.getArmorSlots()){
-            total += StillsuitItem.of(stack).getWaterStored();
+        for (StillsuitItem stillsuit : getEquippedStillsuitArmor()){
+            total += stillsuit.getWaterStored();
         }
         return GeneralUtils.clamp(0, total, getTotalCapacity());
     }
@@ -127,13 +147,12 @@ public class StillsuitPlayer {
     // Adds the amount of water given from bottom to top (boots -> legs -> chest -> helm).
     // Returns the actual positive amount of water added
     // amount should be positive
-    private static final EquipmentSlot[] FILL_ORDER = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
     public int addStillsuitWater(int amount){
         if (amount <= 0) return 0;
 
         int remaining = amount;
-        for (EquipmentSlot slot : FILL_ORDER){
-            remaining = StillsuitItem.of(player.getItemBySlot(slot)).addWater(remaining);
+        for (StillsuitItem stillsuit : getEquippedStillsuitArmorReverse()){
+            remaining = stillsuit.addWater(remaining);
             if (remaining == 0) break;
         }
 
@@ -144,14 +163,13 @@ public class StillsuitPlayer {
     // Difference here is order: helm -> chest -> legs -> boots
     // amount should be positive
     // Returns absolute (positive) value of water removed.
-    private static final EquipmentSlot[] DRAIN_ORDER = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     public int removeStillsuitWater(int amount){
         if (amount <= 0) return 0;
         amount = -amount;
 
         int remaining = amount;
-        for (EquipmentSlot slot : DRAIN_ORDER){
-            remaining = StillsuitItem.of(player.getItemBySlot(slot)).addWater(remaining);
+        for (StillsuitItem stillsuit : getEquippedStillsuitArmor()){
+            remaining = stillsuit.addWater(remaining);
             if (remaining == 0) break;
         }
 
@@ -174,9 +192,7 @@ public class StillsuitPlayer {
     }
 
     public void clearAllWaterStored(){
-        for (ItemStack stack : player.getArmorSlots()){
-            StillsuitItem.of(stack).setWaterStored(0);
-        }
+        getEquippedStillsuitArmor().forEach(stillsuit -> stillsuit.setWaterStored(0));
     }
 
     public boolean isWaterTankFull(){

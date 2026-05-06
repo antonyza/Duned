@@ -2,6 +2,7 @@ package com.antonyza.duned.datagen;
 
 import com.antonyza.duned.block.CampfirePotBlock;
 import com.antonyza.duned.block.ModBlocks;
+import com.antonyza.duned.item.ModItems;
 import net.minecraft.advancements.critereon.EnchantmentPredicate;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.advancements.critereon.MinMaxBounds;
@@ -44,6 +45,9 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
 
     @Override
     protected void generate(){
+        this.add(ModBlocks.SPICE_SAND_OXIDIZED.get(), block -> createOreDrop(ModBlocks.SPICE_SAND_OXIDIZED.get(), ModItems.SPICE_MELANGE_OXIDIZED.get()));
+        this.add(ModBlocks.SPICE_SAND_FRESH.get(), block -> createOreDrop(ModBlocks.SPICE_SAND_FRESH.get(), ModItems.SPICE_MELANGE_FRESH.get()));
+
         this.add(ModBlocks.BOILING_POT.get(), noDrop());
         this.add(ModBlocks.SPICY_CAMPFIRE.get(), block ->
                 createSilkTouchDispatchTable(block,

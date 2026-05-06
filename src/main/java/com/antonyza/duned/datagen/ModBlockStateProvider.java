@@ -22,6 +22,10 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
     @Override
     protected void registerStatesAndModels() {
+        // simple blocks
+        simpleBlock(ModBlocks.SPICE_SAND_OXIDIZED.get());
+        simpleBlock(ModBlocks.SPICE_SAND_FRESH.get());
+
         // SPICY CAMPFIRE
         ResourceLocation spicyLog = modLoc("block/spicy_campfire_log");
         ResourceLocation spicyLogLit = modLoc("block/spicy_campfire_log_lit");
