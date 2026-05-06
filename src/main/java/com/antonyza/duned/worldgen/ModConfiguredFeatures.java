@@ -39,7 +39,7 @@ public class ModConfiguredFeatures {
 
         register(context, SPICE_SAND_OXIDIZED_SMALL_KEY, Feature.ORE, new OreConfiguration(oxidizedTargets, 24));
         register(context, SPICE_SAND_OXIDIZED_LARGE_KEY, Feature.ORE, new OreConfiguration(oxidizedTargets, 64));
-        register(context, SPICE_SAND_FRESH_KEY, Feature.ORE, new OreConfiguration(freshTargets, 16));
+        register(context, SPICE_SAND_FRESH_KEY, Feature.ORE, new OreConfiguration(freshTargets, 12));
     }
 
 

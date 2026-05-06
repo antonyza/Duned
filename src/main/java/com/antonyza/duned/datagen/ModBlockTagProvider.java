@@ -4,6 +4,7 @@ import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.block.ModBlocks;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.common.data.BlockTagsProvider;
@@ -21,7 +22,8 @@ public class ModBlockTagProvider extends BlockTagsProvider {
     @Override
     protected void addTags(HolderLookup.@NotNull Provider provider) {
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
-                .add(ModBlocks.BOILING_POT.get());
+                .add(ModBlocks.BOILING_POT.get())
+                .add(ModBlocks.STILLSUIT_UPGRADER.get());
 
         this.tag(BlockTags.MINEABLE_WITH_AXE)
                 .add(ModBlocks.SPICY_CAMPFIRE.get())
@@ -34,6 +36,16 @@ public class ModBlockTagProvider extends BlockTagsProvider {
         this.tag(BlockTags.CAMPFIRES)
                 .add(ModBlocks.SPICY_CAMPFIRE.get());
 
+        var oresTag = BlockTags.create(ResourceLocation.fromNamespaceAndPath("forge", "ores"));
+        var oreRatesSingularTag = BlockTags.create(ResourceLocation.fromNamespaceAndPath("forge", "ore_rates/singular"));
+        var spiceOresTag = BlockTags.create(ResourceLocation.fromNamespaceAndPath("forge", "ores/spice"));
+        this.tag(oresTag)
+                .addTag(spiceOresTag);
+        this.tag(oreRatesSingularTag)
+                .addTag(spiceOresTag);
+        this.tag(spiceOresTag)
+                .add(ModBlocks.SPICE_SAND_FRESH.get())
+                .add(ModBlocks.SPICE_SAND_OXIDIZED.get());
 
 
         this.tag(ModTags.Blocks.ALL_SAND_BLOCKS).addTag(BlockTags.SAND);
@@ -63,8 +75,12 @@ public class ModBlockTagProvider extends BlockTagsProvider {
                         Blocks.SMOOTH_RED_SANDSTONE_SLAB,
 
                         Blocks.SANDSTONE_WALL,
-                        Blocks.RED_SANDSTONE_WALL
+                        Blocks.RED_SANDSTONE_WALL,
+
+                        ModBlocks.SPICE_SAND_FRESH.get(),
+                        ModBlocks.SPICE_SAND_OXIDIZED.get()
                 );
+
         this.tag(ModTags.Blocks.CRAMPON_CLIMBABLE).addTag(ModTags.Blocks.ALL_SAND_BLOCKS);
     }
 }

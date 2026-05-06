@@ -57,12 +57,12 @@ public class SpiceBlock extends FallingBlock {
         return isFresh();
     }
 
+    // oxidize fresh spice sand slowly when exposed to air
     @Override
     @SuppressWarnings("deprecation")
     public void randomTick(@NotNull BlockState state, @NotNull ServerLevel level, @NotNull BlockPos pos, @NotNull RandomSource random) {
         super.randomTick(state, level, pos, random);
 
-        // oxidize a fresh spice sand roughly in a day when exposed to air
         if (isFresh() && isExposedToAir(level, pos)) {
             if (random.nextInt(18) == 0) {
                 level.setBlock(pos, ModBlocks.SPICE_SAND_OXIDIZED.get().defaultBlockState(), 3);

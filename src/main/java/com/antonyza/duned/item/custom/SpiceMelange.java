@@ -7,6 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -35,17 +36,34 @@ public class SpiceMelange extends Item {
     @Override
     public void inventoryTick(@NotNull ItemStack stack, Level level, @NotNull Entity entity, int slotId, boolean isSelected){
         if (level.isClientSide) return;
-        if (!shouldOxidize(stack, entity)) { // Remove if a creative player has it
+
+        // spice may not tick for creative players if true in config
+        if (!shouldOxidize(stack, entity)) {
             removeFreshSpiceTag(stack);
             return;
         }
-        initFreshSpiceTag(stack, level); // Re-init if gamemode is now survival
 
+        // reinit if survival or if tag missing
+        if (!hasNBT(stack) && !isOxidized(stack)){
+            initFreshSpiceTag(stack, level);
+        }
+
+        // oxidize
         if (!isOxidized(stack)){
             if (getTicksToOxidation(stack, level) <= 0){
                 oxidize(stack, entity, slotId);
             }
         }
+    }
+
+    // add tag when item entity spawns from mining
+    @Override
+    public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {
+        Level level = entity.level();
+        if (!level.isClientSide && !isOxidized(stack) && !hasNBT(stack)) {
+            initFreshSpiceTag(stack, level);
+        }
+        return super.onEntityItemUpdate(stack, entity);
     }
 
     @Override
@@ -66,9 +84,6 @@ public class SpiceMelange extends Item {
         tooltipComponents.add(Component.translatable("item.duned.spice_melange.tooltip")
                 .append(time)
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
-
-        // Mod name not displaying for some reason when in creative inventory with nbt
-        // That tooltip is in client events
     }
 
 
@@ -118,7 +133,7 @@ public class SpiceMelange extends Item {
 
 
     private void initFreshSpiceTag(ItemStack stack, Level level){
-        if (isOxidized(stack) || hasNBT(stack)) return;
+        if (isOxidized(stack)) return;
 
         CompoundTag tag = stack.getOrCreateTag();
         tag.putLong("creationDay", getCurrentDay(level));
