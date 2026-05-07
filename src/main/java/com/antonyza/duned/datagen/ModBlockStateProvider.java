@@ -26,21 +26,23 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
         // SPICE SAND
         BlockModelBuilder oxidizedModel = models().withExistingParent("spice_sand_oxidized", modLoc("block/spice_sand"))
-                .texture("sand", modLoc("block/spice_sand_oxidized"));
+                .texture("sand", modLoc("block/spice_sand_oxidized"))
+                .texture("overlay", modLoc("block/spice_sand_oxidized_overlay"));
         simpleBlock(ModBlocks.SPICE_SAND_OXIDIZED.get(), oxidizedModel);
 
-        simpleBlock(ModBlocks.WAXED_SPICE_SAND_OXIDIZED.get());
-
-//        BlockModelBuilder waxedOxidizedModel = models().withExistingParent("waxed_spice_sand_oxidized", modLoc("block/spice_sand"))
-//                .texture("sand", modLoc("block/spice_sand_oxidized"));
-//        simpleBlock(ModBlocks.WAXED_SPICE_SAND_OXIDIZED.get(), waxedOxidizedModel);
+        BlockModelBuilder waxedOxidizedModel = models().withExistingParent("waxed_spice_sand_oxidized", modLoc("block/spice_sand"))
+                .texture("sand", modLoc("block/spice_sand_oxidized"))
+                .texture("overlay", modLoc("block/spice_sand_oxidized_overlay"));
+        simpleBlock(ModBlocks.WAXED_SPICE_SAND_OXIDIZED.get(), waxedOxidizedModel);
 
         BlockModelBuilder freshModel = models().withExistingParent("spice_sand_fresh", modLoc("block/spice_sand"))
-                .texture("sand", modLoc("block/spice_sand_fresh"));
+                .texture("sand", modLoc("block/spice_sand_fresh"))
+                .texture("overlay", modLoc("block/spice_sand_fresh_overlay"));
         simpleBlock(ModBlocks.SPICE_SAND_FRESH.get(), freshModel);
 
         BlockModelBuilder waxedFreshModel = models().withExistingParent("waxed_spice_sand_fresh", modLoc("block/spice_sand"))
-                .texture("sand", modLoc("block/spice_sand_fresh"));
+                .texture("sand", modLoc("block/spice_sand_fresh"))
+                .texture("overlay", modLoc("block/spice_sand_fresh_overlay"));
         simpleBlock(ModBlocks.WAXED_SPICE_SAND_FRESH.get(), waxedFreshModel);
 
 

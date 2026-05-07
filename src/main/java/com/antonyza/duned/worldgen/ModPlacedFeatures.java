@@ -33,7 +33,7 @@ public class ModPlacedFeatures {
 
         register(context, SPICE_SAND_OXIDIZED_LARGE_PLACED,
                 configuredFeatures.getOrThrow(ModConfiguredFeatures.SPICE_SAND_OXIDIZED_LARGE_KEY),
-                ModOrePlacement.rareOrePlacement(50, PlacementUtils.HEIGHTMAP_WORLD_SURFACE) // 1 in 50 chunks
+                ModOrePlacement.rareOrePlacement(60, PlacementUtils.HEIGHTMAP_WORLD_SURFACE) // 1 in 60 chunks
         );
 
 
