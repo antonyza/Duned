@@ -23,8 +23,26 @@ public class ModBlockStateProvider extends BlockStateProvider {
     @Override
     protected void registerStatesAndModels() {
         // simple blocks
-        simpleBlock(ModBlocks.SPICE_SAND_OXIDIZED.get());
-        simpleBlock(ModBlocks.SPICE_SAND_FRESH.get());
+
+        // SPICE SAND
+        BlockModelBuilder oxidizedModel = models().withExistingParent("spice_sand_oxidized", modLoc("block/spice_sand"))
+                .texture("sand", modLoc("block/spice_sand_oxidized"));
+        simpleBlock(ModBlocks.SPICE_SAND_OXIDIZED.get(), oxidizedModel);
+
+        simpleBlock(ModBlocks.WAXED_SPICE_SAND_OXIDIZED.get());
+
+//        BlockModelBuilder waxedOxidizedModel = models().withExistingParent("waxed_spice_sand_oxidized", modLoc("block/spice_sand"))
+//                .texture("sand", modLoc("block/spice_sand_oxidized"));
+//        simpleBlock(ModBlocks.WAXED_SPICE_SAND_OXIDIZED.get(), waxedOxidizedModel);
+
+        BlockModelBuilder freshModel = models().withExistingParent("spice_sand_fresh", modLoc("block/spice_sand"))
+                .texture("sand", modLoc("block/spice_sand_fresh"));
+        simpleBlock(ModBlocks.SPICE_SAND_FRESH.get(), freshModel);
+
+        BlockModelBuilder waxedFreshModel = models().withExistingParent("waxed_spice_sand_fresh", modLoc("block/spice_sand"))
+                .texture("sand", modLoc("block/spice_sand_fresh"));
+        simpleBlock(ModBlocks.WAXED_SPICE_SAND_FRESH.get(), waxedFreshModel);
+
 
         // SPICY CAMPFIRE
         ResourceLocation spicyLog = modLoc("block/spicy_campfire_log");

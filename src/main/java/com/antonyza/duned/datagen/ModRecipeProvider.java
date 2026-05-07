@@ -1,15 +1,15 @@
 package com.antonyza.duned.datagen;
 
 import com.antonyza.duned.DunedMod;
+import com.antonyza.duned.block.ModBlocks;
 import com.antonyza.duned.item.ModItems;
 import com.antonyza.duned.recipe.ModRecipes;
 import com.google.gson.JsonObject;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.recipes.FinishedRecipe;
-import net.minecraft.data.recipes.RecipeProvider;
-import net.minecraft.data.recipes.SpecialRecipeBuilder;
+import net.minecraft.data.recipes.*;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import org.jetbrains.annotations.NotNull;
@@ -25,20 +25,40 @@ public class ModRecipeProvider extends RecipeProvider {
     @Override
     protected void buildRecipes(@NotNull Consumer<FinishedRecipe> consumer){
 
+        // SPICE SAND -> WAXED SPICE SAND
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, ModBlocks.WAXED_SPICE_SAND_FRESH.get())
+                .requires(ModBlocks.SPICE_SAND_FRESH.get())
+                .requires(Items.HONEYCOMB)
+                .unlockedBy("has_honeycomb", has(Items.HONEYCOMB))
+                .unlockedBy("has_spice_sand_fresh", has(ModBlocks.SPICE_SAND_FRESH.get()))
+                .save(consumer, ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "waxed_spice_sand_fresh_from_honeycomb"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, ModBlocks.WAXED_SPICE_SAND_OXIDIZED.get())
+                .requires(ModBlocks.SPICE_SAND_OXIDIZED.get())
+                .requires(Items.HONEYCOMB)
+                .unlockedBy("has_honeycomb", has(Items.HONEYCOMB))
+                .unlockedBy("has_spice_sand_oxidized", has(ModBlocks.SPICE_SAND_OXIDIZED.get()))
+                .save(consumer, ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "waxed_spice_sand_oxidized_from_honeycomb"));
+
+
+
         // STILLSUIT UPGRADE
         consumer.accept(new FinishedRecipe() {
             @Override
             public void serializeRecipeData(@NotNull JsonObject json) {
+                // template
                 json.add("template", Ingredient.of(ModItems.STILLSUIT_SMITHING_TEMPLATE.get()).toJson());
 
+                // base
                 JsonObject baseObj = new JsonObject();
                 baseObj.addProperty("tag", "duned:can_become_stillsuit");
                 json.add("base", baseObj);
 
+                // addition
                 json.add("addition", Ingredient.of(ModItems.SPICE_MELANGE_FRESH.get()).toJson());
 
+                // result
                 JsonObject resultObj = new JsonObject();
-                resultObj.addProperty("item", "minecraft:egg"); // dummy item (look assemble())
+                resultObj.addProperty("item", "minecraft:barrier"); // dummy item (look assemble())
                 json.add("result", resultObj);
             }
 

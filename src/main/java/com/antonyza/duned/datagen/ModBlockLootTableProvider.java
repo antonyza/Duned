@@ -11,6 +11,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
@@ -19,6 +20,8 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.AlternativesEntry;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
+import net.minecraft.world.level.storage.loot.functions.ApplyExplosionDecay;
 import net.minecraft.world.level.storage.loot.functions.CopyNbtFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -45,8 +48,11 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
 
     @Override
     protected void generate(){
-        this.add(ModBlocks.SPICE_SAND_OXIDIZED.get(), block -> createOreDrop(ModBlocks.SPICE_SAND_OXIDIZED.get(), ModItems.SPICE_MELANGE_OXIDIZED.get()));
-        this.add(ModBlocks.SPICE_SAND_FRESH.get(), block -> createOreDrop(ModBlocks.SPICE_SAND_FRESH.get(), ModItems.SPICE_MELANGE_FRESH.get()));
+        this.add(ModBlocks.SPICE_SAND_OXIDIZED.get(), block -> createSpiceOreDrop(ModItems.SPICE_MELANGE_OXIDIZED.get()));
+        this.dropSelf(ModBlocks.WAXED_SPICE_SAND_OXIDIZED.get());
+
+        this.add(ModBlocks.SPICE_SAND_FRESH.get(), block -> createSpiceOreDrop(ModItems.SPICE_MELANGE_FRESH.get()));
+        this.dropSelf(ModBlocks.WAXED_SPICE_SAND_FRESH.get());
 
         this.add(ModBlocks.BOILING_POT.get(), noDrop());
         this.add(ModBlocks.SPICY_CAMPFIRE.get(), block ->
@@ -62,6 +68,20 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
     @Override
     protected @NotNull Iterable<Block> getKnownBlocks(){
         return ModBlocks.BLOCKS.getEntries().stream().map(RegistryObject::get)::iterator;
+    }
+
+
+
+
+
+    protected LootTable.Builder createSpiceOreDrop(Item item) {
+        return LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(item)
+                                .apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE))
+                                .apply(ApplyExplosionDecay.explosionDecay())
+                        ));
     }
 
     protected LootTable.Builder createCampfirePotTable(Block block){

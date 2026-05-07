@@ -26,10 +26,16 @@ public class ModBlocks {
             () -> new LiquidBlock(ModFluids.SWEAT_SOURCE, BlockBehaviour.Properties.copy(Blocks.WATER).noLootTable()));
 
     public static final RegistryObject<Block> SPICE_SAND_OXIDIZED = registerBlockAndItem("spice_sand_oxidized",
-            () -> new SpiceBlock(true, BlockBehaviour.Properties.copy(Blocks.SAND).mapColor(MapColor.COLOR_ORANGE)));
+            () -> new SpiceBlock(true, false, BlockBehaviour.Properties.copy(Blocks.SAND).mapColor(MapColor.COLOR_ORANGE)));
 
     public static final RegistryObject<Block> SPICE_SAND_FRESH = registerBlockAndItem("spice_sand_fresh",
-            () -> new SpiceBlock(false, BlockBehaviour.Properties.copy(Blocks.SAND).mapColor(MapColor.COLOR_PURPLE)));
+            () -> new SpiceBlock(false, false, BlockBehaviour.Properties.copy(Blocks.SAND).mapColor(MapColor.COLOR_PURPLE)));
+
+    public static final RegistryObject<Block> WAXED_SPICE_SAND_OXIDIZED = registerBlockAndItem("waxed_spice_sand_oxidized",
+            () -> new SpiceBlock(true, true, BlockBehaviour.Properties.copy(Blocks.SAND).mapColor(MapColor.COLOR_ORANGE)));
+
+    public static final RegistryObject<Block> WAXED_SPICE_SAND_FRESH = registerBlockAndItem("waxed_spice_sand_fresh",
+            () -> new SpiceBlock(false, true, BlockBehaviour.Properties.copy(Blocks.SAND).mapColor(MapColor.COLOR_PURPLE)));
 
 
     public static final RegistryObject<Block> SPICY_CAMPFIRE = registerBlockAndItem("spicy_campfire",

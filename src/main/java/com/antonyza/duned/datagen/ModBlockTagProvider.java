@@ -31,17 +31,22 @@ public class ModBlockTagProvider extends BlockTagsProvider {
 
         this.tag(BlockTags.MINEABLE_WITH_SHOVEL)
                 .add(ModBlocks.SPICE_SAND_OXIDIZED.get())
-                .add(ModBlocks.SPICE_SAND_FRESH.get());
+                .add(ModBlocks.WAXED_SPICE_SAND_OXIDIZED.get())
+                .add(ModBlocks.SPICE_SAND_FRESH.get())
+                .add(ModBlocks.WAXED_SPICE_SAND_FRESH.get());
 
         this.tag(BlockTags.CAMPFIRES)
                 .add(ModBlocks.SPICY_CAMPFIRE.get());
 
         var oresTag = BlockTags.create(ResourceLocation.fromNamespaceAndPath("forge", "ores"));
         var oreRatesSingularTag = BlockTags.create(ResourceLocation.fromNamespaceAndPath("forge", "ore_rates/singular"));
+        var oresInGroundTag = BlockTags.create(ResourceLocation.fromNamespaceAndPath("forge", "ores_in_ground/sand"));
         var spiceOresTag = BlockTags.create(ResourceLocation.fromNamespaceAndPath("forge", "ores/spice"));
         this.tag(oresTag)
                 .addTag(spiceOresTag);
         this.tag(oreRatesSingularTag)
+                .addTag(spiceOresTag);
+        this.tag(oresInGroundTag)
                 .addTag(spiceOresTag);
         this.tag(spiceOresTag)
                 .add(ModBlocks.SPICE_SAND_FRESH.get())
@@ -78,7 +83,9 @@ public class ModBlockTagProvider extends BlockTagsProvider {
                         Blocks.RED_SANDSTONE_WALL,
 
                         ModBlocks.SPICE_SAND_FRESH.get(),
-                        ModBlocks.SPICE_SAND_OXIDIZED.get()
+                        ModBlocks.WAXED_SPICE_SAND_FRESH.get(),
+                        ModBlocks.SPICE_SAND_OXIDIZED.get(),
+                        ModBlocks.WAXED_SPICE_SAND_OXIDIZED.get()
                 );
 
         this.tag(ModTags.Blocks.CRAMPON_CLIMBABLE).addTag(ModTags.Blocks.ALL_SAND_BLOCKS);

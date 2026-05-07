@@ -55,10 +55,12 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleItem(ModItems.STILLSUIT_ATTACHMENT_CRAMPONS);
         simpleItem(ModItems.STILLSUIT_ATTACHMENT_KINETIC_SOLES);
 
-
         simpleBlockItem(ModBlocks.STILLSUIT_UPGRADER);
+
         simpleBlockItem(ModBlocks.SPICE_SAND_OXIDIZED);
+        simpleBlockItem(ModBlocks.WAXED_SPICE_SAND_OXIDIZED);
         simpleBlockItem(ModBlocks.SPICE_SAND_FRESH);
+        simpleBlockItem(ModBlocks.WAXED_SPICE_SAND_FRESH);
 
 
         // 2 LAYER TEXTURE ITEMS

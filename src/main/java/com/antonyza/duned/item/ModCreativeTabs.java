@@ -21,8 +21,10 @@ public class ModCreativeTabs {
                     .displayItems((itemDisplayParameters, output) -> {
                         output.accept(ModItems.SPICE_MELANGE_FRESH.get());
                         output.accept(ModBlocks.SPICE_SAND_FRESH.get());
+                        output.accept(ModBlocks.WAXED_SPICE_SAND_FRESH.get());
                         output.accept(ModItems.SPICE_MELANGE_OXIDIZED.get());
                         output.accept(ModBlocks.SPICE_SAND_OXIDIZED.get());
+                        output.accept(ModBlocks.WAXED_SPICE_SAND_OXIDIZED.get());
                         output.accept(ModItems.SPICY_STEW_FRESH.get());
                         output.accept(ModItems.BOILED_WATER_BOTTLE.get());
                         output.accept(ModBlocks.SPICY_CAMPFIRE.get());
