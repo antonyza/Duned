@@ -1,13 +1,13 @@
 package com.antonyza.duned.block;
 
 import com.antonyza.duned.config.DunedClientConfig;
+import com.antonyza.duned.particle.ModParticles;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.ImmutableBiMap;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -19,6 +19,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FallingBlock;
@@ -31,7 +32,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-public class SpiceBlock extends FallingBlock {
+public class SpiceSandBlock extends FallingBlock {
 
     private final boolean isOxidized;
     private final boolean isWaxed;
@@ -46,7 +47,7 @@ public class SpiceBlock extends FallingBlock {
     private static final float freshParticlesChance = 0.10f;
     private static final float oxidizedParticlesChance = 0.05f;
 
-    public SpiceBlock(boolean isOxidized, boolean isWaxed, Properties properties) {
+    public SpiceSandBlock(boolean isOxidized, boolean isWaxed, Properties properties) {
         super(properties);
         this.isOxidized = isOxidized;
         this.isWaxed = isWaxed;
@@ -119,24 +120,32 @@ public class SpiceBlock extends FallingBlock {
     public void animateTick(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull RandomSource random) {
         super.animateTick(state, level, pos, random);
 
-        if (!DunedClientConfig.SHOW_SPICE_SAND_PARTICLES.get()) return;
+        boolean showParticles = isWaxed() ? DunedClientConfig.SHOW_SPICE_SAND_PARTICLES_WAXED.get() : DunedClientConfig.SHOW_SPICE_SAND_PARTICLES.get();
+        if (!showParticles) return;
+
+        if (!level.getBlockState(pos.above()).isAir()) return; // if the block directly above is solid, dont spawn particles
 
         float chance = random.nextFloat();
         if (isFresh() && chance < freshParticlesChance) {
             double x = pos.getX() + random.nextDouble();
-            double y = pos.getY() + 1.0D + (random.nextDouble() * 0.5D);
+            double y = pos.getY() + 1.01D;
             double z = pos.getZ() + random.nextDouble();
 
-            level.addParticle(ParticleTypes.PORTAL, x, y, z, 0.0D, 0.0D, 0.0D);
+            level.addParticle(ModParticles.FRESH_SPICE.get(), x, y, z, 0.0D, 0.005D, 0.0D);
         } else if (isOxidized() && chance < oxidizedParticlesChance) {
             double x = pos.getX() + random.nextDouble();
-            double y = pos.getY() + 1.0D + (random.nextDouble() * 0.5D);
+            double y = pos.getY() + 1.01D;
             double z = pos.getZ() + random.nextDouble();
 
-            level.addParticle(ParticleTypes.CRIMSON_SPORE, x, y, z, 0.0D, -0.5D, 0.0D);
+            level.addParticle(ModParticles.OXIDIZED_SPICE.get(), x, y, z, 0.0D, 0.005D, 0.0D);
         }
     }
 
+
+    @Override
+    public int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) {
+        return super.getLightEmission(state, level, pos);
+    }
 
     @Override
     public boolean isRandomlyTicking(@NotNull BlockState state) {
@@ -150,7 +159,7 @@ public class SpiceBlock extends FallingBlock {
         super.randomTick(state, level, pos, random);
 
         if (isExposedToAir(level, pos)) {
-            if (random.nextInt(18) == 0) {
+            if (random.nextInt(20) == 0) {
                 level.setBlock(pos, ModBlocks.SPICE_SAND_OXIDIZED.get().defaultBlockState(), 3);
             }
         }

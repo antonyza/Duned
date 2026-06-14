@@ -15,11 +15,6 @@ public class SpicyLavaParticle extends LavaParticle {
         this.bCol = 1.0f;
     }
 
-//    @Override
-//    public @NotNull ParticleRenderType getRenderType() {
-//        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
-//    }
-
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 

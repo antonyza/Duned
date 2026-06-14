@@ -37,6 +37,8 @@ public class DunedConfig {
     public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_STILLPADS_MAX_LIMPING;
     public static ForgeConfigSpec.ConfigValue<Double> STILLSUIT_CRAMPONS_CLIMBING_SPEED;
     public static ForgeConfigSpec.ConfigValue<Double> STILLSUIT_KINETIC_SOLES_BOOST;
+    public static ForgeConfigSpec.ConfigValue<Integer> MAX_BASIN_WIDTH;
+    public static ForgeConfigSpec.ConfigValue<Integer> MAX_BASIN_HEIGHT;
 
     static {
         // THIRST
@@ -171,6 +173,16 @@ public class DunedConfig {
 
         SPICY_CAMPFIRE_BURN_TIME = BUILDER.comment("Time in seconds that a spicy campfire will stay lit until it burns out.").defineInRange("spicyCampfireBurnTime", 300, 0, Integer.MAX_VALUE);
         OXIDIZE_SPICE_IN_CREATIVE = BUILDER.comment("Should Fresh Spice Melange continue oxidizing when in creative/spectator mode?").define("oxidizeInCreative", false);
+
+        BUILDER.pop();
+
+
+
+        // BASIN
+        BUILDER.push("Basin");
+
+        MAX_BASIN_WIDTH = BUILDER.comment("Maximum interior width (X axis) of the multi-block basin.").defineInRange("maxBasinWidth", 24, 3, 32);
+        MAX_BASIN_HEIGHT = BUILDER.comment("Maximum interior length (Z axis) of the multi-block basin.").defineInRange("maxBasinLength", 24, 3, 32);
 
         BUILDER.pop();
 

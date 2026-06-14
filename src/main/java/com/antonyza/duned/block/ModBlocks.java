@@ -26,16 +26,16 @@ public class ModBlocks {
             () -> new LiquidBlock(ModFluids.SWEAT_SOURCE, BlockBehaviour.Properties.copy(Blocks.WATER).noLootTable()));
 
     public static final RegistryObject<Block> SPICE_SAND_OXIDIZED = registerBlockAndItem("spice_sand_oxidized",
-            () -> new SpiceBlock(true, false, BlockBehaviour.Properties.copy(Blocks.SAND).mapColor(MapColor.COLOR_ORANGE)));
+            () -> new SpiceSandBlock(true, false, BlockBehaviour.Properties.copy(Blocks.SAND).mapColor(MapColor.COLOR_ORANGE)));
 
     public static final RegistryObject<Block> SPICE_SAND_FRESH = registerBlockAndItem("spice_sand_fresh",
-            () -> new SpiceBlock(false, false, BlockBehaviour.Properties.copy(Blocks.SAND).mapColor(MapColor.COLOR_PURPLE)));
+            () -> new SpiceSandBlock(false, false, BlockBehaviour.Properties.copy(Blocks.SAND).mapColor(MapColor.COLOR_PURPLE)));
 
     public static final RegistryObject<Block> WAXED_SPICE_SAND_OXIDIZED = registerBlockAndItem("waxed_spice_sand_oxidized",
-            () -> new SpiceBlock(true, true, BlockBehaviour.Properties.copy(Blocks.SAND).mapColor(MapColor.COLOR_ORANGE)));
+            () -> new SpiceSandBlock(true, true, BlockBehaviour.Properties.copy(Blocks.SAND).mapColor(MapColor.COLOR_ORANGE)));
 
     public static final RegistryObject<Block> WAXED_SPICE_SAND_FRESH = registerBlockAndItem("waxed_spice_sand_fresh",
-            () -> new SpiceBlock(false, true, BlockBehaviour.Properties.copy(Blocks.SAND).mapColor(MapColor.COLOR_PURPLE)));
+            () -> new SpiceSandBlock(false, true, BlockBehaviour.Properties.copy(Blocks.SAND).mapColor(MapColor.COLOR_PURPLE)));
 
 
     public static final RegistryObject<Block> SPICY_CAMPFIRE = registerBlockAndItem("spicy_campfire",
@@ -53,6 +53,19 @@ public class ModBlocks {
 
     public static final RegistryObject<Block> STILLSUIT_UPGRADER = registerBlockAndItem("stillsuit_upgrader",
             () -> new StillsuitUpgraderBlock(BlockBehaviour.Properties.copy(Blocks.STONE_BRICKS).noOcclusion()));
+
+
+    public static final RegistryObject<Block> BASIN_CONTROLLER = registerBlockAndItem("basin_controller",
+            () -> new BasinControllerBlock(BlockBehaviour.Properties.copy(Blocks.MUD_BRICKS).noOcclusion()));
+
+    public static final RegistryObject<Block> BASIN_PORT = registerBlockAndItem("basin_port",
+            () -> new BasinPortBlock(BlockBehaviour.Properties.copy(Blocks.MUD_BRICKS).noOcclusion()));
+
+    public static final RegistryObject<Block> BASIN_VALVE = registerBlockAndItem("basin_valve",
+            () -> new BasinValveBlock(BlockBehaviour.Properties.copy(Blocks.MUD_BRICKS).noOcclusion()));
+
+
+
 
 
 

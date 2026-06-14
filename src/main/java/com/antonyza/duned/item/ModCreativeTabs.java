@@ -57,6 +57,9 @@ public class ModCreativeTabs {
                         output.accept(ModItems.STILLSUIT_ATTACHMENT_STILLPADS.get());
                         output.accept(ModItems.STILLSUIT_ATTACHMENT_CRAMPONS.get());
                         output.accept(ModItems.STILLSUIT_ATTACHMENT_KINETIC_SOLES.get());
+                        output.accept(ModBlocks.BASIN_CONTROLLER.get());
+                        output.accept(ModBlocks.BASIN_PORT.get());
+                        output.accept(ModBlocks.BASIN_VALVE.get());
                         output.accept(ModItems.SWEAT_BUCKET.get());
                     })
                     .build());

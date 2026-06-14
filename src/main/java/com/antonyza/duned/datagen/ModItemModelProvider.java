@@ -57,11 +57,16 @@ public class ModItemModelProvider extends ItemModelProvider {
 
         simpleBlockItem(ModBlocks.STILLSUIT_UPGRADER);
 
+        simpleBlockItem(ModBlocks.BASIN_PORT);
+        simpleBlockItem(ModBlocks.BASIN_VALVE);
+
         simpleBlockItem(ModBlocks.SPICE_SAND_OXIDIZED);
         simpleBlockItem(ModBlocks.WAXED_SPICE_SAND_OXIDIZED);
         simpleBlockItem(ModBlocks.SPICE_SAND_FRESH);
         simpleBlockItem(ModBlocks.WAXED_SPICE_SAND_FRESH);
 
+
+        withExistingParent(ModBlocks.BASIN_CONTROLLER.getId().getPath(), modLoc("block/basin_controller"));
 
         // 2 LAYER TEXTURE ITEMS
         withExistingParent(ModItems.SWEAT_BUCKET.getId().getPath(), mcLoc("item/generated"))

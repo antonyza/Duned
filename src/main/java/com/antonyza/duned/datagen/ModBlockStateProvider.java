@@ -1,6 +1,7 @@
 package com.antonyza.duned.datagen;
 
 import com.antonyza.duned.DunedMod;
+import com.antonyza.duned.block.BasinControllerBlock;
 import com.antonyza.duned.block.BoilingPotBlock;
 import com.antonyza.duned.block.CampfirePotBlock;
 import com.antonyza.duned.block.ModBlocks;
@@ -150,6 +151,50 @@ public class ModBlockStateProvider extends BlockStateProvider {
         // STILLSUIT UPGRADER
         ModelFile stillsuitUpgrader = new ModelFile.UncheckedModelFile(modLoc("block/stillsuit_upgrader"));
         horizontalBlock(ModBlocks.STILLSUIT_UPGRADER.get(), stillsuitUpgrader);
+
+
+
+        // BASIN
+        ResourceLocation mudBricks = mcLoc("block/mud_bricks");
+        // controller
+        ResourceLocation controllerTexture = modLoc("block/basin_controller");
+        ResourceLocation controllerErrorTexture = modLoc("block/basin_controller_error");
+        var controllerModel = models().orientable("basin_controller", mudBricks, controllerTexture, mudBricks);
+        var controllerErrorModel = models().orientable("basin_controller_error", mudBricks, controllerErrorTexture, mudBricks);
+        getVariantBuilder(ModBlocks.BASIN_CONTROLLER.get()).forAllStates(state -> {
+            Direction facing = state.getValue(BasinControllerBlock.FACING);
+            boolean error = state.getValue(BasinControllerBlock.ERROR);
+
+            var selectedModel = error ? controllerErrorModel : controllerModel;
+            int yRot = ((int) facing.toYRot() + 180) % 360;
+            return ConfiguredModel.builder().modelFile(selectedModel).rotationY(yRot).build();
+        });
+
+        // port
+        ResourceLocation portInput = modLoc("block/basin_port_input");
+        ResourceLocation portOutput = modLoc("block/basin_port_output");
+        var portModel = models().withExistingParent("basin_port", mcLoc("block/cube"))
+                .texture("particle", mudBricks)
+                .texture("north", portInput)
+                .texture("south", portOutput)
+                .texture("east", mudBricks)
+                .texture("west", mudBricks)
+                .texture("up", mudBricks)
+                .texture("down", mudBricks);
+        horizontalBlock(ModBlocks.BASIN_PORT.get(), portModel);
+
+        // valve
+        ResourceLocation valveInput = modLoc("block/basin_valve_input");
+        ResourceLocation valveOutput = modLoc("block/basin_valve_output");
+        var valveModel = models().withExistingParent("basin_valve", mcLoc("block/cube"))
+                .texture("particle", mudBricks)
+                .texture("north", valveInput)
+                .texture("south", valveOutput)
+                .texture("east", mudBricks)
+                .texture("west", mudBricks)
+                .texture("up", mudBricks)
+                .texture("down", mudBricks);
+        horizontalBlock(ModBlocks.BASIN_VALVE.get(), valveModel);
     }
 
 

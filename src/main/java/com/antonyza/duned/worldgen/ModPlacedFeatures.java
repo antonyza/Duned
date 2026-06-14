@@ -7,9 +7,7 @@ import net.minecraft.data.worldgen.BootstapContext;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 
@@ -17,33 +15,22 @@ import java.util.List;
 
 public class ModPlacedFeatures {
 
-    public static final ResourceKey<PlacedFeature> SPICE_SAND_OXIDIZED_SMALL_PLACED = registerKey("spice_sand_oxidized_small_placed");
-    public static final ResourceKey<PlacedFeature> SPICE_SAND_OXIDIZED_LARGE_PLACED = registerKey("spice_sand_oxidized_largee_placed");
-    public static final ResourceKey<PlacedFeature> SPICE_SAND_FRESH_PLACED = registerKey("spice_sand_fresh_placed");
-
+    public static final ResourceKey<PlacedFeature> COMBINED_SPICE_VEIN_LARGE_PLACED = registerKey("combined_spice_vein_placed");
+    public static final ResourceKey<PlacedFeature> OXIDIZED_SPICE_VEIN_SMALL_PLACED = registerKey("oxidized_spice_vein_small_placed");
 
     public static void bootstrap(BootstapContext<PlacedFeature> context) {
         var configuredFeatures = context.lookup(Registries.CONFIGURED_FEATURE);
 
-        // oxidized spice on surface
-        register(context, SPICE_SAND_OXIDIZED_SMALL_PLACED,
-                configuredFeatures.getOrThrow(ModConfiguredFeatures.SPICE_SAND_OXIDIZED_SMALL_KEY),
-                ModOrePlacement.rareOrePlacement(10, PlacementUtils.HEIGHTMAP_WORLD_SURFACE) // 1 in 10 chunks
-        );
-
-        register(context, SPICE_SAND_OXIDIZED_LARGE_PLACED,
-                configuredFeatures.getOrThrow(ModConfiguredFeatures.SPICE_SAND_OXIDIZED_LARGE_KEY),
+        // large oxidized spice on surface with fresh spice below
+        register(context, COMBINED_SPICE_VEIN_LARGE_PLACED,
+                configuredFeatures.getOrThrow(ModConfiguredFeatures.COMBINED_SPICE_VEIN_LARGE_KEY),
                 ModOrePlacement.rareOrePlacement(60, PlacementUtils.HEIGHTMAP_WORLD_SURFACE) // 1 in 60 chunks
         );
 
-
-
-        // fresh spice underground in sandstone
-        register(context, SPICE_SAND_FRESH_PLACED,
-                configuredFeatures.getOrThrow(ModConfiguredFeatures.SPICE_SAND_FRESH_KEY),
-                ModOrePlacement.commonOrePlacement(3, HeightRangePlacement.uniform( // spawn 3 times per chunk
-                        VerticalAnchor.absolute(40), VerticalAnchor.absolute(70) // Y level 40 -> 70
-                ))
+        // small oxidized spice vein on surface only
+        register(context, OXIDIZED_SPICE_VEIN_SMALL_PLACED,
+                configuredFeatures.getOrThrow(ModConfiguredFeatures.OXIDIZED_SPICE_VEIN_SMALL_KEY),
+                ModOrePlacement.rareOrePlacement(15, PlacementUtils.HEIGHTMAP_WORLD_SURFACE) // 1 in 15 chunks
         );
     }
 

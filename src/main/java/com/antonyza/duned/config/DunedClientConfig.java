@@ -16,6 +16,7 @@ public class DunedClientConfig {
     public static ForgeConfigSpec.ConfigValue<Boolean> SHOW_THIRST_VALUES_TOOLTIP;
     public static ForgeConfigSpec.ConfigValue<Boolean> ALWAYS_SHOW_THIRST_VALUES_TOOLTIP;
     public static ForgeConfigSpec.ConfigValue<Boolean> SHOW_SPICE_SAND_PARTICLES;
+    public static ForgeConfigSpec.ConfigValue<Boolean> SHOW_SPICE_SAND_PARTICLES_WAXED;
 
 
     static {
@@ -36,7 +37,8 @@ public class DunedClientConfig {
 
         BUILDER.push("Spice");
 
-        SHOW_SPICE_SAND_PARTICLES = BUILDER.comment("If true then particles on spice sand will be shown.").define("showSpiceSandParticles", true);
+        SHOW_SPICE_SAND_PARTICLES = BUILDER.comment("If true then particles on unwaxed spice sand will be shown.").define("showSpiceSandParticles", true);
+        SHOW_SPICE_SAND_PARTICLES_WAXED = BUILDER.comment("If true then particles on waxed spice sand will be shown.").define("showWaxedSpiceSandParticles", false);
 
         BUILDER.pop();
 

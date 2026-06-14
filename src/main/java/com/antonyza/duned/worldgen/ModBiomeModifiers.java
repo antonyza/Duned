@@ -19,13 +19,12 @@ public class ModBiomeModifiers {
         var placedFeatures = context.lookup(Registries.PLACED_FEATURE);
         var biomes = context.lookup(Registries.BIOME);
 
-        // add spice to desert biomes only
+        // add spice veins to desert biomes only
         context.register(ADD_SPICE_SAND, new ForgeBiomeModifiers.AddFeaturesBiomeModifier(
                 biomes.getOrThrow(Tags.Biomes.IS_DESERT),
                 HolderSet.direct(
-                        placedFeatures.getOrThrow(ModPlacedFeatures.SPICE_SAND_OXIDIZED_SMALL_PLACED),
-                        placedFeatures.getOrThrow(ModPlacedFeatures.SPICE_SAND_OXIDIZED_LARGE_PLACED),
-                        placedFeatures.getOrThrow(ModPlacedFeatures.SPICE_SAND_FRESH_PLACED)
+                        placedFeatures.getOrThrow(ModPlacedFeatures.OXIDIZED_SPICE_VEIN_SMALL_PLACED),
+                        placedFeatures.getOrThrow(ModPlacedFeatures.COMBINED_SPICE_VEIN_LARGE_PLACED)
                 ),
                 GenerationStep.Decoration.UNDERGROUND_ORES
         ));

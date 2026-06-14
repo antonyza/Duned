@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.common.data.BlockTagsProvider;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.NotNull;
+import vectorwing.farmersdelight.common.tag.ForgeTags;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -89,5 +90,10 @@ public class ModBlockTagProvider extends BlockTagsProvider {
                 );
 
         this.tag(ModTags.Blocks.CRAMPON_CLIMBABLE).addTag(ModTags.Blocks.ALL_SAND_BLOCKS);
+
+
+        var glassTags = BlockTags.create(ResourceLocation.fromNamespaceAndPath("forge", "glass"));
+        this.tag(ModTags.Blocks.BASIN_BLOCKS).addTag(glassTags);
+        this.tag(ModTags.Blocks.BASIN_BLOCKS).add(Blocks.MUD_BRICKS, ModBlocks.BASIN_CONTROLLER.get(), ModBlocks.BASIN_PORT.get(), ModBlocks.BASIN_VALVE.get());
     }
 }

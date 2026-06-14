@@ -13,6 +13,7 @@ public class ModTags {
     public static class Blocks {
         public static final TagKey<Block> ALL_SAND_BLOCKS = BlockTags.create(ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "all_sand_blocks"));
         public static final TagKey<Block> CRAMPON_CLIMBABLE = BlockTags.create(ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "crampon_climbable"));
+        public static final TagKey<Block> BASIN_BLOCKS = BlockTags.create(ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "basin_blocks"));
     }
 
     public static class Items {

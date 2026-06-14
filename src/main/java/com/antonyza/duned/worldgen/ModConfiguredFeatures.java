@@ -19,27 +19,26 @@ import java.util.List;
 
 public class ModConfiguredFeatures {
 
-    public static final ResourceKey<ConfiguredFeature<?, ?>> SPICE_SAND_OXIDIZED_SMALL_KEY = registerKey("spice_sand_oxidized_small");
-    public static final ResourceKey<ConfiguredFeature<?, ?>> SPICE_SAND_OXIDIZED_LARGE_KEY = registerKey("spice_sand_oxidized_large");
-    public static final ResourceKey<ConfiguredFeature<?, ?>> SPICE_SAND_FRESH_KEY = registerKey("spice_sand_fresh");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> COMBINED_SPICE_VEIN_LARGE_KEY = registerKey("combined_spice_vein");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> OXIDIZED_SPICE_VEIN_SMALL_KEY = registerKey("oxidized_spice_vein_small");
 
     public static void bootstrap(BootstapContext<ConfiguredFeature<?, ?>> context) {
-        // oxidized spice replaces sand
         RuleTest sandReplace = new BlockMatchTest(Blocks.SAND);
-        List<OreConfiguration.TargetBlockState> oxidizedTargets = List.of(
-                OreConfiguration.target(sandReplace, ModBlocks.SPICE_SAND_OXIDIZED.get().defaultBlockState())
-        );
-
-        // fresh spice replaces sandstone
         RuleTest sandstoneReplace = new BlockMatchTest(Blocks.SANDSTONE);
-        List<OreConfiguration.TargetBlockState> freshTargets = List.of(
-                OreConfiguration.target(sandstoneReplace, ModBlocks.SPICE_SAND_FRESH.get().defaultBlockState())
-        );
 
+        // large oxidized spice surface vein with fresh spice below
+        register(context, COMBINED_SPICE_VEIN_LARGE_KEY, ModFeatures.SPICE_VEIN.get(), new SpiceVeinConfiguration(
+                new OreConfiguration(List.of(OreConfiguration.target(sandReplace, ModBlocks.SPICE_SAND_OXIDIZED.get().defaultBlockState())), 64),
+                new OreConfiguration(List.of(OreConfiguration.target(sandstoneReplace, ModBlocks.SPICE_SAND_FRESH.get().defaultBlockState())), 16),
+                7,  // Minimum blocks below the surface height to spawn the fresh spice
+                14  // Maximum blocks below the surface height to spawn the fresh spice
+        ));
 
-        register(context, SPICE_SAND_OXIDIZED_SMALL_KEY, Feature.ORE, new OreConfiguration(oxidizedTargets, 24));
-        register(context, SPICE_SAND_OXIDIZED_LARGE_KEY, Feature.ORE, new OreConfiguration(oxidizedTargets, 64));
-        register(context, SPICE_SAND_FRESH_KEY, Feature.ORE, new OreConfiguration(freshTargets, 12));
+        // small oxidized spice surface vein
+        register(context, OXIDIZED_SPICE_VEIN_SMALL_KEY, Feature.ORE, new OreConfiguration(
+                List.of(OreConfiguration.target(sandReplace, ModBlocks.SPICE_SAND_OXIDIZED.get().defaultBlockState())),
+                18
+        ));
     }
 
 

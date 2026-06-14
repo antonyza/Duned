@@ -12,6 +12,12 @@ public class ModParticles {
     public static final DeferredRegister<ParticleType<?>> PARTICLES =
             DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, DunedMod.MOD_ID);
 
+    public static final RegistryObject<SimpleParticleType> FRESH_SPICE =
+            PARTICLES.register("fresh_spice", () -> new SimpleParticleType(false));
+
+    public static final RegistryObject<SimpleParticleType> OXIDIZED_SPICE =
+            PARTICLES.register("oxidized_spice", () -> new SimpleParticleType(false));
+
     public static final RegistryObject<SimpleParticleType> SPICY_LAVA =
             PARTICLES.register("spicy_lava", () -> new SimpleParticleType(false));
 

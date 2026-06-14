@@ -1,7 +1,9 @@
 package com.antonyza.duned.recipe;
 
 import com.antonyza.duned.DunedMod;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -10,6 +12,7 @@ import net.minecraftforge.registries.RegistryObject;
 
 public class ModRecipes {
 
+    // SERIALIZERS
     public static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS =
             DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, DunedMod.MOD_ID);
 
@@ -19,7 +22,23 @@ public class ModRecipes {
     public static final RegistryObject<RecipeSerializer<StillsuitRemovalRecipe>> STILLSUIT_REMOVAL = SERIALIZERS.register("stillsuit_removal",
             () -> new SimpleCraftingRecipeSerializer<>(StillsuitRemovalRecipe::new));
 
+    public static final RegistryObject<RecipeSerializer<BasinRecipe>> BASIN_SERIALIZER = SERIALIZERS.register("basin",
+            BasinRecipeSerializer::new);
+
+
+    // RECIPE TYPES
+    public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES =
+            DeferredRegister.create(Registries.RECIPE_TYPE, DunedMod.MOD_ID);
+
+    public static final RegistryObject<RecipeType<BasinRecipe>> BASIN_TYPE =
+            RECIPE_TYPES.register("basin", () -> new RecipeType<>() {
+                @Override
+                public String toString() { return "basin"; }
+            });
+
+
     public static void register(IEventBus bus) {
         SERIALIZERS.register(bus);
+        RECIPE_TYPES.register(bus);
     }
 }

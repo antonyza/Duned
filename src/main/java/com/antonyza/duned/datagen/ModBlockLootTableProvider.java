@@ -54,7 +54,7 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
         this.add(ModBlocks.SPICE_SAND_FRESH.get(), block -> createSpiceOreDrop(ModItems.SPICE_MELANGE_FRESH.get()));
         this.dropSelf(ModBlocks.WAXED_SPICE_SAND_FRESH.get());
 
-        this.add(ModBlocks.BOILING_POT.get(), noDrop());
+        this.add(ModBlocks.BOILING_POT.get(), noDrop()); // custom drop in block class
         this.add(ModBlocks.SPICY_CAMPFIRE.get(), block ->
                 createSilkTouchDispatchTable(block,
                         this.applyExplosionDecay(block, LootItem.lootTableItem(Items.CHARCOAL).apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F))))
@@ -62,6 +62,10 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
         );
         this.add(ModBlocks.CAMPFIRE_POT.get(), this::createCampfirePotTable);
         this.dropSelf(ModBlocks.STILLSUIT_UPGRADER.get());
+
+        this.dropSelf(ModBlocks.BASIN_CONTROLLER.get());
+        this.dropSelf(ModBlocks.BASIN_PORT.get());
+        this.dropSelf(ModBlocks.BASIN_VALVE.get());
 
     }
 

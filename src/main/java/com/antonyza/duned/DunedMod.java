@@ -15,6 +15,7 @@ import com.antonyza.duned.menu.StillsuitUpgraderMenu;
 import com.antonyza.duned.network.ModMessages;
 import com.antonyza.duned.particle.ModParticles;
 import com.antonyza.duned.recipe.ModRecipes;
+import com.antonyza.duned.worldgen.ModFeatures;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraftforge.common.MinecraftForge;
@@ -50,6 +51,7 @@ public class DunedMod
         ModRecipes.register(modEventBus);
         ModFluids.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
+        ModFeatures.register(modEventBus);
 
         // Plugins
         GeckoLib.initialize();
