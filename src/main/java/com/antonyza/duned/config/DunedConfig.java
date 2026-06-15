@@ -37,7 +37,9 @@ public class DunedConfig {
     public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_STILLPADS_MAX_LIMPING;
     public static ForgeConfigSpec.ConfigValue<Double> STILLSUIT_CRAMPONS_CLIMBING_SPEED;
     public static ForgeConfigSpec.ConfigValue<Double> STILLSUIT_KINETIC_SOLES_BOOST;
+    public static ForgeConfigSpec.ConfigValue<Integer> MIN_BASIN_WIDTH;
     public static ForgeConfigSpec.ConfigValue<Integer> MAX_BASIN_WIDTH;
+    public static ForgeConfigSpec.ConfigValue<Integer> MIN_BASIN_HEIGHT;
     public static ForgeConfigSpec.ConfigValue<Integer> MAX_BASIN_HEIGHT;
 
     static {
@@ -181,8 +183,10 @@ public class DunedConfig {
         // BASIN
         BUILDER.push("Basin");
 
-        MAX_BASIN_WIDTH = BUILDER.comment("Maximum interior width (X axis) of the multi-block basin.").defineInRange("maxBasinWidth", 24, 3, 32);
-        MAX_BASIN_HEIGHT = BUILDER.comment("Maximum interior length (Z axis) of the multi-block basin.").defineInRange("maxBasinLength", 24, 3, 32);
+        MIN_BASIN_WIDTH = BUILDER.comment("Minimum interior width (X or Z axis) of the multi-block basin.").defineInRange("minBasinWidth", 3, 2, 6);
+        MAX_BASIN_WIDTH = BUILDER.comment("Maximum interior width (X or Z axis) of the multi-block basin.").defineInRange("maxBasinWidth", 24, 3, 32);
+        MIN_BASIN_HEIGHT = BUILDER.comment("Minimum interior height (Y axis) of the multi-block basin.").defineInRange("minBasinHeight", 3, 2, 6);
+        MAX_BASIN_HEIGHT = BUILDER.comment("Maximum interior height (Y axis) of the multi-block basin.").defineInRange("maxBasinHeight", 24, 3, 32);
 
         BUILDER.pop();
 

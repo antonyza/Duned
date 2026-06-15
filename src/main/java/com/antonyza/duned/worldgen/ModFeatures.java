@@ -1,6 +1,8 @@
 package com.antonyza.duned.worldgen;
 
 import com.antonyza.duned.DunedMod;
+import com.antonyza.duned.features.spice.worldgen.SpiceVeinConfiguration;
+import com.antonyza.duned.features.spice.worldgen.SpiceVeinFeature;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraftforge.eventbus.api.IEventBus;

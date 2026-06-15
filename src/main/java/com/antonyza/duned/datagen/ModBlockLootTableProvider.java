@@ -1,8 +1,8 @@
 package com.antonyza.duned.datagen;
 
-import com.antonyza.duned.block.CampfirePotBlock;
-import com.antonyza.duned.block.ModBlocks;
-import com.antonyza.duned.item.ModItems;
+import com.antonyza.duned.features.general.block.CampfirePotBlock;
+import com.antonyza.duned.registry.ModBlocks;
+import com.antonyza.duned.registry.ModItems;
 import net.minecraft.advancements.critereon.EnchantmentPredicate;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.advancements.critereon.MinMaxBounds;

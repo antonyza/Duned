@@ -1,6 +1,6 @@
 package com.antonyza.duned.plugin.wthit;
 
-import com.antonyza.duned.block.BoilingPotBlock;
+import com.antonyza.duned.features.general.block.BoilingPotBlock;
 import mcp.mobius.waila.api.IBlockAccessor;
 import mcp.mobius.waila.api.IBlockComponentProvider;
 import mcp.mobius.waila.api.IPluginConfig;

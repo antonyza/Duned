@@ -1,6 +1,6 @@
 package com.antonyza.duned.mixin;
 
-import com.antonyza.duned.capabilities.ModCapabilities;
+import com.antonyza.duned.registry.ModCapabilities;
 import com.antonyza.duned.config.DunedConfig;
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;

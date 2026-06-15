@@ -1,10 +1,10 @@
 package com.antonyza.duned.datagen;
 
 import com.antonyza.duned.DunedMod;
-import com.antonyza.duned.block.BasinControllerBlock;
-import com.antonyza.duned.block.BoilingPotBlock;
-import com.antonyza.duned.block.CampfirePotBlock;
-import com.antonyza.duned.block.ModBlocks;
+import com.antonyza.duned.features.basin.block.BasinControllerBlock;
+import com.antonyza.duned.features.general.block.BoilingPotBlock;
+import com.antonyza.duned.features.general.block.CampfirePotBlock;
+import com.antonyza.duned.registry.ModBlocks;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;

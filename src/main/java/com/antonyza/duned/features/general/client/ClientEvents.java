@@ -1,0 +1,37 @@
+package com.antonyza.duned.features.general.client;
+
+import com.antonyza.duned.DunedMod;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.List;
+
+
+@Mod.EventBusSubscriber(modid = DunedMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
+public class ClientEvents{
+
+    @SubscribeEvent
+    public static void onTooltip(ItemTooltipEvent event){
+        List<Component> tooltip = event.getToolTip();
+        ItemStack stack = event.getItemStack();
+
+        // WATER BUCKET/BOTTLE TOOLTIP
+        if (stack.getItem() == Items.POTION && PotionUtils.getPotion(stack) == Potions.WATER) {
+            tooltip.add(Component.empty());
+
+            tooltip.add(Component.literal("\u2139").withStyle(ChatFormatting.BLUE));
+            tooltip.add(Component.translatable("tooltip.duned.unsafe_water").withStyle(ChatFormatting.DARK_GRAY));
+            tooltip.add(Component.translatable("tooltip.duned.unsafe_water2").withStyle(ChatFormatting.DARK_GRAY));
+            tooltip.add(Component.translatable("tooltip.duned.unsafe_water3").withStyle(ChatFormatting.DARK_GRAY));
+        }
+
+    }
+}

@@ -1,8 +1,8 @@
 package com.antonyza.duned.datagen;
 
 import com.antonyza.duned.DunedMod;
-import com.antonyza.duned.block.ModBlocks;
-import com.antonyza.duned.item.ModItems;
+import com.antonyza.duned.registry.ModBlocks;
+import com.antonyza.duned.registry.ModItems;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;

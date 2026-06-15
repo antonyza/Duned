@@ -1,7 +1,7 @@
 package com.antonyza.duned.plugin.wthit;
 
-import com.antonyza.duned.block.CampfirePotBlock;
-import com.antonyza.duned.block.entity.CampfirePotBlockEntity;
+import com.antonyza.duned.features.general.block.CampfirePotBlock;
+import com.antonyza.duned.features.general.block.entity.CampfirePotBlockEntity;
 import mcp.mobius.waila.api.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;

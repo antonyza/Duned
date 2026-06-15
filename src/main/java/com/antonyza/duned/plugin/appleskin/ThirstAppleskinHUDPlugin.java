@@ -1,11 +1,11 @@
 package com.antonyza.duned.plugin.appleskin;
 
 import com.antonyza.duned.DunedMod;
-import com.antonyza.duned.capabilities.ModCapabilities;
+import com.antonyza.duned.registry.ModCapabilities;
 import com.antonyza.duned.config.DunedClientConfig;
 import com.antonyza.duned.config.DunedConfig;
-import com.antonyza.duned.util.ThirstUtils;
-import com.antonyza.duned.util.GuiUtils;
+import com.antonyza.duned.features.thirst.ThirstUtils;
+import com.antonyza.duned.features.general.client.GuiUtils;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;

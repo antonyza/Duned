@@ -1,8 +1,8 @@
 package com.antonyza.duned.plugin.appleskin;
 
 import com.antonyza.duned.config.DunedClientConfig;
-import com.antonyza.duned.util.GuiUtils;
-import com.antonyza.duned.util.ThirstUtils;
+import com.antonyza.duned.features.general.client.GuiUtils;
+import com.antonyza.duned.features.thirst.ThirstUtils;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Either;
 import net.minecraft.client.gui.Font;

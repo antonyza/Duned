@@ -1,10 +1,10 @@
 package com.antonyza.duned.worldgen;
 
 import com.antonyza.duned.DunedMod;
-import com.antonyza.duned.block.ModBlocks;
+import com.antonyza.duned.registry.ModBlocks;
+import com.antonyza.duned.features.spice.worldgen.SpiceVeinConfiguration;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstapContext;
-import net.minecraft.data.worldgen.features.FeatureUtils;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;

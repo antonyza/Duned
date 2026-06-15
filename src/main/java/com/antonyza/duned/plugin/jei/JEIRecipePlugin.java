@@ -1,14 +1,11 @@
 package com.antonyza.duned.plugin.jei;
 
 import com.antonyza.duned.DunedMod;
-import com.antonyza.duned.recipe.StillsuitRemovalRecipe;
-import com.antonyza.duned.stillsuit.StillsuitItem;
-import com.antonyza.duned.util.StillsuitUtils;
+import com.antonyza.duned.features.stillsuit.StillsuitItem;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.registration.IRecipeRegistration;
-import mezz.jei.api.registration.IRecipeTransferRegistration;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;

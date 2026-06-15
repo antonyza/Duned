@@ -1,6 +1,6 @@
 package com.antonyza.duned.mixin;
 
-import com.antonyza.duned.effect.ModEffects;
+import com.antonyza.duned.registry.ModEffects;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;

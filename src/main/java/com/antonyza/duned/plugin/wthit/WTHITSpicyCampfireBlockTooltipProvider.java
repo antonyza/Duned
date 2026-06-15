@@ -1,6 +1,6 @@
 package com.antonyza.duned.plugin.wthit;
 
-import com.antonyza.duned.block.entity.SpicyCampfireBlockEntity;
+import com.antonyza.duned.features.general.block.entity.SpicyCampfireBlockEntity;
 import mcp.mobius.waila.api.IBlockAccessor;
 import mcp.mobius.waila.api.IBlockComponentProvider;
 import mcp.mobius.waila.api.IPluginConfig;

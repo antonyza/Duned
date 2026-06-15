@@ -1,6 +1,6 @@
 package com.antonyza.duned.mixin;
 
-import com.antonyza.duned.util.ThirstUtils;
+import com.antonyza.duned.features.thirst.ThirstUtils;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;

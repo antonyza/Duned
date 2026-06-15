@@ -1,9 +1,9 @@
 package com.antonyza.duned.mixin;
 
-import com.antonyza.duned.capabilities.ModCapabilities;
+import com.antonyza.duned.registry.ModCapabilities;
 import com.antonyza.duned.config.DunedConfig;
-import com.antonyza.duned.thirst.ThirstData;
-import com.antonyza.duned.util.ThirstUtils;
+import com.antonyza.duned.features.thirst.ThirstData;
+import com.antonyza.duned.features.thirst.ThirstUtils;
 import net.minecraft.client.Minecraft;
 
 import net.minecraft.world.entity.player.Player;

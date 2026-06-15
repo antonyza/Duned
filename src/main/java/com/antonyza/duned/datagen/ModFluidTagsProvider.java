@@ -1,7 +1,7 @@
 package com.antonyza.duned.datagen;
 
 import com.antonyza.duned.DunedMod;
-import com.antonyza.duned.item.ModFluids;
+import com.antonyza.duned.registry.ModFluids;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.FluidTagsProvider;

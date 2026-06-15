@@ -127,5 +127,15 @@
   "tooltip.duned.stillsuit_attachment.crampons.name": "Crampons",
   "tooltip.duned.stillsuit_attachment.crampons.desc": "Grants the ability\nto climb sand blocks",
   "tooltip.duned.stillsuit_attachment.kinetic_soles.name": "Kinetic Soles",
-  "tooltip.duned.stillsuit_attachment.kinetic_soles.desc": "Speeds up the\nretention process\nthrough sprinting\n\nProvides speed\nboost on sand"
+  "tooltip.duned.stillsuit_attachment.kinetic_soles.desc": "Speeds up the\nretention process\nthrough sprinting\n\nProvides speed\nboost on sand",
+  "message.duned.basin.error": "Basin structure is not valid!",
+  "message.duned.basin.error.blocked": "Interior space is obstructed directly behind the controller.",
+  "message.duned.basin.error.no_wall": "Could not find basin walls within maximum basin dimensions.",
+  "message.duned.basin.error.too_small": "Basin is too small.",
+  "message.duned.basin.error.too_large": "Basin is too large.",
+  "message.duned.basin.error.invalid_catalyst": "Catalyst (floor) layer contains invalid blocks.",
+  "message.duned.basin.error.obstructed": "Interior space contains non-air blocks.",
+  "message.duned.basin.error.mixed_floor": "Catalyst (floor) layer contains multiple blocks.",
+  "message.duned.basin.error.hole_ceiling": "Ceiling layer contains holes or invalid blocks.",
+  "message.duned.basin.error.hole_wall": "Wall border contains holes or invalid blocks."
 }
