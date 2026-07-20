@@ -2,6 +2,7 @@ package com.antonyza.duned.registry;
 
 import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.features.general.item.BoiledWaterBottle;
+import com.antonyza.duned.features.solar.item.SolarWandItem;
 import com.antonyza.duned.features.spice.item.SpiceMelange;
 import com.antonyza.duned.features.stillsuit.item.StillsuitArmorItem;
 import com.antonyza.duned.features.stillsuit.item.StillsuitAttachmentItem;
@@ -97,6 +98,10 @@ public class ModItems {
             () -> new StillsuitAttachmentItem(new Item.Properties().stacksTo(1), StillsuitAttachmentItem.Attachment.CRAMPONS));
     public static final RegistryObject<Item> STILLSUIT_ATTACHMENT_KINETIC_SOLES = ITEMS.register("stillsuit_attachment_kinetic_soles",
             () -> new StillsuitAttachmentItem(new Item.Properties().stacksTo(1), StillsuitAttachmentItem.Attachment.KINETIC_SOLES));
+
+
+    public static final RegistryObject<Item> SOLAR_WAND = ITEMS.register("solar_wand",
+            () -> new SolarWandItem(new Item.Properties().stacksTo(1)));
 
 
     public static final RegistryObject<Item> SWEAT_BUCKET = ITEMS.register("sweat_bucket",

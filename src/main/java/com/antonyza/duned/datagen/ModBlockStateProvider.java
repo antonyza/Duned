@@ -195,6 +195,15 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 .texture("up", mudBricks)
                 .texture("down", mudBricks);
         horizontalBlock(ModBlocks.BASIN_VALVE.get(), valveModel);
+
+
+
+
+        // SOLAR
+        ModelFile solarPanel = new ModelFile.UncheckedModelFile(modLoc("block/solar_panel"));
+        horizontalBlock(ModBlocks.SOLAR_PANEL.get(), solarPanel);
+
+
     }
 
 

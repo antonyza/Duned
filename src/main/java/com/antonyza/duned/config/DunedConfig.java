@@ -41,6 +41,8 @@ public class DunedConfig {
     public static ForgeConfigSpec.ConfigValue<Integer> MAX_BASIN_WIDTH;
     public static ForgeConfigSpec.ConfigValue<Integer> MIN_BASIN_HEIGHT;
     public static ForgeConfigSpec.ConfigValue<Integer> MAX_BASIN_HEIGHT;
+    public static ForgeConfigSpec.ConfigValue<Integer> SOLAR_PANEL_MIN_PITCH;
+    public static ForgeConfigSpec.ConfigValue<Integer> SOLAR_PANEL_MAX_PITCH;
 
     static {
         // THIRST
@@ -177,6 +179,17 @@ public class DunedConfig {
         OXIDIZE_SPICE_IN_CREATIVE = BUILDER.comment("Should Fresh Spice Melange continue oxidizing when in creative/spectator mode?").define("oxidizeInCreative", false);
 
         BUILDER.pop();
+
+
+
+        // SOLAR
+        BUILDER.push("Solar");
+
+        SOLAR_PANEL_MIN_PITCH = BUILDER.comment("Minimum allowed pitch angle (in degrees) for a solar panel to be active.").defineInRange("solarPanelMinPitch", 15, 0, 90);
+        SOLAR_PANEL_MAX_PITCH = BUILDER.comment("Maximum allowed pitch angle (in degrees) for a solar panel to be active.").defineInRange("solarPanelMaxPitch", 60, 0, 90);
+
+        BUILDER.pop();
+
 
 
 

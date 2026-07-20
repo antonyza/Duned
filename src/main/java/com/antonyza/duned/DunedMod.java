@@ -39,9 +39,8 @@ public class DunedMod
         IEventBus modEventBus = context.getModEventBus();
         MinecraftForge.EVENT_BUS.register(this);
 
+        // Registries
         modEventBus.addListener(this::commonSetup);
-
-        // Mods
         ModEffects.register(modEventBus);
         ModParticles.register(modEventBus);
         ModItems.register(modEventBus);
@@ -53,7 +52,7 @@ public class DunedMod
         ModCreativeTabs.register(modEventBus);
         ModFeatures.register(modEventBus);
 
-        // Plugins
+        // Third-Party Plugins
         GeckoLib.initialize();
 
         // Configs
@@ -63,12 +62,7 @@ public class DunedMod
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> {
-            ModMessages.register();
-            MenuScreens.<StillsuitUpgraderMenu, StillsuitUpgraderScreen>register(
-                    ModMenuTypes.STILLSUIT_UPGRADER_MENU.get(),
-                    StillsuitUpgraderScreen::new);
-        });
+        event.enqueueWork(ModMessages::register);
     }
 
 

@@ -6,6 +6,7 @@ import com.antonyza.duned.features.basin.block.BasinPortBlock;
 import com.antonyza.duned.features.basin.block.BasinValveBlock;
 import com.antonyza.duned.features.general.block.BoilingPotBlock;
 import com.antonyza.duned.features.general.block.CampfirePotBlock;
+import com.antonyza.duned.features.solar.block.SolarPanelBlock;
 import com.antonyza.duned.features.spice.block.SpiceSandBlock;
 import com.antonyza.duned.features.general.block.SpicyCampfireBlock;
 import com.antonyza.duned.features.stillsuit.block.StillsuitUpgraderBlock;
@@ -70,6 +71,9 @@ public class ModBlocks {
     public static final RegistryObject<Block> BASIN_VALVE = registerBlockAndItem("basin_valve",
             () -> new BasinValveBlock(BlockBehaviour.Properties.copy(Blocks.MUD_BRICKS).noOcclusion()));
 
+
+    public static final RegistryObject<Block> SOLAR_PANEL = registerBlockAndItem("solar_panel",
+            () -> new SolarPanelBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).noOcclusion()));
 
 
 

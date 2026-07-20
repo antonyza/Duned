@@ -3,6 +3,7 @@ package com.antonyza.duned.registry;
 import com.antonyza.duned.features.basin.block.entity.BasinControllerBlockEntity;
 import com.antonyza.duned.features.general.block.entity.CampfirePotBlockEntity;
 import com.antonyza.duned.features.general.block.entity.SpicyCampfireBlockEntity;
+import com.antonyza.duned.features.solar.block.entity.SolarPanelBlockEntity;
 import com.antonyza.duned.features.stillsuit.block.entity.StillsuitUpgraderBlockEntity;
 import com.mojang.datafixers.types.Type;
 import com.antonyza.duned.DunedMod;
@@ -31,6 +32,10 @@ public class ModBlockEntities {
     public static final RegistryObject<BlockEntityType<BasinControllerBlockEntity>> BASIN_CONTROLLER_BE =
             BLOCK_ENTITIES.register("basin_controller_be", () ->
                     BlockEntityType.Builder.of(BasinControllerBlockEntity::new, ModBlocks.BASIN_CONTROLLER.get()).build((Type<?>) null));
+
+    public static final RegistryObject<BlockEntityType<SolarPanelBlockEntity>> SOLAR_PANEL_BE =
+            BLOCK_ENTITIES.register("solar_panel_be", () ->
+                    BlockEntityType.Builder.of(SolarPanelBlockEntity::new, ModBlocks.SOLAR_PANEL.get()).build((Type<?>) null));
 
     public static void register(IEventBus eventBus){
         BLOCK_ENTITIES.register(eventBus);

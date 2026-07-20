@@ -67,6 +67,8 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
         this.dropSelf(ModBlocks.BASIN_PORT.get());
         this.dropSelf(ModBlocks.BASIN_VALVE.get());
 
+        this.dropSelf(ModBlocks.SOLAR_PANEL.get());
+
     }
 
     @Override
