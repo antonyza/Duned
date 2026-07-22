@@ -1,4 +1,4 @@
-package com.antonyza.duned.features.general.item;
+package com.antonyza.duned.features.boilingpot.item;
 
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,9 +11,9 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-public class BoiledWaterBottle extends Item {
+public class PurifiedWaterBottle extends Item {
 
-    public BoiledWaterBottle(Properties pProperties) {
+    public PurifiedWaterBottle(Properties pProperties) {
         super(pProperties);
     }
 

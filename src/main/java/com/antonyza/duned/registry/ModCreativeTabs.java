@@ -25,7 +25,7 @@ public class ModCreativeTabs {
                         output.accept(ModBlocks.SPICE_SAND_OXIDIZED.get());
                         output.accept(ModBlocks.WAXED_SPICE_SAND_OXIDIZED.get());
                         output.accept(ModItems.SPICY_STEW_FRESH.get());
-                        output.accept(ModItems.BOILED_WATER_BOTTLE.get());
+                        output.accept(ModItems.PURIFIED_WATER_BOTTLE.get());
                         output.accept(ModBlocks.SPICY_CAMPFIRE.get());
                         output.accept(ModBlocks.BOILING_POT.get());
                         output.accept(ModItems.STILLSUIT_HELMET.get());

@@ -1,6 +1,7 @@
 package com.antonyza.duned.features.stillsuit.client.screen;
 
 import com.antonyza.duned.DunedMod;
+import com.antonyza.duned.features.stillsuit.block.StillsuitUpgraderBlock;
 import com.antonyza.duned.features.stillsuit.item.StillsuitAttachmentItem;
 import com.antonyza.duned.features.stillsuit.item.StillsuitUpgradeItem;
 import com.antonyza.duned.features.stillsuit.menu.StillsuitUpgraderMenu;
@@ -16,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -28,7 +30,11 @@ public class StillsuitUpgraderScreen extends AbstractContainerScreen<StillsuitUp
         MAIN_GUI(0, 0, 220, 186),
         UPGRADES_GUI(0, 186, 134, 69),
         PROGRESS_HAMMER(220, 0, 14, 14),
-        ERROR_HAMMER(234, 0, 14, 14);
+        ERROR_HAMMER(234, 0, 14, 14),
+        ONE_SPICE(134, 239, 6, 17),
+        TWO_SPICE(134, 221, 6, 17),
+        THREE_SPICE(134, 203, 6, 17),
+        FOUR_SPICE(134, 186, 6, 16);
 
 
         public final int u, v, width, height;
@@ -87,6 +93,19 @@ public class StillsuitUpgraderScreen extends AbstractContainerScreen<StillsuitUp
 
         this.cyclingArmorIcon.render(this.menu, guiGraphics, partialTick, this.leftPos, this.topPos); // renders if slot is empty
 
+        // spice bars
+        BlockState state = this.menu.getBlockEntity().getBlockState();
+        if (state.hasProperty(StillsuitUpgraderBlock.SPICE_LEVEL)) {
+            int spiceLevel = state.getValue(StillsuitUpgraderBlock.SPICE_LEVEL);
+            renderSpiceBars(guiGraphics, spiceLevel);
+
+            if (mouseX >= this.leftPos + 207 && mouseX <= this.leftPos + 212
+                    && mouseY >= this.topPos + 22 && mouseY <= this.topPos + 91){
+                guiGraphics.renderTooltip(this.font, Component.literal(spiceLevel + " / 4 Spice added"), mouseX, mouseY);
+            }
+        }
+
+        // menu
         if (this.menu.hasStillsuitInserted()){
             drawSprite(guiGraphics, Sprite.UPGRADES_GUI, this.leftPos + 48, this.topPos + 23);
 
@@ -159,7 +178,7 @@ public class StillsuitUpgraderScreen extends AbstractContainerScreen<StillsuitUp
         }
     }
 
-    public void renderHammerProgress(GuiGraphics guiGraphics, ItemStack upgradeOrAttachment, int mouseX, int mouseY){
+    private void renderHammerProgress(GuiGraphics guiGraphics, ItemStack upgradeOrAttachment, int mouseX, int mouseY){
         int upgradeTicks = this.menu.getData().get(0);
         int maxTicks = this.menu.getBlockEntity().getTotalUpgradeTicks(upgradeOrAttachment);
         if (maxTicks == 0) maxTicks = 1;
@@ -174,5 +193,16 @@ public class StillsuitUpgraderScreen extends AbstractContainerScreen<StillsuitUp
                     Sprite.PROGRESS_HAMMER.width, pixels,
                     TEXTURE_WIDTH, TEXTURE_HEIGHT);
         }
+    }
+
+
+    private void renderSpiceBars(GuiGraphics guiGraphics, int amount) {
+        if (amount <= 0) return;
+
+        // first bar
+        drawSprite(guiGraphics, Sprite.ONE_SPICE, leftPos + 207, topPos + 75);
+        if (amount >= 2) drawSprite(guiGraphics, Sprite.TWO_SPICE, leftPos + 207, topPos + 57);
+        if (amount >= 3) drawSprite(guiGraphics, Sprite.THREE_SPICE, leftPos + 207, topPos + 39);
+        if (amount >= 4) drawSprite(guiGraphics, Sprite.FOUR_SPICE, leftPos + 207, topPos + 22);
     }
 }

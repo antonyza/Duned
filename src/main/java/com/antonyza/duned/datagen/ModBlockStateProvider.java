@@ -2,8 +2,8 @@ package com.antonyza.duned.datagen;
 
 import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.features.basin.block.BasinControllerBlock;
-import com.antonyza.duned.features.general.block.BoilingPotBlock;
-import com.antonyza.duned.features.general.block.CampfirePotBlock;
+import com.antonyza.duned.features.boilingpot.block.BoilingPotBlock;
+import com.antonyza.duned.features.boilingpot.block.CampfirePotBlock;
 import com.antonyza.duned.registry.ModBlocks;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
@@ -74,9 +74,11 @@ public class ModBlockStateProvider extends BlockStateProvider {
                     .build();
         });
 
-        // POT BLOCK
+        // POT BLOCK MULTIPART
         ModelFile potModel = models().getExistingFile(modLoc("block/boiling_pot"));
-        ModelFile potWater = createWaterModel( "boiling_pot_water", 7f);
+        ModelFile potWater1 = createWaterModel("boiling_pot_water_1", 3f);
+        ModelFile potWater2 = createWaterModel("boiling_pot_water_2", 5f);
+        ModelFile potWater3 = createWaterModel("boiling_pot_water_3", 7f);
 
         var potBuilder = getMultipartBuilder(ModBlocks.BOILING_POT.get());
         for (Direction dir : Direction.Plane.HORIZONTAL) {
@@ -88,7 +90,9 @@ public class ModBlockStateProvider extends BlockStateProvider {
                     .condition(BoilingPotBlock.FACING, dir)
                     .end();
         }
-        potBuilder.part().modelFile(potWater).addModel().condition(BoilingPotBlock.LEVEL, 1).end();
+        potBuilder.part().modelFile(potWater1).addModel().condition(BoilingPotBlock.LEVEL, 1).end();
+        potBuilder.part().modelFile(potWater2).addModel().condition(BoilingPotBlock.LEVEL, 2).end();
+        potBuilder.part().modelFile(potWater3).addModel().condition(BoilingPotBlock.LEVEL, 3).end();
 
 
         // CAMPFIRE POT

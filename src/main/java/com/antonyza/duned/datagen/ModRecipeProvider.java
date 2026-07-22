@@ -1,6 +1,8 @@
 package com.antonyza.duned.datagen;
 
 import com.antonyza.duned.DunedMod;
+import com.antonyza.duned.features.boilingpot.BoilingPotFluid;
+import com.antonyza.duned.features.boilingpot.recipe.BoilingPotRecipeBuilder;
 import com.antonyza.duned.registry.ModBlocks;
 import com.antonyza.duned.registry.ModItems;
 import com.antonyza.duned.registry.ModRecipes;
@@ -84,5 +86,15 @@ public class ModRecipeProvider extends RecipeProvider {
 
         // STILLSUIT REMOVAL
         SpecialRecipeBuilder.special(ModRecipes.STILLSUIT_REMOVAL.get()).save(consumer, DunedMod.MOD_ID + ":stillsuit_removal");
+
+
+
+
+        // BOILING POT RECIPES
+        BoilingPotRecipeBuilder.forFluid("spicy_water_from_oxidized_spice",
+                BoilingPotFluid.PURIFIED_WATER,
+                Ingredient.of(ModItems.SPICE_MELANGE_OXIDIZED.get()),
+                BoilingPotFluid.SPICY_WATER
+        ).save(consumer);
     }
 }

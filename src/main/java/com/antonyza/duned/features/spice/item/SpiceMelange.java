@@ -122,8 +122,12 @@ public class SpiceMelange extends Item {
         return Math.max(0, TICKS_TO_OXIDIZE - ageTicks);
     }
 
-    public static boolean isOxidized(ItemStack stack){
+    public static boolean isOxidized(@NotNull ItemStack stack){
         return stack.getItem() == ModItems.SPICE_MELANGE_OXIDIZED.get();
+    }
+
+    public static boolean isFresh(@NotNull ItemStack stack){
+        return stack.getItem() == ModItems.SPICE_MELANGE_FRESH.get();
     }
 
     public static boolean hasNBT(ItemStack stack){

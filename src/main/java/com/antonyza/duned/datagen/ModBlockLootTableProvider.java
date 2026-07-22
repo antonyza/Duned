@@ -1,6 +1,6 @@
 package com.antonyza.duned.datagen;
 
-import com.antonyza.duned.features.general.block.CampfirePotBlock;
+import com.antonyza.duned.features.boilingpot.block.CampfirePotBlock;
 import com.antonyza.duned.registry.ModBlocks;
 import com.antonyza.duned.registry.ModItems;
 import net.minecraft.advancements.critereon.EnchantmentPredicate;
@@ -98,12 +98,13 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
                 .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CampfirePotBlock.SPICY_FIRE, true));
 
         return LootTable.lootTable()
-                // always drop the Boiling Pot Item with each water level
+                // always drop the Boiling Pot Item with each water level AND fluid type
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1))
                         .add(LootItem.lootTableItem(ModBlocks.BOILING_POT.get())
                                 .apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY)
-                                        .copy("waterLevel", "waterLevel"))))
+                                        .copy("waterLevel", "waterLevel")
+                                        .copy("fluid", "fluid"))))
 
                 // Campfire
                 .withPool(LootPool.lootPool()

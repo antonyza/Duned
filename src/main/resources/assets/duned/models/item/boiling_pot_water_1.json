@@ -5,7 +5,7 @@
       "parent": "duned:block/boiling_pot"
     },
     "water": {
-      "parent": "duned:block/boiling_pot_water"
+      "parent": "duned:block/boiling_pot_water_1"
     }
   },
   "display": {

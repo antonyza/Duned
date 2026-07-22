@@ -1,8 +1,8 @@
 package com.antonyza.duned.registry;
 
 import com.antonyza.duned.features.basin.block.entity.BasinControllerBlockEntity;
-import com.antonyza.duned.features.general.block.entity.CampfirePotBlockEntity;
-import com.antonyza.duned.features.general.block.entity.SpicyCampfireBlockEntity;
+import com.antonyza.duned.features.boilingpot.block.entity.CampfirePotBlockEntity;
+import com.antonyza.duned.features.boilingpot.block.entity.SpicyCampfireBlockEntity;
 import com.antonyza.duned.features.solar.block.entity.SolarPanelBlockEntity;
 import com.antonyza.duned.features.stillsuit.block.entity.StillsuitUpgraderBlockEntity;
 import com.mojang.datafixers.types.Type;

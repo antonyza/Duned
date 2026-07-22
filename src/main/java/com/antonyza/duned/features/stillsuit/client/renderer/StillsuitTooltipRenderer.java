@@ -1,6 +1,7 @@
 package com.antonyza.duned.features.stillsuit.client.renderer;
 
-import com.antonyza.duned.features.general.block.BoilingPotBlock;
+import com.antonyza.duned.features.boilingpot.BoilingPotFluid;
+import com.antonyza.duned.features.boilingpot.block.BoilingPotBlock;
 import com.antonyza.duned.features.stillsuit.client.StillsuitTooltipData;
 import com.antonyza.duned.features.stillsuit.item.StillsuitUpgradeItem;
 import com.antonyza.duned.features.general.client.GuiUtils;
@@ -58,7 +59,7 @@ public class StillsuitTooltipRenderer implements ClientTooltipComponent {
         if (fillWidth > 0){
             TextureAtlasSprite waterSprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(ResourceLocation.withDefaultNamespace("block/water_still"));
 
-            GuiUtils.setHexColor(guiGraphics, BoilingPotBlock.BOILED_WATER_COLOR);
+            GuiUtils.setHexColor(guiGraphics, BoilingPotFluid.PURIFIED_WATER.getHexColor());
             guiGraphics.enableScissor(x, drawY, x + fillWidth, drawY + height);
 
             for (int dx = 0; dx < fillWidth; dx += 16){

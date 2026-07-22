@@ -25,7 +25,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleItem(ModItems.SPICE_MELANGE_FRESH);
         simpleItem(ModItems.SPICE_MELANGE_OXIDIZED);
         simpleItem(ModItems.SPICY_STEW_FRESH);
-        simpleItem(ModItems.BOILED_WATER_BOTTLE);
+        simpleItem(ModItems.PURIFIED_WATER_BOTTLE);
         simpleItemFromBlock(ModBlocks.SPICY_CAMPFIRE);
         simpleItem(ModItems.STILLSUIT_BOOTS);
         simpleItem(ModItems.STILLSUIT_LEGGINGS);
@@ -75,12 +75,20 @@ public class ModItemModelProvider extends ItemModelProvider {
                 .texture("layer1", modLoc("item/sweat_bucket"));
 
 
-        // BOILING POT MODEL
+        // BOILING POT MODEL (Levels 0-3)
         getBuilder("boiling_pot")
-                .parent(getExistingFile(modLoc("block/boiling_pot"))) // Default
+                .parent(getExistingFile(modLoc("block/boiling_pot"))) // Default (0)
                 .override()
                 .predicate(ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "water_level"), 1)
-                .model(getExistingFile(modLoc("item/boiling_pot_water")))
+                .model(new ModelFile.UncheckedModelFile(modLoc("item/boiling_pot_water_1")))
+                .end()
+                .override()
+                .predicate(ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "water_level"), 2)
+                .model(new ModelFile.UncheckedModelFile(modLoc("item/boiling_pot_water_2")))
+                .end()
+                .override()
+                .predicate(ResourceLocation.fromNamespaceAndPath(DunedMod.MOD_ID, "water_level"), 3)
+                .model(new ModelFile.UncheckedModelFile(modLoc("item/boiling_pot_water_3")))
                 .end();
 
         // CAMPFIRE POT

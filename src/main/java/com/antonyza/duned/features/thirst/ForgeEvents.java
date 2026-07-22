@@ -147,7 +147,7 @@ public class ForgeEvents {
                         thirstData.drink(player, thirstValue);
 
                         // Remove item manually if not a FoodItem or potion/bottle (in survival mode only)
-                        if (item.getItem() != Items.POTION && item.getItem() != ModItems.BOILED_WATER_BOTTLE.get() && !item.isEdible() && !player.getAbilities().instabuild) {
+                        if (item.getItem() != Items.POTION && item.getItem() != ModItems.PURIFIED_WATER_BOTTLE.get() && !item.isEdible() && !player.getAbilities().instabuild) {
                             item.shrink(1);
                             event.setResultStack(item);
                         }

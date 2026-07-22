@@ -1,7 +1,7 @@
 package com.antonyza.duned.registry;
 
 import com.antonyza.duned.DunedMod;
-import com.antonyza.duned.features.general.item.BoiledWaterBottle;
+import com.antonyza.duned.features.boilingpot.item.PurifiedWaterBottle;
 import com.antonyza.duned.features.solar.item.SolarWandItem;
 import com.antonyza.duned.features.spice.item.SpiceMelange;
 import com.antonyza.duned.features.stillsuit.item.StillsuitArmorItem;
@@ -30,8 +30,8 @@ public class ModItems {
                             .saturationMod(0.0f)
                             .build())));
 
-    public static final RegistryObject<Item> BOILED_WATER_BOTTLE = ITEMS.register("boiled_water_bottle",
-            () -> new BoiledWaterBottle(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> PURIFIED_WATER_BOTTLE = ITEMS.register("purified_water_bottle",
+            () -> new PurifiedWaterBottle(new Item.Properties().stacksTo(16)));
 
     public static final RegistryObject<Item> STILLSUIT_HELMET = ITEMS.register("stillsuit_helmet",
             () -> new StillsuitArmorItem(ModArmorMaterials.STILLSUIT, ArmorItem.Type.HELMET, new Item.Properties()));

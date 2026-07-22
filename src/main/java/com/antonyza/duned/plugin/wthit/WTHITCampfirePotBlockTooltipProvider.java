@@ -1,10 +1,14 @@
 package com.antonyza.duned.plugin.wthit;
 
-import com.antonyza.duned.features.general.block.CampfirePotBlock;
-import com.antonyza.duned.features.general.block.entity.CampfirePotBlockEntity;
+import com.antonyza.duned.features.boilingpot.BoilingPotFluid;
+import com.antonyza.duned.features.boilingpot.block.BoilingPotBlock;
+import com.antonyza.duned.features.boilingpot.block.CampfirePotBlock;
+import com.antonyza.duned.features.boilingpot.block.entity.CampfirePotBlockEntity;
 import mcp.mobius.waila.api.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -16,18 +20,70 @@ public class WTHITCampfirePotBlockTooltipProvider implements IBlockComponentProv
         if (blockEntity instanceof CampfirePotBlockEntity potBE) {
             BlockState state = blockEntity.getBlockState();
 
-            int burnTime = potBE.getBurnTicks() / 20;
-            boolean isSpicy = state.hasProperty(CampfirePotBlock.SPICY_FIRE) && state.getValue(CampfirePotBlock.SPICY_FIRE);
-            if (isSpicy && burnTime > 0) {
-                tooltip.addLine(Component.literal("Burning: " + burnTime + "s"));
+            // Fluid & Level Info
+            int waterLevel = potBE.getWaterLevel();
+            BoilingPotFluid fluid = potBE.getCurrentFluid();
+            if (waterLevel > 0 && fluid != BoilingPotFluid.EMPTY) {
+                MutableComponent fluidComponent = Component.translatable("tooltip.duned.boiling_pot." + fluid.getSerializedName())
+                        .withStyle(Style.EMPTY.withColor(fluid.getHexColor()));
+
+                MutableComponent levelComponent = Component.literal("Level: " + waterLevel + "/" + BoilingPotBlock.CAPACITY)
+                        .withStyle(ChatFormatting.GRAY);
+
+                tooltip.addLine(fluidComponent);
+                tooltip.addLine(levelComponent);
+            } else {
+                tooltip.addLine(Component.translatable("tooltip.duned.boiling_pot.empty").withStyle(ChatFormatting.GRAY));
             }
 
-            int boilTime = potBE.getBoilTicks() / 20;
-            int totalBoilTime = potBE.getTotalBoilTicks(accessor.getBlockState()) / 20;
-            if (potBE.isBoiled(accessor.getBlockState())) {
-                tooltip.addLine(Component.literal("Boiling: BOILED"));
-            }else if (boilTime > 0 && totalBoilTime > 0) {
-                tooltip.addLine(Component.literal("Boiling: " + boilTime + "s/" + totalBoilTime + "s"));
+            // Temperature Info
+            int currentTemp = potBE.getIntTemperature();
+            String tempStr = currentTemp + "°C";
+
+            ChatFormatting tempColor = (currentTemp >= 100.0) ? ChatFormatting.RED
+                    : (currentTemp > 20.0)  ? ChatFormatting.GOLD
+                      : ChatFormatting.GRAY;
+
+            MutableComponent tempComponent = Component.literal("Temperature: ").withStyle(ChatFormatting.GRAY)
+                    .append(Component.literal(tempStr).withStyle(tempColor));
+
+            tooltip.addLine(tempComponent);
+
+            // Burning Info
+            boolean isLit = state.hasProperty(CampfirePotBlock.LIT) && state.getValue(CampfirePotBlock.LIT);
+            boolean isSpicy = state.hasProperty(CampfirePotBlock.SPICY_FIRE) && state.getValue(CampfirePotBlock.SPICY_FIRE);
+            if (isLit && isSpicy) {
+                int totalSeconds = potBE.getBurnTicks() / 20;
+                int minutes = totalSeconds / 60;
+                int seconds = totalSeconds % 60;
+
+                // Format nicely as MM:SS if it's over a minute, else just seconds
+                String timeStr = (minutes > 0) ? String.format("%d:%02ds", minutes, seconds) : seconds + "s";
+
+                MutableComponent burnComponent = Component.literal("Spicy Fire: ").withStyle(ChatFormatting.GOLD)
+                        .append(Component.literal(timeStr).withStyle(ChatFormatting.YELLOW));
+                tooltip.addLine(burnComponent);
+            }
+
+            // Process Boiling Info
+            if (potBE.isBoiling()) {
+                tooltip.addLine();
+                int boilTime = potBE.getBoilingTicks() / 20;
+                int totalBoilTime = potBE.getMaxBoilingTicks() / 20;
+                double speedup = potBE.getBoilingSpeedup();
+
+                // Create the base string "Boiling: 10s / 30s"
+                MutableComponent line = Component.literal("Boiling: " + boilTime + "s / " + totalBoilTime + "s");
+
+                // If speedup is greater than 1.0, append the speedup to the end
+                if (speedup > 1.0) {
+                    // Format the double to remove .0 if it's a whole number
+                    String formattedSpeed = (speedup == Math.floor(speedup)) ? String.format("%.0f", speedup) : String.valueOf(speedup);
+
+                    line.append(Component.literal(" (" + formattedSpeed + "x)").withStyle(ChatFormatting.YELLOW));
+                }
+
+                tooltip.addLine(line);
             }
         }
     }
@@ -41,6 +97,5 @@ public class WTHITCampfirePotBlockTooltipProvider implements IBlockComponentProv
             Component newTitle = accessor.getBlock().getName().copy().append(Component.literal(" (Spicy)")).withStyle(ChatFormatting.WHITE);
             tooltip.setLine(WailaConstants.OBJECT_NAME_TAG, newTitle);
         }
-
     }
 }
