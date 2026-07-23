@@ -28,11 +28,10 @@ public class WTHITBoilingPotBlockTooltipProvider implements IBlockComponentProvi
                     .withStyle(Style.EMPTY.withColor(fluid.getHexColor()));
 
             // Display Level (e.g. 2/3)
-            MutableComponent levelComponent = Component.literal("Level: " + waterLevel + "/" + BoilingPotBlock.CAPACITY)
+            MutableComponent levelComponent = Component.literal(" (" + waterLevel + "/" + BoilingPotBlock.CAPACITY + ")")
                     .withStyle(ChatFormatting.GRAY);
 
-            tooltip.addLine(fluidComponent);
-            tooltip.addLine(levelComponent);
+            tooltip.addLine(fluidComponent.append(levelComponent));
         } else {
             // Display Empty
             tooltip.addLine(Component.translatable("tooltip.duned.boiling_pot.empty").withStyle(ChatFormatting.GRAY));

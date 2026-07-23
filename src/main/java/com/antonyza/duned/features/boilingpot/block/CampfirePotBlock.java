@@ -5,10 +5,7 @@ import com.antonyza.duned.features.boilingpot.BoilingPotInteractionHandler;
 import com.antonyza.duned.features.boilingpot.CampfireConversion;
 import com.antonyza.duned.registry.ModBlockEntities;
 import com.antonyza.duned.registry.ModBlocks;
-import com.antonyza.duned.registry.ModItems;
 import com.antonyza.duned.features.boilingpot.block.entity.CampfirePotBlockEntity;
-import com.antonyza.duned.features.boilingpot.block.entity.SpicyCampfireBlockEntity;
-import com.antonyza.duned.features.spice.item.SpiceMelange;
 import com.antonyza.duned.registry.ModParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,6 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -56,6 +54,7 @@ public class CampfirePotBlock extends BaseEntityBlock {
     private static final VoxelShape HOLLOW_POT = Shapes.join(Block.box(2, 7, 2, 14, 15, 14), INSIDE, BooleanOp.ONLY_FIRST);
     private static final VoxelShape CAMPFIRE_BASE = Block.box(0, 0, 0, 16, 7, 16);
     private static final VoxelShape SHAPE = Shapes.or(CAMPFIRE_BASE, HOLLOW_POT);
+    private static final double POT_START_Y = 0.45;
 
     public CampfirePotBlock(Properties properties) {
         super(properties);
@@ -69,24 +68,32 @@ public class CampfirePotBlock extends BaseEntityBlock {
 
     @Override
     @SuppressWarnings("deprecation")
-    public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level level, BlockPos pos, Player player, @NotNull InteractionHand hand, BlockHitResult hit){
+    public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit){
+        BlockEntity be = level.getBlockEntity(pos);
+        if (!(be instanceof CampfirePotBlockEntity potBE)) return InteractionResult.PASS;
+
         ItemStack heldItem = player.getItemInHand(hand);
+        double hitY = hit.getLocation().y - pos.getY();
 
         // all campfire conversion methods below check held item, if true then it was successful
-        if (CampfireConversion.tryPickupPot(level, pos, player, state, hit, hand)) {
+        // ON POT
+        if (hitY >= POT_START_Y && CampfireConversion.tryPickupPot(level, pos, player, state, hand)) {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
-        if (CampfireConversion.tryTogglePotSpicy(level, pos, player, heldItem, state)) {
+        // ON CAMPFIRE
+        if (hitY < POT_START_Y && CampfireConversion.tryTogglePotSpicy(level, pos, player, heldItem, state)) {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
-        if (CampfireConversion.tryTogglePotVanilla(level, pos, player, heldItem, state, hand)) {
+        // ON CAMPFIRE
+        if (hitY < POT_START_Y && CampfireConversion.tryTogglePotVanilla(level, pos, player, heldItem, state, hand)) {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
         // Extinguish with shovel
-        if (heldItem.is(ItemTags.SHOVELS) && state.getValue(LIT)) {
+        // ON CAMPFIRE
+        if (hitY < POT_START_Y && heldItem.is(ItemTags.SHOVELS) && state.hasProperty(CampfirePotBlock.LIT) && state.getValue(CampfirePotBlock.LIT)) {
             dowse(player, level, pos, state);
             if (!level.isClientSide && !player.isCreative()){
                 heldItem.hurtAndBreak(1, player, (p) -> p.broadcastBreakEvent(hand));
@@ -96,14 +103,31 @@ public class CampfirePotBlock extends BaseEntityBlock {
 
 
         // Bottle logic (recipes handled dynamically in BlockEntity Tick)
-        BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof CampfirePotBlockEntity potBE){
+        // ON POT
+        if (hitY >= POT_START_Y) {
             InteractionResult result = BoilingPotInteractionHandler.handleWaterInteractions(level, pos, player, hand, potBE.getWaterLevel(), 3, potBE.getCurrentFluid(), (newLevel, newFluid) -> {
                 potBE.setCurrentFluid(newFluid);
                 potBE.setWaterLevel(newLevel);
             });
-
             if (result != InteractionResult.PASS) return result;
+        }
+
+
+
+        // Item recipes (insert/extract with main hand)
+        // ON POT
+        if (hand == InteractionHand.MAIN_HAND && hitY >= POT_START_Y) {
+            if (!heldItem.isEmpty()) { // try INSERT with stack in hand
+                if (potBE.tryInsertIngredient(heldItem)) {
+                    level.playSound(null, pos, SoundEvents.SPLASH_POTION_BREAK, SoundSource.BLOCKS, 0.5f, 1.2f);
+                    return InteractionResult.sidedSuccess(level.isClientSide);
+                }
+            } else { // try EXTRACT with empty hands
+                if (potBE.tryExtractIngredient(player)) {
+                    level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5f, 1.2f);
+                    return InteractionResult.sidedSuccess(level.isClientSide);
+                }
+            }
         }
 
         return InteractionResult.PASS;
@@ -151,7 +175,7 @@ public class CampfirePotBlock extends BaseEntityBlock {
                 return (int)(potBE.getBoilingProgress() * 15.0f);
             }
             // max signal if ready for recipes
-            if (potBE.isReadyForRecipes()) {
+            if (potBE.isReadyForFluidTransmutation() || potBE.isReadyForItemRecipes()) {
                 return 15;
             }
         }
@@ -194,11 +218,27 @@ public class CampfirePotBlock extends BaseEntityBlock {
         builder.add(LIT, FACING, SPICY_FIRE, LEVEL, FLUID);
     }
 
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onRemove(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState newState, boolean movedByPiston) {
+        // if block changed -> drop items
+        if (!state.is(newState.getBlock())) {
+            BlockEntity be = level.getBlockEntity(pos);
+            if (be instanceof CampfirePotBlockEntity potBE) {
+                Containers.dropContents(level, pos, potBE);
+                level.updateNeighbourForOutputSignal(pos, this);
+            }
+        }
+
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
     @Override
     public ItemStack getCloneItemStack(BlockState state, HitResult target, BlockGetter level, BlockPos pos, Player player){
         double relativeY = target.getLocation().y - pos.getY();
 
-        if (relativeY < 0.44){
+        if (relativeY < POT_START_Y){
             boolean isSpicy = state.getValue(SPICY_FIRE);
             return isSpicy ? new ItemStack(ModBlocks.SPICY_CAMPFIRE.get()) : new ItemStack(Items.CAMPFIRE);
         }

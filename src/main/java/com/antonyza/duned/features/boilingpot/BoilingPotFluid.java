@@ -7,7 +7,8 @@ public enum BoilingPotFluid implements StringRepresentable {
     EMPTY("empty", 0xFFFFFF),
     DIRTY_WATER("dirty_water", 0x3F76E4),
     PURIFIED_WATER("purified_water", 0x84E2FF),
-    SPICY_WATER("spicy_water", 0xFF7300);
+    SPICE_RESIN("spice_resin", 0xFA8F74),
+    SPICE_ESSENCE("spice_essence", 0xE65EFF);
 
     private final String name;
     private final int hexColor;

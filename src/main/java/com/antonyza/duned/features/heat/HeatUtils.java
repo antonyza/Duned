@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 public class HeatUtils {
 
+    public static final double MIN_TEMP = 20.0;
     public static final double AMBIENT_TEMP = 20.0;
 
     // How much this block outputs heat

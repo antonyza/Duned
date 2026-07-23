@@ -86,15 +86,5 @@ public class ModRecipeProvider extends RecipeProvider {
 
         // STILLSUIT REMOVAL
         SpecialRecipeBuilder.special(ModRecipes.STILLSUIT_REMOVAL.get()).save(consumer, DunedMod.MOD_ID + ":stillsuit_removal");
-
-
-
-
-        // BOILING POT RECIPES
-        BoilingPotRecipeBuilder.forFluid("spicy_water_from_oxidized_spice",
-                BoilingPotFluid.PURIFIED_WATER,
-                Ingredient.of(ModItems.SPICE_MELANGE_OXIDIZED.get()),
-                BoilingPotFluid.SPICY_WATER
-        ).save(consumer);
     }
 }

@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -99,6 +100,7 @@ public class BoilingPotBlock extends AbstractCauldronBlock implements SimpleWate
             CompoundTag tag = stack.getTag();
             int currentLevel = tag.getInt("waterLevel");
 
+            // not empty w/ fluid
             if (currentLevel > 0 && tag.contains("fluid")) {
                 String fluidStr = tag.getString("fluid");
                 BoilingPotFluid fluid = BoilingPotFluid.EMPTY;
@@ -110,9 +112,11 @@ public class BoilingPotBlock extends AbstractCauldronBlock implements SimpleWate
                     }
                 }
 
-                if (fluid != BoilingPotFluid.EMPTY) {
-                    tooltip.add(Component.translatable("tooltip.duned.boiling_pot." + fluid.getSerializedName()).withStyle(Style.EMPTY.withColor(fluid.getHexColor())));
-                    tooltip.add(Component.literal("Level: " + currentLevel + "/3").withStyle(ChatFormatting.GRAY));
+                if (fluid != BoilingPotFluid.EMPTY) { // safety check
+                    MutableComponent fluidText = Component.translatable("tooltip.duned.boiling_pot." + fluid.getSerializedName()).withStyle(Style.EMPTY.withColor(fluid.getHexColor()));
+                    MutableComponent levelText = Component.literal(" (" + currentLevel + "/" + CAPACITY + ")").withStyle(ChatFormatting.GRAY);
+                    tooltip.add(fluidText.append(levelText));
+
                     super.appendHoverText(stack, level, tooltip, flag);
                     return;
                 }

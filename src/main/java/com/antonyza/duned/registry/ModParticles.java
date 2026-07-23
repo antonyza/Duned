@@ -29,6 +29,15 @@ public class ModParticles {
     public static final RegistryObject<SimpleParticleType> STEAM =
             PARTICLES.register("steam", () -> new SimpleParticleType(true));
 
+    public static final RegistryObject<SimpleParticleType> SPICY_STEAM =
+            PARTICLES.register("spicy_steam", () -> new SimpleParticleType(true));
+
+    public static final RegistryObject<SimpleParticleType> SPICE_RESIN_BUBBLE_POP =
+            PARTICLES.register("spice_resin_bubble_pop", () -> new SimpleParticleType(false));
+
+    public static final RegistryObject<SimpleParticleType> SPICE_ESSENCE_BUBBLE_POP =
+            PARTICLES.register("spice_essence_bubble_pop", () -> new SimpleParticleType(false));
+
     public static void register(IEventBus bus) {
         PARTICLES.register(bus);
     }

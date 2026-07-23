@@ -1,5 +1,7 @@
 package com.antonyza.duned.features.heat;
 
+import com.antonyza.duned.features.general.GeneralUtils;
+
 public interface IHeatBlock {
 
     // --- STATE ---
@@ -12,6 +14,7 @@ public interface IHeatBlock {
 
     // --- CONFIGURATION ---
     default double getMaxTemperature() { return 1000.0; }
+    default double getMinTemperature() { return HeatUtils.MIN_TEMP; }
     default double getHeatupRate() { return 2.0; }   // °C per tick
     default double getCooldownRate() { return 1.0; } // °C per tick
 
@@ -24,13 +27,13 @@ public interface IHeatBlock {
     default void tickHeat(double targetTemp, Runnable onIntegerChange) {
         double currentTemperature = getTemperature();
         int currentTemperatureInt = getIntTemperature();
-        double cappedTarget = Math.min(targetTemp, getMaxTemperature());
+        double clampedTarget = GeneralUtils.clamp(getMinTemperature(), targetTemp, getMaxTemperature());
 
         // heat up, cool down or stay in the same temperature
-        if (currentTemperature < cappedTarget) {
-            setTemperature(Math.min(cappedTarget, currentTemperature + getHeatupRate()));
-        } else if (currentTemperature > cappedTarget) {
-            setTemperature(Math.max(cappedTarget, currentTemperature - getCooldownRate()));
+        if (currentTemperature < clampedTarget) {
+            setTemperature(Math.min(clampedTarget, currentTemperature + getHeatupRate()));
+        } else if (currentTemperature > clampedTarget) {
+            setTemperature(Math.max(clampedTarget, currentTemperature - getCooldownRate()));
         }
         int newTemperatureInt = getIntTemperature();
 

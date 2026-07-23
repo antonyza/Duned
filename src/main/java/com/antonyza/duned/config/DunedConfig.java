@@ -19,14 +19,16 @@ public class DunedConfig {
     public static ForgeConfigSpec.ConfigValue<Integer> SWEAT_EVAPORATION_TIME;
     public static ForgeConfigSpec.ConfigValue<Integer> SWEAT_PROCESS_TIME;
     public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_DRINK_TIME;
-    public static ForgeConfigSpec.DoubleValue MAX_EXHAUSTION;
+    public static ForgeConfigSpec.ConfigValue<Double> MAX_EXHAUSTION;
     public static ForgeConfigSpec.ConfigValue<Integer> SPAWN_GRACE_PERIOD_TICKS;
     public static ForgeConfigSpec.ConfigValue<Integer> RESPAWN_GRACE_PERIOD_TICKS;
     public static ForgeConfigSpec.ConfigValue<Integer> STOP_REGEN_LEVEL;
     public static ForgeConfigSpec.ConfigValue<Integer> STOP_SPRINTING_LEVEL;
     public static ForgeConfigSpec.ConfigValue<Boolean> DIZZINESS_WHEN_THIRSTY;
     public static ForgeConfigSpec.ConfigValue<Integer> POT_BOIL_TIME;
-    public static ForgeConfigSpec.DoubleValue SPICY_POT_SPEEDUP;
+    public static ForgeConfigSpec.ConfigValue<Double> SPICY_POT_SPEEDUP;
+    public static ForgeConfigSpec.ConfigValue<Integer> MINIMUM_PURIFIED_WATER_TEMPERATURE;
+    public static ForgeConfigSpec.ConfigValue<Integer> MINIMUM_SPICE_LIQUIDS_TEMPERATURE;
     public static ForgeConfigSpec.ConfigValue<Integer> SPICY_CAMPFIRE_BURN_TIME;
     public static ForgeConfigSpec.ConfigValue<Boolean> OXIDIZE_SPICE_IN_CREATIVE;
     public static ForgeConfigSpec.ConfigValue<Integer> STILLSUIT_UPGRADES_TIME;
@@ -57,6 +59,8 @@ public class DunedConfig {
         SWEAT_EVAPORATION_TIME = BUILDER.comment("Time in seconds for a sweat drop (half a bar) to evaporate. Sweat only evaporates when not wearing all stillsuit armor pieces.").defineInRange("sweatEvaporationTime", 60, 0, Integer.MAX_VALUE);
         POT_BOIL_TIME = BUILDER.comment("Time in seconds that a boiling pot inside a vanilla campfire takes to boil the water.").defineInRange("potBoilTime", 60, 0, Integer.MAX_VALUE);
         SPICY_POT_SPEEDUP = BUILDER.comment("How much faster a spicy campfire boils water (1.0x is the same as the vanilla campfire)").defineInRange("spicyCampfireSpeedup", 2.0, 1.0, Double.MAX_VALUE);
+        MINIMUM_PURIFIED_WATER_TEMPERATURE = BUILDER.comment("The required minimum temperature in Celsius that is needed to boil Dirty Water to Purified Water. Also the minimum temperature to process item recipes in it. Sets the vanilla campfire's temperature to this as well!").defineInRange("purifiedWaterTemperature", 100, 50, 1000);
+        MINIMUM_SPICE_LIQUIDS_TEMPERATURE = BUILDER.comment("The required minimum temperature in Celsius that is needed to transmutate Purified Water to either Spice Resin or Spice Essence. Also the minimum temperature to process item recipes in it. Sets the spicy campfire's temperature to this as well!").defineInRange("spiceLiquidsTemperature", 300, 50, 10000);
         DIZZINESS_WHEN_THIRSTY = BUILDER.comment("If true, a dizziness effect will render when very thirsty.").define("thirstDizziness", true);
         BUILDER.pop();
 
@@ -175,7 +179,7 @@ public class DunedConfig {
         // SPICE
         BUILDER.push("Spice");
 
-        SPICY_CAMPFIRE_BURN_TIME = BUILDER.comment("Time in seconds that a spicy campfire will stay lit until it burns out.").defineInRange("spicyCampfireBurnTime", 300, 0, Integer.MAX_VALUE);
+        SPICY_CAMPFIRE_BURN_TIME = BUILDER.comment("Time in seconds that a spicy campfire will stay lit until it burns out.").defineInRange("spicyCampfireBurnTime", 600, 0, Integer.MAX_VALUE);
         OXIDIZE_SPICE_IN_CREATIVE = BUILDER.comment("Should Fresh Spice Melange continue oxidizing when in creative/spectator mode?").define("oxidizeInCreative", false);
 
         BUILDER.pop();

@@ -1,5 +1,6 @@
 package com.antonyza.duned.plugin.wthit;
 
+import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.features.boilingpot.BoilingPotFluid;
 import com.antonyza.duned.features.boilingpot.block.BoilingPotBlock;
 import com.antonyza.duned.features.boilingpot.block.CampfirePotBlock;
@@ -27,11 +28,10 @@ public class WTHITCampfirePotBlockTooltipProvider implements IBlockComponentProv
                 MutableComponent fluidComponent = Component.translatable("tooltip.duned.boiling_pot." + fluid.getSerializedName())
                         .withStyle(Style.EMPTY.withColor(fluid.getHexColor()));
 
-                MutableComponent levelComponent = Component.literal("Level: " + waterLevel + "/" + BoilingPotBlock.CAPACITY)
+                MutableComponent levelComponent = Component.literal(" (" + waterLevel + "/" + BoilingPotBlock.CAPACITY + ")")
                         .withStyle(ChatFormatting.GRAY);
 
-                tooltip.addLine(fluidComponent);
-                tooltip.addLine(levelComponent);
+                tooltip.addLine(fluidComponent.append(levelComponent));
             } else {
                 tooltip.addLine(Component.translatable("tooltip.duned.boiling_pot.empty").withStyle(ChatFormatting.GRAY));
             }
@@ -40,8 +40,8 @@ public class WTHITCampfirePotBlockTooltipProvider implements IBlockComponentProv
             int currentTemp = potBE.getIntTemperature();
             String tempStr = currentTemp + "°C";
 
-            ChatFormatting tempColor = (currentTemp >= 100.0) ? ChatFormatting.RED
-                    : (currentTemp > 20.0)  ? ChatFormatting.GOLD
+            ChatFormatting tempColor = (currentTemp >= DunedConfig.MINIMUM_SPICE_LIQUIDS_TEMPERATURE.get()) ? ChatFormatting.GOLD
+                    : (currentTemp >= DunedConfig.MINIMUM_PURIFIED_WATER_TEMPERATURE.get())  ? ChatFormatting.YELLOW
                       : ChatFormatting.GRAY;
 
             MutableComponent tempComponent = Component.literal("Temperature: ").withStyle(ChatFormatting.GRAY)
@@ -84,6 +84,10 @@ public class WTHITCampfirePotBlockTooltipProvider implements IBlockComponentProv
                 }
 
                 tooltip.addLine(line);
+            }
+
+            if (potBE.hasIngredients()) {
+                tooltip.addLine(); // empty line to seperate ingredients with above tooltip info
             }
         }
     }

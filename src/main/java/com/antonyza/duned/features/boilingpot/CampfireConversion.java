@@ -157,9 +157,8 @@ public class CampfireConversion {
     }
 
 
-    public static boolean tryPickupPot(Level level, BlockPos pos, Player player, BlockState state, BlockHitResult hit, InteractionHand hand) {
-        double relativeY = hit.getLocation().y - pos.getY();
-        if (player.getMainHandItem().isEmpty() && hand == InteractionHand.MAIN_HAND && player.isCrouching() && relativeY >= 0.44){
+    public static boolean tryPickupPot(Level level, BlockPos pos, Player player, BlockState state, InteractionHand hand) {
+        if (player.getMainHandItem().isEmpty() && hand == InteractionHand.MAIN_HAND && player.isCrouching()){
             if (!level.isClientSide) {
                 BlockEntity be = level.getBlockEntity(pos);
                 int burnTicks = SpicyCampfireBlockEntity.getMaxBurnTicks();
