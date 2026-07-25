@@ -81,10 +81,12 @@ public class StillsuitUpgradeRecipe extends SmithingTransformRecipe {
 
     @Override
     public @NotNull RecipeSerializer<?> getSerializer() {
-        return ModRecipes.STILLSUIT_UPGRADE_SERIALIZER.get();
+        return Serializer.INSTANCE;
     }
 
     public static class Serializer implements RecipeSerializer<StillsuitUpgradeRecipe> {
+        public static final Serializer INSTANCE = new Serializer();
+
        @Override
         public @NotNull StillsuitUpgradeRecipe fromJson(@NotNull ResourceLocation recipeID, @NotNull JsonObject json) {
             Ingredient template = Ingredient.fromJson(GsonHelper.getNonNull(json, "template"));

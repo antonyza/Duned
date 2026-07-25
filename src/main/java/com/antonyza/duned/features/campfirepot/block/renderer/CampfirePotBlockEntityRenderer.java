@@ -1,9 +1,9 @@
-package com.antonyza.duned.features.boilingpot.block.renderer;
+package com.antonyza.duned.features.campfirepot.block.renderer;
 
-import com.antonyza.duned.features.boilingpot.BoilingPotFluid;
-import com.antonyza.duned.features.boilingpot.block.BoilingPotBlock;
+import com.antonyza.duned.features.transmutation.TransmutationFluid;
+import com.antonyza.duned.features.campfirepot.block.BoilingPotBlock;
 import com.antonyza.duned.features.general.client.GuiUtils;
-import com.antonyza.duned.features.boilingpot.block.entity.CampfirePotBlockEntity;
+import com.antonyza.duned.features.campfirepot.block.entity.CampfirePotBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -18,7 +18,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -32,26 +31,26 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
     }
 
     @Override
-    public void render(CampfirePotBlockEntity be, float partialTick, @NotNull PoseStack poseStack, @NotNull MultiBufferSource bufferSource, int packedLight, int packedOverlay){
+    public void render(@NotNull CampfirePotBlockEntity be, float partialTick, @NotNull PoseStack poseStack, @NotNull MultiBufferSource bufferSource, int packedLight, int packedOverlay){
 
-        // --- RENDER THE WATER PLANE ---
-        renderWaterPlane(poseStack, bufferSource, packedLight, packedOverlay, be);
+        // --- RENDER THE FLUID PLANE ---
+        renderFluidPlane(poseStack, bufferSource, packedLight, packedOverlay, be);
 
         // --- RENDER RECIPE ITEMS ---
         renderItemRecipes(poseStack, bufferSource, packedLight, packedOverlay, be, partialTick);
     }
 
 
-    private void renderWaterPlane(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, CampfirePotBlockEntity be) {
-        int waterLevel = be.getWaterLevel();
-        BoilingPotFluid currentFluid = be.getCurrentFluid();
-        if (waterLevel <= 0 || waterLevel > BoilingPotBlock.CAPACITY || currentFluid == BoilingPotFluid.EMPTY) return;
+    private void renderFluidPlane(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, CampfirePotBlockEntity be) {
+        int fluidLevel = be.getFluidLevel();
+        TransmutationFluid currentFluid = be.getCurrentFluid();
+        if (fluidLevel <= 0 || fluidLevel > BoilingPotBlock.CAPACITY || currentFluid == TransmutationFluid.EMPTY) return;
 
         // determine Color (interpolate if boiling dirty water)
         int color = currentFluid.getHexColor();
         if (be.isBoiling()) {
             float progress = be.getBoilingProgress();
-            color = GuiUtils.interpolateColor(BoilingPotFluid.DIRTY_WATER.getHexColor(), BoilingPotFluid.PURIFIED_WATER.getHexColor(), progress);
+            color = GuiUtils.interpolateColor(TransmutationFluid.DIRTY_WATER.getHexColor(), TransmutationFluid.PURIFIED_WATER.getHexColor(), progress);
         }
 
         float r = ((color >> 16) & 0xFF) / 255.0F;
@@ -59,7 +58,7 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
         float b = (color & 0xFF) / 255.0F;
 
         // determine Height
-        float heightOffset = getWaterHeightOffset(waterLevel);
+        float heightOffset = getFluidLevelHeightOffset(fluidLevel);
 
         // render
         TextureAtlasSprite waterSprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(ResourceLocation.withDefaultNamespace("block/water_still"));
@@ -76,13 +75,13 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
         poseStack.popPose();
     }
 
-    private static float getWaterHeightOffset(int waterLevel) {
-        return 0.5F + (waterLevel * 0.125F);
+    private static float getFluidLevelHeightOffset(int fluidLevel) {
+        return 0.5F + (fluidLevel * 0.125F);
     }
 
 
     private void renderItemRecipes(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, CampfirePotBlockEntity be, float partialTick) {
-        int waterLevel = be.getWaterLevel();
+        int fluidLevel = be.getFluidLevel();
         float hoverOffset; // hovering effect
         if (be.isReadyForItemRecipes()) {
             assert be.getLevel() != null;
@@ -90,12 +89,11 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
         } else {
             hoverOffset = 0.0f;
         }
-        float itemY = getWaterHeightOffset(waterLevel) + 0.02F + hoverOffset;
-        int tiltAngle = 65 - (waterLevel * 10);
+        float itemY = getFluidLevelHeightOffset(fluidLevel) + 0.02F + hoverOffset;
+        int tiltAngle = 65 - (fluidLevel * 10);
 
-        for (int i = 0; i < CampfirePotBlockEntity.INGREDIENT_SLOTS.length; i++) {
-            int slotIndex = CampfirePotBlockEntity.INGREDIENT_SLOTS[i];
-            ItemStack stack = be.getItem(slotIndex);
+        for (int i = 0; i < be.getIngredientSlotCount(); i++) {
+            ItemStack stack = be.getIngredientItem(i);
 
             if (!stack.isEmpty()) {
                 poseStack.pushPose();

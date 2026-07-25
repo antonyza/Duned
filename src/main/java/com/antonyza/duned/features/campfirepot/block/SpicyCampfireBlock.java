@@ -1,8 +1,8 @@
-package com.antonyza.duned.features.boilingpot.block;
+package com.antonyza.duned.features.campfirepot.block;
 
-import com.antonyza.duned.features.boilingpot.CampfireConversion;
+import com.antonyza.duned.features.campfirepot.CampfireConversionHandler;
 import com.antonyza.duned.registry.ModBlockEntities;
-import com.antonyza.duned.features.boilingpot.block.entity.SpicyCampfireBlockEntity;
+import com.antonyza.duned.features.campfirepot.block.entity.SpicyCampfireBlockEntity;
 import com.antonyza.duned.registry.ModParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -44,13 +44,13 @@ public class SpicyCampfireBlock extends CampfireBlock {
         ItemStack heldItem = player.getItemInHand(hand);
 
         // all check the held item stack
-        if (CampfireConversion.tryConvertToPot(level, pos, player, heldItem, state)) {
+        if (CampfireConversionHandler.tryConvertToPot(level, pos, player, heldItem, state)) {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (CampfireConversion.tryConvertToSpicyCampfire(level, pos, player, heldItem, state)) {
+        if (CampfireConversionHandler.tryConvertToSpicyCampfire(level, pos, player, heldItem, state)) {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (CampfireConversion.tryConvertToVanillaCampfire(level, pos, player, heldItem, state, hand)) {
+        if (CampfireConversionHandler.tryConvertToVanillaCampfire(level, pos, player, heldItem, state, hand)) {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 

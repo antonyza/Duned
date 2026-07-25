@@ -1,6 +1,6 @@
 package com.antonyza.duned.datagen;
 
-import com.antonyza.duned.features.boilingpot.block.CampfirePotBlock;
+import com.antonyza.duned.features.campfirepot.block.CampfirePotBlock;
 import com.antonyza.duned.registry.ModBlocks;
 import com.antonyza.duned.registry.ModItems;
 import net.minecraft.advancements.critereon.EnchantmentPredicate;

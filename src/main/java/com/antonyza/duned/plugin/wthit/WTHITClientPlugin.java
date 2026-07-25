@@ -1,8 +1,8 @@
 package com.antonyza.duned.plugin.wthit;
 
-import com.antonyza.duned.features.boilingpot.block.BoilingPotBlock;
-import com.antonyza.duned.features.boilingpot.block.CampfirePotBlock;
-import com.antonyza.duned.features.boilingpot.block.SpicyCampfireBlock;
+import com.antonyza.duned.features.campfirepot.block.BoilingPotBlock;
+import com.antonyza.duned.features.campfirepot.block.CampfirePotBlock;
+import com.antonyza.duned.features.campfirepot.block.SpicyCampfireBlock;
 import mcp.mobius.waila.api.IClientRegistrar;
 import mcp.mobius.waila.api.IWailaClientPlugin;
 

@@ -1,11 +1,12 @@
-package com.antonyza.duned.features.boilingpot.block;
+package com.antonyza.duned.features.campfirepot.block;
 
-import com.antonyza.duned.features.boilingpot.BoilingPotFluid;
-import com.antonyza.duned.features.boilingpot.BoilingPotInteractionHandler;
-import com.antonyza.duned.features.boilingpot.CampfireConversion;
+import com.antonyza.duned.features.transmutation.TransmutationFluid;
+import com.antonyza.duned.features.campfirepot.BoilingPotInteractionHandler;
+import com.antonyza.duned.features.campfirepot.CampfireConversionHandler;
+import com.antonyza.duned.features.transmutation.block.AbstractTransmutationProcessorBlock;
 import com.antonyza.duned.registry.ModBlockEntities;
 import com.antonyza.duned.registry.ModBlocks;
-import com.antonyza.duned.features.boilingpot.block.entity.CampfirePotBlockEntity;
+import com.antonyza.duned.features.campfirepot.block.entity.CampfirePotBlockEntity;
 import com.antonyza.duned.registry.ModParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,12 +44,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class CampfirePotBlock extends BaseEntityBlock {
+public class CampfirePotBlock extends AbstractTransmutationProcessorBlock {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty SPICY_FIRE = BooleanProperty.create("spicy_fire");
-    public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 3);
-    public static final EnumProperty<BoilingPotFluid> FLUID = EnumProperty.create("fluid", BoilingPotFluid.class);
 
     private static final VoxelShape INSIDE = Block.box(4, 8, 4, 12, 15, 12);
     private static final VoxelShape HOLLOW_POT = Shapes.join(Block.box(2, 7, 2, 14, 15, 14), INSIDE, BooleanOp.ONLY_FIRST);
@@ -58,12 +57,10 @@ public class CampfirePotBlock extends BaseEntityBlock {
 
     public CampfirePotBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any()
+        this.registerDefaultState(this.defaultBlockState()
                 .setValue(LIT, Boolean.FALSE)
                 .setValue(FACING, Direction.NORTH)
-                .setValue(SPICY_FIRE, Boolean.FALSE)
-                .setValue(LEVEL, 0)
-                .setValue(FLUID, BoilingPotFluid.EMPTY));
+                .setValue(SPICY_FIRE, Boolean.FALSE));
     }
 
     @Override
@@ -77,17 +74,17 @@ public class CampfirePotBlock extends BaseEntityBlock {
 
         // all campfire conversion methods below check held item, if true then it was successful
         // ON POT
-        if (hitY >= POT_START_Y && CampfireConversion.tryPickupPot(level, pos, player, state, hand)) {
+        if (hitY >= POT_START_Y && CampfireConversionHandler.tryPickupPot(level, pos, player, state, hand)) {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
         // ON CAMPFIRE
-        if (hitY < POT_START_Y && CampfireConversion.tryTogglePotSpicy(level, pos, player, heldItem, state)) {
+        if (hitY < POT_START_Y && CampfireConversionHandler.tryTogglePotSpicy(level, pos, player, heldItem, state)) {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
         // ON CAMPFIRE
-        if (hitY < POT_START_Y && CampfireConversion.tryTogglePotVanilla(level, pos, player, heldItem, state, hand)) {
+        if (hitY < POT_START_Y && CampfireConversionHandler.tryTogglePotVanilla(level, pos, player, heldItem, state, hand)) {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
@@ -105,9 +102,9 @@ public class CampfirePotBlock extends BaseEntityBlock {
         // Bottle logic (recipes handled dynamically in BlockEntity Tick)
         // ON POT
         if (hitY >= POT_START_Y) {
-            InteractionResult result = BoilingPotInteractionHandler.handleWaterInteractions(level, pos, player, hand, potBE.getWaterLevel(), 3, potBE.getCurrentFluid(), (newLevel, newFluid) -> {
+            InteractionResult result = BoilingPotInteractionHandler.handleWaterInteractions(level, pos, player, hand, potBE.getFluidLevel(), 3, potBE.getCurrentFluid(), (newLevel, newFluid) -> {
                 potBE.setCurrentFluid(newFluid);
-                potBE.setWaterLevel(newLevel);
+                potBE.setFluidLevel(newLevel);
             });
             if (result != InteractionResult.PASS) return result;
         }
@@ -208,30 +205,13 @@ public class CampfirePotBlock extends BaseEntityBlock {
         return this.defaultBlockState()
                 .setValue(LIT, true)
                 .setValue(FACING, direction)
-                .setValue(SPICY_FIRE, false)
-                .setValue(LEVEL, 0)
-                .setValue(FLUID, BoilingPotFluid.EMPTY);
+                .setValue(SPICY_FIRE, false);
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(LIT, FACING, SPICY_FIRE, LEVEL, FLUID);
-    }
-
-
-    @Override
-    @SuppressWarnings("deprecation")
-    public void onRemove(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState newState, boolean movedByPiston) {
-        // if block changed -> drop items
-        if (!state.is(newState.getBlock())) {
-            BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof CampfirePotBlockEntity potBE) {
-                Containers.dropContents(level, pos, potBE);
-                level.updateNeighbourForOutputSignal(pos, this);
-            }
-        }
-
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        super.createBlockStateDefinition(builder);
+        builder.add(LIT, FACING, SPICY_FIRE);
     }
 
     @Override
@@ -248,7 +228,7 @@ public class CampfirePotBlock extends BaseEntityBlock {
 
     @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, @NotNull BlockState state, @NotNull BlockEntityType<T> type) {
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(@NotNull Level level, @NotNull BlockState state, @NotNull BlockEntityType<T> type) {
         if (level.isClientSide){
             return createTickerHelper(type, ModBlockEntities.SPICY_CAMPFIRE_POT_BE.get(), CampfirePotBlockEntity::particleTick);
         } else {

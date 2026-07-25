@@ -1,4 +1,4 @@
-package com.antonyza.duned.features.boilingpot.item;
+package com.antonyza.duned.features.campfirepot.item;
 
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.server.level.ServerPlayer;

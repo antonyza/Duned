@@ -1,23 +1,17 @@
-package com.antonyza.duned.features.boilingpot.client;
+package com.antonyza.duned.features.campfirepot.client;
 
 import com.antonyza.duned.DunedMod;
-import com.antonyza.duned.features.boilingpot.BoilingPotFluid;
-import com.antonyza.duned.features.boilingpot.block.BoilingPotBlock;
-import com.antonyza.duned.features.boilingpot.block.renderer.CampfirePotBlockEntityRenderer;
-import com.antonyza.duned.features.general.client.particle.SpiceParticle;
-import com.antonyza.duned.features.general.client.particle.SpicyLavaParticle;
-import com.antonyza.duned.features.general.client.particle.SpicySmokeParticle;
-import com.antonyza.duned.features.general.client.particle.SteamParticle;
+import com.antonyza.duned.features.transmutation.TransmutationFluid;
+import com.antonyza.duned.features.campfirepot.block.BoilingPotBlock;
+import com.antonyza.duned.features.campfirepot.block.renderer.CampfirePotBlockEntityRenderer;
 import com.antonyza.duned.registry.ModBlockEntities;
 import com.antonyza.duned.registry.ModBlocks;
-import com.antonyza.duned.registry.ModParticles;
 import net.minecraft.client.renderer.blockentity.CampfireRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
-import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -41,7 +35,7 @@ public class ClientModEvents {
         event.register((stack, tintIndex) -> {
             if (tintIndex == 0 && stack.hasTag() && stack.getTag() != null) {
                 String fluidStr = stack.getTag().getString("fluid");
-                for (BoilingPotFluid fluid : BoilingPotFluid.values()) {
+                for (TransmutationFluid fluid : TransmutationFluid.values()) {
                     if (fluid.getSerializedName().equals(fluidStr)) {
                         return fluid.getHexColor();
                     }

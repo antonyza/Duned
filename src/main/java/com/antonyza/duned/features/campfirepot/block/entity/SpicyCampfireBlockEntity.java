@@ -1,11 +1,11 @@
-package com.antonyza.duned.features.boilingpot.block.entity;
+package com.antonyza.duned.features.campfirepot.block.entity;
 
 import com.antonyza.duned.config.DunedConfig;
-import com.antonyza.duned.features.boilingpot.CampfireConversion;
+import com.antonyza.duned.features.campfirepot.CampfireConversionHandler;
 import com.antonyza.duned.features.spice.item.SpiceMelange;
 import com.antonyza.duned.registry.ModBlockEntities;
 import com.antonyza.duned.features.general.GeneralUtils;
-import com.antonyza.duned.features.boilingpot.block.SpicyCampfireBlock;
+import com.antonyza.duned.features.campfirepot.block.SpicyCampfireBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -14,7 +14,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
@@ -62,7 +61,7 @@ public class SpicyCampfireBlockEntity extends CampfireBlockEntity implements Wor
     public static void cooldownTick(Level level, BlockPos pos, BlockState state, SpicyCampfireBlockEntity be) {
         // try reignite if oxidized spice melange in hopper
         ItemStack slotItem = be.getItem(0);
-        if (CampfireConversion.tryConvertToSpicyCampfire(level, pos, null, slotItem, state)) {
+        if (CampfireConversionHandler.tryConvertToSpicyCampfire(level, pos, null, slotItem, state)) {
             return;
         }
 

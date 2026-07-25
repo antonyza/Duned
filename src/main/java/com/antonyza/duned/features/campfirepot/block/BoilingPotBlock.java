@@ -1,7 +1,7 @@
-package com.antonyza.duned.features.boilingpot.block;
+package com.antonyza.duned.features.campfirepot.block;
 
-import com.antonyza.duned.features.boilingpot.BoilingPotFluid;
-import com.antonyza.duned.features.boilingpot.BoilingPotInteractionHandler;
+import com.antonyza.duned.features.transmutation.TransmutationFluid;
+import com.antonyza.duned.features.campfirepot.BoilingPotInteractionHandler;
 import com.antonyza.duned.registry.ModBlocks;
 import com.antonyza.duned.features.general.GeneralUtils;
 import net.minecraft.ChatFormatting;
@@ -54,7 +54,7 @@ public class BoilingPotBlock extends AbstractCauldronBlock implements SimpleWate
 
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, CAPACITY);
-    public static final EnumProperty<BoilingPotFluid> FLUID = EnumProperty.create("fluid", BoilingPotFluid.class);
+    public static final EnumProperty<TransmutationFluid> FLUID = EnumProperty.create("fluid", TransmutationFluid.class);
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     public BoilingPotBlock(Properties properties){
@@ -62,7 +62,7 @@ public class BoilingPotBlock extends AbstractCauldronBlock implements SimpleWate
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(LEVEL, 0)
-                .setValue(FLUID, BoilingPotFluid.EMPTY)
+                .setValue(FLUID, TransmutationFluid.EMPTY)
                 .setValue(WATERLOGGED, false));
     }
 
@@ -74,18 +74,18 @@ public class BoilingPotBlock extends AbstractCauldronBlock implements SimpleWate
     }
 
 
-    private void setWaterLevel(Level level, BlockPos pos, BlockState state, int newLevel, BoilingPotFluid fluid) {
+    private void setWaterLevel(Level level, BlockPos pos, BlockState state, int newLevel, TransmutationFluid fluid) {
         int cappedLvl = GeneralUtils.clamp(0, newLevel, CAPACITY);
-        BoilingPotFluid newFluid = (cappedLvl == 0) ? BoilingPotFluid.EMPTY : fluid;
+        TransmutationFluid newFluid = (cappedLvl == 0) ? TransmutationFluid.EMPTY : fluid;
 
         if (state.getValue(LEVEL) == cappedLvl && state.getValue(FLUID) == newFluid) return;
 
         level.setBlock(pos, state.setValue(LEVEL, cappedLvl).setValue(FLUID, newFluid), 3);
     }
 
-    public static ItemStack getPotItemStack(int waterLevel, BoilingPotFluid fluid){
+    public static ItemStack getPotItemStack(int waterLevel, TransmutationFluid fluid){
         ItemStack pot = new ItemStack(ModBlocks.BOILING_POT.get());
-        if (waterLevel > 0 && fluid != BoilingPotFluid.EMPTY) {
+        if (waterLevel > 0 && fluid != TransmutationFluid.EMPTY) {
             CompoundTag tag = new CompoundTag();
             tag.putInt("waterLevel", waterLevel);
             tag.putString("fluid", fluid.getSerializedName());
@@ -103,16 +103,16 @@ public class BoilingPotBlock extends AbstractCauldronBlock implements SimpleWate
             // not empty w/ fluid
             if (currentLevel > 0 && tag.contains("fluid")) {
                 String fluidStr = tag.getString("fluid");
-                BoilingPotFluid fluid = BoilingPotFluid.EMPTY;
+                TransmutationFluid fluid = TransmutationFluid.EMPTY;
 
-                for (BoilingPotFluid f : BoilingPotFluid.values()) {
+                for (TransmutationFluid f : TransmutationFluid.values()) {
                     if (f.getSerializedName().equals(fluidStr)) {
                         fluid = f;
                         break;
                     }
                 }
 
-                if (fluid != BoilingPotFluid.EMPTY) { // safety check
+                if (fluid != TransmutationFluid.EMPTY) { // safety check
                     MutableComponent fluidText = Component.translatable("tooltip.duned.boiling_pot." + fluid.getSerializedName()).withStyle(Style.EMPTY.withColor(fluid.getHexColor()));
                     MutableComponent levelText = Component.literal(" (" + currentLevel + "/" + CAPACITY + ")").withStyle(ChatFormatting.GRAY);
                     tooltip.add(fluidText.append(levelText));
@@ -150,13 +150,13 @@ public class BoilingPotBlock extends AbstractCauldronBlock implements SimpleWate
 
     @Override
     public void handlePrecipitation(BlockState state, @NotNull Level level, @NotNull BlockPos pos, Biome.@NotNull Precipitation precipitation) {
-        BoilingPotFluid currentFluid = state.getValue(FLUID);
+        TransmutationFluid currentFluid = state.getValue(FLUID);
 
         if (precipitation == Biome.Precipitation.RAIN && state.getValue(LEVEL) < CAPACITY) {
             // rain only fills empty or already dirty pots
-            if (currentFluid == BoilingPotFluid.EMPTY || currentFluid == BoilingPotFluid.DIRTY_WATER) {
+            if (currentFluid == TransmutationFluid.EMPTY || currentFluid == TransmutationFluid.DIRTY_WATER) {
                 if (level.getRandom().nextFloat() < RAIN_FILL_CHANCE) {
-                    setWaterLevel(level, pos, state, state.getValue(LEVEL) + 1, BoilingPotFluid.DIRTY_WATER);
+                    setWaterLevel(level, pos, state, state.getValue(LEVEL) + 1, TransmutationFluid.DIRTY_WATER);
                     level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(state));
                 }
             }
@@ -172,7 +172,7 @@ public class BoilingPotBlock extends AbstractCauldronBlock implements SimpleWate
     public void playerWillDestroy(Level level, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull Player player){
         if (!level.isClientSide && !player.isCreative()){
             int currentLevel = state.getValue(LEVEL);
-            BoilingPotFluid fluid = state.getValue(FLUID);
+            TransmutationFluid fluid = state.getValue(FLUID);
 
             ItemStack pot = getPotItemStack(currentLevel, fluid);
             ItemEntity itemEntity = new ItemEntity(level, pos.getX() + 0.5f, pos.getY() + 0.5f, pos.getZ() + 0.5f, pot);
@@ -199,8 +199,8 @@ public class BoilingPotBlock extends AbstractCauldronBlock implements SimpleWate
 
             if (tag.contains("fluid")) {
                 String fluidStr = tag.getString("fluid");
-                BoilingPotFluid savedFluid = BoilingPotFluid.EMPTY;
-                for (BoilingPotFluid f : BoilingPotFluid.values()) {
+                TransmutationFluid savedFluid = TransmutationFluid.EMPTY;
+                for (TransmutationFluid f : TransmutationFluid.values()) {
                     if (f.getSerializedName().equals(fluidStr)) {
                         savedFluid = f;
                         break;

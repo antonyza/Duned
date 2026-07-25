@@ -1,8 +1,7 @@
 package com.antonyza.duned.datagen;
 
 import com.antonyza.duned.DunedMod;
-import com.antonyza.duned.features.boilingpot.BoilingPotFluid;
-import com.antonyza.duned.features.boilingpot.recipe.BoilingPotRecipeBuilder;
+import com.antonyza.duned.features.transmutation.recipe.BoilingRecipeBuilder;
 import com.antonyza.duned.registry.ModBlocks;
 import com.antonyza.duned.registry.ModItems;
 import com.antonyza.duned.registry.ModRecipes;
@@ -10,6 +9,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -86,5 +86,16 @@ public class ModRecipeProvider extends RecipeProvider {
 
         // STILLSUIT REMOVAL
         SpecialRecipeBuilder.special(ModRecipes.STILLSUIT_REMOVAL.get()).save(consumer, DunedMod.MOD_ID + ":stillsuit_removal");
+
+
+        // BOILING
+        BoilingRecipeBuilder.create(
+                "test",
+                100,
+                Ingredient.of(Items.BEEF),
+                new ItemStack(Items.COOKED_BEEF, 1),
+                100,
+                1
+        ).save(consumer);
     }
 }

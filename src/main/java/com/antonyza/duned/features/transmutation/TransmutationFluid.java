@@ -1,9 +1,9 @@
-package com.antonyza.duned.features.boilingpot;
+package com.antonyza.duned.features.transmutation;
 
 import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.NotNull;
 
-public enum BoilingPotFluid implements StringRepresentable {
+public enum TransmutationFluid implements StringRepresentable {
     EMPTY("empty", 0xFFFFFF),
     DIRTY_WATER("dirty_water", 0x3F76E4),
     PURIFIED_WATER("purified_water", 0x84E2FF),
@@ -13,7 +13,7 @@ public enum BoilingPotFluid implements StringRepresentable {
     private final String name;
     private final int hexColor;
 
-    BoilingPotFluid(String name, int color) {
+    TransmutationFluid(String name, int color) {
         this.name = name;
         this.hexColor = color;
     }

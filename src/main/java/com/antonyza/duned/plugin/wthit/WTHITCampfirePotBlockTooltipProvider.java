@@ -1,10 +1,10 @@
 package com.antonyza.duned.plugin.wthit;
 
 import com.antonyza.duned.config.DunedConfig;
-import com.antonyza.duned.features.boilingpot.BoilingPotFluid;
-import com.antonyza.duned.features.boilingpot.block.BoilingPotBlock;
-import com.antonyza.duned.features.boilingpot.block.CampfirePotBlock;
-import com.antonyza.duned.features.boilingpot.block.entity.CampfirePotBlockEntity;
+import com.antonyza.duned.features.transmutation.TransmutationFluid;
+import com.antonyza.duned.features.campfirepot.block.BoilingPotBlock;
+import com.antonyza.duned.features.campfirepot.block.CampfirePotBlock;
+import com.antonyza.duned.features.campfirepot.block.entity.CampfirePotBlockEntity;
 import mcp.mobius.waila.api.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -22,9 +22,9 @@ public class WTHITCampfirePotBlockTooltipProvider implements IBlockComponentProv
             BlockState state = blockEntity.getBlockState();
 
             // Fluid & Level Info
-            int waterLevel = potBE.getWaterLevel();
-            BoilingPotFluid fluid = potBE.getCurrentFluid();
-            if (waterLevel > 0 && fluid != BoilingPotFluid.EMPTY) {
+            int waterLevel = potBE.getFluidLevel();
+            TransmutationFluid fluid = potBE.getCurrentFluid();
+            if (waterLevel > 0 && fluid != TransmutationFluid.EMPTY) {
                 MutableComponent fluidComponent = Component.translatable("tooltip.duned.boiling_pot." + fluid.getSerializedName())
                         .withStyle(Style.EMPTY.withColor(fluid.getHexColor()));
 

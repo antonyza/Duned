@@ -1,7 +1,7 @@
 package com.antonyza.duned.plugin.wthit;
 
-import com.antonyza.duned.features.boilingpot.BoilingPotFluid;
-import com.antonyza.duned.features.boilingpot.block.BoilingPotBlock;
+import com.antonyza.duned.features.transmutation.TransmutationFluid;
+import com.antonyza.duned.features.campfirepot.block.BoilingPotBlock;
 import mcp.mobius.waila.api.IBlockAccessor;
 import mcp.mobius.waila.api.IBlockComponentProvider;
 import mcp.mobius.waila.api.IPluginConfig;
@@ -20,9 +20,9 @@ public class WTHITBoilingPotBlockTooltipProvider implements IBlockComponentProvi
 
         int waterLevel = state.hasProperty(BoilingPotBlock.LEVEL) ? state.getValue(BoilingPotBlock.LEVEL) : 0;
         // Read fluid instead of boolean
-        BoilingPotFluid fluid = state.hasProperty(BoilingPotBlock.FLUID) ? state.getValue(BoilingPotBlock.FLUID) : BoilingPotFluid.EMPTY;
+        TransmutationFluid fluid = state.hasProperty(BoilingPotBlock.FLUID) ? state.getValue(BoilingPotBlock.FLUID) : TransmutationFluid.EMPTY;
 
-        if (waterLevel > 0 && fluid != BoilingPotFluid.EMPTY) {
+        if (waterLevel > 0 && fluid != TransmutationFluid.EMPTY) {
             // Display Fluid Type with its specific color
             MutableComponent fluidComponent = Component.translatable("tooltip.duned.boiling_pot." + fluid.getSerializedName())
                     .withStyle(Style.EMPTY.withColor(fluid.getHexColor()));

@@ -1,6 +1,6 @@
 package com.antonyza.duned.mixin;
 
-import com.antonyza.duned.features.boilingpot.block.SpicyCampfireBlock;
+import com.antonyza.duned.features.campfirepot.block.SpicyCampfireBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ShovelItem;

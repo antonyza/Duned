@@ -1,11 +1,12 @@
-package com.antonyza.duned.features.boilingpot;
+package com.antonyza.duned.features.campfirepot;
 
-import com.antonyza.duned.features.boilingpot.block.BoilingPotBlock;
-import com.antonyza.duned.features.boilingpot.block.CampfirePotBlock;
-import com.antonyza.duned.features.boilingpot.block.SpicyCampfireBlock;
-import com.antonyza.duned.features.boilingpot.block.entity.CampfirePotBlockEntity;
-import com.antonyza.duned.features.boilingpot.block.entity.SpicyCampfireBlockEntity;
+import com.antonyza.duned.features.campfirepot.block.BoilingPotBlock;
+import com.antonyza.duned.features.campfirepot.block.CampfirePotBlock;
+import com.antonyza.duned.features.campfirepot.block.SpicyCampfireBlock;
+import com.antonyza.duned.features.campfirepot.block.entity.CampfirePotBlockEntity;
+import com.antonyza.duned.features.campfirepot.block.entity.SpicyCampfireBlockEntity;
 import com.antonyza.duned.features.spice.item.SpiceMelange;
+import com.antonyza.duned.features.transmutation.TransmutationFluid;
 import com.antonyza.duned.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -22,12 +23,11 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.phys.BlockHitResult;
 
 import javax.annotation.Nullable;
 
 
-public class CampfireConversion {
+public class CampfireConversionHandler {
 
     // Converts or reignites a campfire into a Spicy Campfire using Spice Melange.
     // Works for Vanilla Campfire -> Spicy Campfire, or unlit Spicy Campfire -> lit Spicy Campfire.
@@ -121,14 +121,14 @@ public class CampfireConversion {
 
                 // retain water level + fluid from the held pot
                 int waterLevel = 0;
-                BoilingPotFluid fluid = BoilingPotFluid.EMPTY;
+                TransmutationFluid fluid = TransmutationFluid.EMPTY;
 
                 if (stack.hasTag() && stack.getTag() != null) {
                     CompoundTag tag = stack.getTag();
                     if (tag.contains("waterLevel")) waterLevel = tag.getInt("waterLevel");
                     if (tag.contains("fluid")) {
                         String fluidStr = tag.getString("fluid");
-                        for (BoilingPotFluid f : BoilingPotFluid.values()) {
+                        for (TransmutationFluid f : TransmutationFluid.values()) {
                             if (f.getSerializedName().equals(fluidStr)) {
                                 fluid = f;
                                 break;
@@ -143,7 +143,7 @@ public class CampfireConversion {
 
                 BlockEntity be = level.getBlockEntity(pos);
                 if (be instanceof CampfirePotBlockEntity potBE) {
-                    potBE.setWaterLevel(waterLevel);
+                    potBE.setFluidLevel(waterLevel);
                     potBE.setCurrentFluid(fluid);
                     potBE.setBurnTicks(burnTicks);
                 }
@@ -162,14 +162,15 @@ public class CampfireConversion {
             if (!level.isClientSide) {
                 BlockEntity be = level.getBlockEntity(pos);
                 int burnTicks = SpicyCampfireBlockEntity.getMaxBurnTicks();
+                int fluidLevel = 0;
                 if (be instanceof CampfirePotBlockEntity potBE){
                     burnTicks = potBE.getBurnTicks();
+                    fluidLevel = potBE.getFluidLevel();
                 }
 
                 // get fluid properties from blockstate and give the pot item with that fluid
-                int currentLevel = state.getValue(CampfirePotBlock.LEVEL);
-                BoilingPotFluid fluid = state.getValue(CampfirePotBlock.FLUID);
-                ItemStack pot = BoilingPotBlock.getPotItemStack(currentLevel, fluid);
+                TransmutationFluid fluid = state.getValue(CampfirePotBlock.FLUID);
+                ItemStack pot = BoilingPotBlock.getPotItemStack(fluidLevel, fluid);
                 player.setItemInHand(hand, pot);
 
                 // replace campfire pot with the respective campfire block

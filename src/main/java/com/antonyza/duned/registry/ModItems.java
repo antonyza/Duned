@@ -1,7 +1,7 @@
 package com.antonyza.duned.registry;
 
 import com.antonyza.duned.DunedMod;
-import com.antonyza.duned.features.boilingpot.item.PurifiedWaterBottle;
+import com.antonyza.duned.features.campfirepot.item.PurifiedWaterBottle;
 import com.antonyza.duned.features.solar.item.SolarWandItem;
 import com.antonyza.duned.features.spice.item.SpiceMelange;
 import com.antonyza.duned.features.stillsuit.item.StillsuitArmorItem;
