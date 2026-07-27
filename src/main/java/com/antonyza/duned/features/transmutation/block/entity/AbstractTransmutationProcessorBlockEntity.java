@@ -1,8 +1,10 @@
-package com.antonyza.duned.features.transmutation;
+package com.antonyza.duned.features.transmutation.block.entity;
 
 import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.features.general.GeneralUtils;
 import com.antonyza.duned.features.heat.AbstractHeatBlockEntity;
+import com.antonyza.duned.features.transmutation.ModStrands;
+import com.antonyza.duned.features.transmutation.TransmutationFluid;
 import com.antonyza.duned.features.transmutation.block.AbstractTransmutationProcessorBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,33 +23,30 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class AbstractTransmutationProcessorBlockEntity extends AbstractHeatBlockEntity implements WorldlyContainer {
-    // Extra slots for fuel for the campfire pot
-    // + Ingredient slots for item transmutation recipes
     // first the extra slots then the ingredient slots (extra may be 0)
-    private NonNullList<ItemStack> items;
-    private int extraSlotCount;
-    private int ingredientSlotCount;
+    protected NonNullList<ItemStack> items;
+    protected int extraSlotCount;
+    protected int ingredientSlotCount;
 
     // --- FLUID MANAGEMENT ---
-    private int fluidLevel = 0;
-    private int maxFluidLevel;
-    private final int ingredientsPerFluidLevel = 1;
+    protected int fluidLevel = 0;
+    protected int maxFluidLevel;
 
 
     // --- TRANSMUTATION RECIPES ---
-    private int boilingTicks = 0; // Dirty Water -> Purified Water
-    private int[] transmutationTicks; // For item transmutation recipes
-    private int[] totalTransmutationTicks;
-    private boolean[] activeTransmutations;
+    protected int boilingTicks = 0; // Dirty Water -> Purified Water
+    protected int[] transmutationTicks; // For item transmutation recipes
+    protected int[] totalTransmutationTicks;
+    protected boolean[] activeTransmutations;
 
     public AbstractTransmutationProcessorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int extraSlotCount, int maxFluidLevel, double maxTemp, double heatupRate, double coolDownRate) {
         super(type, pos, state, maxTemp, heatupRate, coolDownRate);
 
+        this.maxFluidLevel = maxFluidLevel;
         this.extraSlotCount = extraSlotCount;
-        this.ingredientSlotCount = maxFluidLevel * ingredientsPerFluidLevel;
+        this.ingredientSlotCount = getExpectedIngredientCount(getCurrentFluid(), this.maxFluidLevel);
         this.items = NonNullList.withSize(extraSlotCount + ingredientSlotCount, ItemStack.EMPTY);
 
-        this.maxFluidLevel = maxFluidLevel;
         this.transmutationTicks = new int[ingredientSlotCount];
         this.totalTransmutationTicks = new int[ingredientSlotCount];
         this.activeTransmutations = new boolean[ingredientSlotCount];
@@ -56,10 +55,11 @@ public abstract class AbstractTransmutationProcessorBlockEntity extends Abstract
 
     // ---- ABSTRACT METHODS ----
 
-    public abstract int getFluidCost(TransmutationFluid fluid); // Fluid cost (in fluid levels) for recipes per fluid
+    public abstract int getFluidCost(TransmutationFluid fluid); // Fluid cost (in fluid levels) for recipes per fluid. Positive numbers
     public abstract int getMaxBoilingTicks();
-
-
+    public abstract int getExpectedIngredientCount(TransmutationFluid fluid, int maxFluidLevel); // Total ingredient slots allowed based on the given fluid and its max level (capacity)
+    public abstract int getCatalystIndex();
+    public abstract int getMaxCatalystStackSize();
 
 
 
@@ -86,6 +86,16 @@ public abstract class AbstractTransmutationProcessorBlockEntity extends Abstract
         if (fluid != TransmutationFluid.DIRTY_WATER) {
             this.boilingTicks = 0;
         }
+
+        // reset all transmutations as well
+        resetAllTransmutations();
+
+        // update total ingredient slots
+        resizeIngredientsInventory(getExpectedIngredientCount(fluid, getMaxFluidLevel()));
+
+        // catalyst safeguard
+        tickCatalystSafeguard();
+
         this.markUpdated();
     }
 
@@ -98,9 +108,8 @@ public abstract class AbstractTransmutationProcessorBlockEntity extends Abstract
         if (getFluidLevel() == newLevel) return;
         this.fluidLevel = newLevel;
 
-        // if empty now -> reset boiling and sync empty fluid state
+        // if empty now ->sync empty fluid state (and all transmutations/boiling etc)
         if (this.fluidLevel == 0) {
-            this.boilingTicks = 0;
             setCurrentFluid(TransmutationFluid.EMPTY);
         }
 
@@ -122,7 +131,12 @@ public abstract class AbstractTransmutationProcessorBlockEntity extends Abstract
             setFluidLevel(newMax);
         }
 
-        resizeIngredientsInventory(newMax * ingredientsPerFluidLevel);
+        // update total ingredient slots
+        resizeIngredientsInventory(getExpectedIngredientCount());
+    }
+
+    public int getCurrentFluidCost() {
+        return getFluidCost(getCurrentFluid());
     }
 
 
@@ -203,154 +217,37 @@ public abstract class AbstractTransmutationProcessorBlockEntity extends Abstract
     }
 
 
+    // does the processor have the correct fluid, fluid level and temperature?
+    // FOR ITEM TRANSMUTATION RECIPES
+    public boolean matchesEnvironment(TransmutationFluid requiredFluid, int requiredMinTemp) {
+        if (getCurrentFluid() != requiredFluid) {
+            return false;
+        }
 
+        if (getFluidLevel() < getFluidCost(requiredFluid)) {
+            return false;
+        }
 
+        // recipe's min temperature must comply with min fluid's temperature from config
+        int configMinTemp = (requiredFluid == TransmutationFluid.PURIFIED_WATER) ? DunedConfig.MINIMUM_PURIFIED_WATER_TEMPERATURE.get() : DunedConfig.MINIMUM_SPICE_LIQUIDS_TEMPERATURE.get();
+        int effectiveMinTemp = Math.max(requiredMinTemp, configMinTemp);
 
-    // ---- INVENTORY SLOTS ----
-
-    public boolean isValidIngredientIndex(int ingredientIndex) {
-        return ingredientIndex >= 0 && ingredientIndex < getIngredientSlotCount();
+        return getIntTemperature() >= effectiveMinTemp;
     }
 
-    public boolean isValidExtraIndex(int extraIndex) {
-        return extraIndex >= 0 && extraIndex < getExtraSlotCount();
-    }
+
+
+
+    // ---- SLOTS ----
 
     public boolean isValidSlot(int slot) {
         return slot >= 0 && slot < getTotalSlotCount();
-    }
-
-    public boolean isIngredientSlot(int slot) {
-        return slot >= getExtraSlotCount() && slot < getTotalSlotCount();
-    }
-
-    public boolean isExtraSlot(int slot) {
-        return slot >= 0 && slot < getExtraSlotCount();
-    }
-
-
-    public int ingredientIndexToSlot(int ingredientIndex) {
-        if (!isValidIngredientIndex(ingredientIndex)) return -1;
-        return getExtraSlotCount() + ingredientIndex;
-    }
-
-    public int slotToIngredientIndex(int slot) {
-        if (!isIngredientSlot(slot)) return -1;
-        return slot - getExtraSlotCount();
-    }
-
-    public @NotNull ItemStack getIngredientItem(int ingredientIndex) {
-        int slot = ingredientIndexToSlot(ingredientIndex);
-        if (slot == -1) return ItemStack.EMPTY;
-        return getItem(slot);
-    }
-
-    public void setIngredientItem(int ingredientIndex, @NotNull ItemStack stack) {
-        int slot = ingredientIndexToSlot(ingredientIndex);
-        if (slot == -1) return;
-        setItem(slot, stack);
-    }
-
-
-    public int extraIndexToSlot(int extraIndex) {
-        if (!isValidExtraIndex(extraIndex)) return -1;
-        return extraIndex; // starting from 0
-    }
-
-    public int slotToExtraIndex(int slot) {
-        if (!isExtraSlot(slot)) return -1;
-        return slot;
-    }
-
-    public @NotNull ItemStack getExtraItem(int extraIndex) {
-        int slot = extraIndexToSlot(extraIndex);
-        if (slot == -1) return ItemStack.EMPTY;
-        return getItem(slot);
-    }
-
-    public void setExtraItem(int extraIndex, @NotNull ItemStack stack) {
-        int slot = extraIndexToSlot(extraIndex);
-        if (slot == -1) return;
-        setItem(slot, stack);
-    }
-
-
-
-    public int getExtraSlotCount() {
-        return this.extraSlotCount;
-    }
-
-    public int getIngredientSlotCount() {
-        return this.ingredientSlotCount;
     }
 
     public int getTotalSlotCount() {
         return getExtraSlotCount() + getIngredientSlotCount();
     }
 
-    // extra slots first then ingredient slots
-    // if extra = 1 then ingredients in [1, 2, 3...]
-    // if extra = 2 then in [2, 3, 4...] etc
-    public int[] getIngredientSlots() {
-        int extra = getExtraSlotCount();
-        int count = getIngredientSlotCount();
-        int[] slots = new int[count];
-        for (int i = 0; i < count; i++) {
-            slots[i] = extra + i;
-        }
-        return slots;
-    }
-
-    public boolean tryInsertIngredient(ItemStack stack) {
-        for (int slot : getIngredientSlots()) {
-            if (this.getItem(slot).isEmpty()) {
-                this.setItem(slot, stack.split(1));
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public boolean tryExtractIngredient(Player player) {
-        // start from the last ingredient added
-        int[] ingredientSlots = getIngredientSlots();
-        for (int i = ingredientSlots.length - 1; i >= 0; i--) {
-            int slot = ingredientSlots[i];
-            ItemStack stack = this.getItem(slot);
-            if (!stack.isEmpty()) {
-                player.getInventory().placeItemBackInInventory(stack);
-                this.setItem(slot, ItemStack.EMPTY);
-                return true;
-            }
-        }
-        return false;
-    }
-
-
-    public SimpleContainer getIngredientsContainer() {
-        int[] slots = getIngredientSlots();
-        ItemStack[] itemStacks = new ItemStack[slots.length];
-        for (int i = 0; i < slots.length; i++) {
-            itemStacks[i] = getItem(slots[i]);
-        }
-        return new SimpleContainer(itemStacks);
-    }
-
-    public boolean hasIngredients() {
-        for (int slot : getIngredientSlots()) {
-            if (!this.getItem(slot).isEmpty()) return true;
-        }
-        return false;
-    }
-
-
-
-    private void resizeIngredientsInventory(int newIngredientCount) {
-        resizeInventory(getExtraSlotCount(), newIngredientCount);
-    }
-    private void resizeExtraInventory(int newExtraCount) {
-        resizeInventory(newExtraCount, getIngredientSlotCount());
-    }
     private void resizeInventory(int newExtraCount, int newIngredientCount) {
         int oldExtraCount = getExtraSlotCount();
         int oldIngredientCount = this.transmutationTicks.length;
@@ -439,8 +336,248 @@ public abstract class AbstractTransmutationProcessorBlockEntity extends Abstract
 
 
 
-    // ---- ITEM TRANSMUTATION RECIPES ----
 
+    // ---- EXTRA SLOTS ----
+
+    public boolean isValidExtraIndex(int extraIndex) {
+        return extraIndex >= 0 && extraIndex < getExtraSlotCount();
+    }
+
+    public boolean isExtraSlot(int slot) {
+        return slot >= 0 && slot < getExtraSlotCount();
+    }
+
+    public int extraIndexToSlot(int extraIndex) {
+        if (!isValidExtraIndex(extraIndex)) return -1;
+        return extraIndex; // starting from 0
+    }
+
+    public int slotToExtraIndex(int slot) {
+        if (!isExtraSlot(slot)) return -1;
+        return slot;
+    }
+
+    public @NotNull ItemStack getExtraItem(int extraIndex) {
+        int slot = extraIndexToSlot(extraIndex);
+        if (slot == -1) return ItemStack.EMPTY;
+        return getItem(slot);
+    }
+
+    public void setExtraItem(int extraIndex, @NotNull ItemStack stack) {
+        int slot = extraIndexToSlot(extraIndex);
+        if (slot == -1) return;
+        setItem(slot, stack);
+    }
+
+    public int getExtraSlotCount() {
+        return this.extraSlotCount;
+    }
+
+    private void resizeExtraInventory(int newExtraCount) {
+        resizeInventory(newExtraCount, getIngredientSlotCount());
+    }
+
+    // ---- CATALYST (EXTRA SLOT) ----
+
+    public boolean hasCatalystSlot() {
+        return getCatalystIndex() >= 0;
+    }
+
+    public @NotNull ItemStack getCatalystItem() {
+        int index = getCatalystIndex();
+        if (index == -1) return ItemStack.EMPTY;
+        return getExtraItem(index);
+    }
+
+    public void setCatalystItem(@NotNull ItemStack stack) {
+        int index = getCatalystIndex();
+        if (index != -1) {
+            ItemStack currentCatalyst = getCatalystItem();
+            if (!ItemStack.isSameItemSameTags(currentCatalyst, stack)) {
+                resetAllTransmutations(); // reset if catalyst changed
+            }
+            setExtraItem(index, stack);
+        }
+    }
+
+    public boolean canAcceptCatalyst(ItemStack stack) {
+        if (!hasCatalystSlot() || getCurrentFluid() != TransmutationFluid.SPICE_ESSENCE || stack.isEmpty()) {
+            return false;
+        }
+
+        // Validate that the item belongs to a valid Strand catalyst tag
+        if (ModStrands.getByItem(stack) == null) {
+            return false;
+        }
+
+        ItemStack current = getCatalystItem();
+        if (current.isEmpty()) return true;
+
+        // same item + complies with max stack size
+        return ItemStack.isSameItemSameTags(current, stack) && (current.getCount() + 1) <= getMaxCatalystStackSize();
+    }
+
+    public boolean tryInsertCatalyst(ItemStack heldStack) {
+        if (!canAcceptCatalyst(heldStack)) return false;
+
+        ItemStack current = getCatalystItem();
+        if (current.isEmpty()) {
+            setCatalystItem(heldStack.split(1));
+        } else {
+            current.grow(1);
+            heldStack.shrink(1);
+            setCatalystItem(current);
+        }
+        this.markUpdated();
+        return true;
+    }
+
+    public boolean tryExtractCatalyst(Player player, boolean extractAll) {
+        ItemStack current = getCatalystItem();
+        if (!current.isEmpty()) {
+            int amountToExtract = extractAll ? current.getCount() : 1;
+            ItemStack extracted = current.split(amountToExtract);
+
+            player.getInventory().placeItemBackInInventory(extracted);
+
+            setCatalystItem(current.isEmpty() ? ItemStack.EMPTY : current);
+            this.markUpdated();
+            return true;
+        }
+        return false;
+    }
+
+    // Auto-ejects catalyst into the world if the fluid is no longer Spice Essence
+    public void tickCatalystSafeguard() {
+        if (hasCatalystSlot() && getCurrentFluid() != TransmutationFluid.SPICE_ESSENCE) {
+            ItemStack catalyst = getCatalystItem();
+            if (!catalyst.isEmpty()) {
+                dropStack(catalyst);
+                setCatalystItem(ItemStack.EMPTY);
+            }
+        }
+    }
+
+
+
+
+
+
+
+    // ---- INGREDIENT SLOTS ----
+
+    public boolean isValidIngredientIndex(int ingredientIndex) {
+        return ingredientIndex >= 0 && ingredientIndex < getIngredientSlotCount();
+    }
+
+    public boolean isIngredientSlot(int slot) {
+        return slot >= getExtraSlotCount() && slot < getTotalSlotCount();
+    }
+
+    public int ingredientIndexToSlot(int ingredientIndex) {
+        if (!isValidIngredientIndex(ingredientIndex)) return -1;
+        return getExtraSlotCount() + ingredientIndex;
+    }
+
+    public int slotToIngredientIndex(int slot) {
+        if (!isIngredientSlot(slot)) return -1;
+        return slot - getExtraSlotCount();
+    }
+
+    public @NotNull ItemStack getIngredientItem(int ingredientIndex) {
+        int slot = ingredientIndexToSlot(ingredientIndex);
+        if (slot == -1) return ItemStack.EMPTY;
+        return getItem(slot);
+    }
+
+    public void setIngredientItem(int ingredientIndex, @NotNull ItemStack stack) {
+        int slot = ingredientIndexToSlot(ingredientIndex);
+        if (slot == -1) return;
+        setItem(slot, stack);
+    }
+
+    public int getIngredientSlotCount() {
+        return this.ingredientSlotCount;
+    }
+
+    public int getExpectedIngredientCount() {
+        return getExpectedIngredientCount(getCurrentFluid(), getMaxFluidLevel());
+    }
+
+    // extra slots first then ingredient slots
+    // if extra = 1 then ingredients in [1, 2, 3...]
+    // if extra = 2 then in [2, 3, 4...] etc
+    public int[] getIngredientSlots() {
+        int extra = getExtraSlotCount();
+        int count = getIngredientSlotCount();
+        int[] slots = new int[count];
+        for (int i = 0; i < count; i++) {
+            slots[i] = extra + i;
+        }
+        return slots;
+    }
+
+    public boolean canAcceptIngredient(ItemStack stack) {
+        return !stack.isEmpty();
+    }
+
+    public boolean tryInsertIngredient(ItemStack stack) {
+        if (!canAcceptIngredient(stack)) return false;
+
+        for (int slot : getIngredientSlots()) {
+            if (this.getItem(slot).isEmpty()) {
+                this.setItem(slot, stack.split(1));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean tryExtractIngredient(Player player) {
+        // start from the last ingredient added
+        int[] ingredientSlots = getIngredientSlots();
+        for (int i = ingredientSlots.length - 1; i >= 0; i--) {
+            int slot = ingredientSlots[i];
+            ItemStack stack = this.getItem(slot);
+            if (!stack.isEmpty()) {
+                player.getInventory().placeItemBackInInventory(stack);
+                this.setItem(slot, ItemStack.EMPTY);
+                return true;
+            }
+        }
+        return false;
+    }
+
+
+    public SimpleContainer getIngredientsContainer() {
+        int[] slots = getIngredientSlots();
+        ItemStack[] itemStacks = new ItemStack[slots.length];
+        for (int i = 0; i < slots.length; i++) {
+            itemStacks[i] = getItem(slots[i]);
+        }
+        return new SimpleContainer(itemStacks);
+    }
+
+    public boolean hasIngredients() {
+        for (int slot : getIngredientSlots()) {
+            if (!this.getItem(slot).isEmpty()) return true;
+        }
+        return false;
+    }
+
+    private void resizeIngredientsInventory(int newIngredientCount) {
+        resizeInventory(getExtraSlotCount(), newIngredientCount);
+    }
+
+
+
+
+
+
+
+
+
+    // ---- ITEM TRANSMUTATION RECIPES ----
 
     // purified water -> spice resin
     // purified water -> spice essence
@@ -465,36 +602,61 @@ public abstract class AbstractTransmutationProcessorBlockEntity extends Abstract
     }
 
 
+    // returns true only if the slot contains an item and is actively transmuting
     public boolean isTransmuting(int index) {
-        if (index < 0 || index >= activeTransmutations.length) return false;
-        return activeTransmutations[index];
+        if (!isValidIngredientIndex(index)) return false;
+        return !getIngredientItem(index).isEmpty() && activeTransmutations[index];
     }
-
     public boolean isTransmutingAny() {
-        for (boolean active : activeTransmutations) {
-            if (active) return true;
+        for (int i = 0; i < getIngredientSlotCount(); i++) {
+            if (isTransmuting(i)) return true;
         }
         return false;
     }
 
 
     public int getTransmutationTicks(int index) {
+        if (!isValidIngredientIndex(index)) return 0;
         return transmutationTicks[index];
     }
 
     public int getTotalTransmutationTicks(int index) {
+        if (!isValidIngredientIndex(index)) return 100;
         return totalTransmutationTicks[index];
     }
 
     public void setTotalTransmutationTicks(int index, int value) {
-        totalTransmutationTicks[index] = value;
+        if (isValidIngredientIndex(index) && totalTransmutationTicks[index] != value) {
+            totalTransmutationTicks[index] = value;
+            markUpdated();
+        }
+    }
+
+    public void setAllTotalTransmutationTicks(int value) {
+        for (int i = 0; i < getIngredientSlotCount(); i++) {
+            setTotalTransmutationTicks(i, value);
+        }
     }
 
 
-    public boolean advanceTransmutation(int index) {
-        if (index < 0 || index >= transmutationTicks.length) return false;
+    public double getTransmutationProgress(int index) {
+        int ticks = getTransmutationTicks(index);
+        int total = getTotalTransmutationTicks(index);
+        if (total == 0) total = 1;
 
-        // IDLE/COOLDOWN -> ACTIVELY ADVANCING
+        double progress = (double)ticks / (double)total;
+        return GeneralUtils.clamp(0.0, progress, 1.0);
+    }
+
+
+    // Advances ticks for a single ingredient slot that contains an item
+    // Returns true if this slots item has reached its required total ticks
+    public boolean advanceTransmutation(int index) {
+        if (!isValidIngredientIndex(index) || getIngredientItem(index).isEmpty()) {
+            return false;
+        }
+
+        // FROM IDLE/COOLDOWN -> ACTIVELY ADVANCING
         if (!this.activeTransmutations[index]) {
             this.activeTransmutations[index] = true;
             this.markUpdated();
@@ -504,26 +666,45 @@ public abstract class AbstractTransmutationProcessorBlockEntity extends Abstract
             transmutationTicks[index]++;
             this.setChanged();
 
-            //if (this.level != null && this.level.getGameTime() % 20 == 0) {
-            //    this.markUpdated();
-            //}
+            // Sync to client
+            if ((this.level != null && this.level.getGameTime() % 20 == 0) || transmutationTicks[index] >= totalTransmutationTicks[index]) {
+                this.markUpdated();
+            }
         }
         return transmutationTicks[index] >= totalTransmutationTicks[index];
     }
 
+    // Advances ticks across all non empty ingredient slots
+    // Returns true ONLY if there is at least 1 item and ALL occupied slots have finished.
     public boolean advanceAllTransmutations() {
+        boolean hasItems = false;
         boolean allFinished = true;
-        for (int i = 0; i < transmutationTicks.length; i++) {
-            boolean finished = advanceTransmutation(i);
-            if (!finished) allFinished = false;
+
+        for (int i = 0; i < getIngredientSlotCount(); i++) {
+            if (getIngredientItem(i).isEmpty()) {
+                continue; // Skip empty slots
+            }
+
+            hasItems = true;
+            if (!advanceTransmutation(i)) {
+                allFinished = false;
+            }
         }
-        return allFinished;
+
+        return hasItems && allFinished;
     }
 
+    // Cools down a slot. If the slot is empty -> reset it immediately
     public void cooldownTransmutation(int index) {
-        if (index < 0 || index >= transmutationTicks.length) return;
+        if (!isValidIngredientIndex(index)) return;
 
-        // CTIVELY ADVANCING -> COOLDOWN
+        // If slot became empty, instantly reset instead of slow cooldown
+        if (getIngredientItem(index).isEmpty()) {
+            resetTransmutation(index);
+            return;
+        }
+
+        // FROM ACTIVELY ADVANCING -> COOLDOWN
         if (this.activeTransmutations[index]) {
             this.activeTransmutations[index] = false;
             this.markUpdated();
@@ -533,20 +714,21 @@ public abstract class AbstractTransmutationProcessorBlockEntity extends Abstract
             transmutationTicks[index] = Math.max(0, transmutationTicks[index] - 2);
             this.setChanged();
 
-            //if (this.level != null && (this.level.getGameTime() % 20 == 0 || transmutationTicks[index] == 0)) {
-            //    this.markUpdated();
-            //}
+            // Sync to client
+            if ((this.level != null && this.level.getGameTime() % 10 == 0) || transmutationTicks[index] == 0) {
+                this.markUpdated();
+            }
         }
     }
 
     public void cooldownAllTransmutations() {
-        for (int i = 0; i < transmutationTicks.length; i++) {
+        for (int i = 0; i < getIngredientSlotCount(); i++) {
             cooldownTransmutation(i);
         }
     }
 
     public void resetTransmutation(int index) {
-        if (index < 0 || index >= transmutationTicks.length) return;
+        if (!isValidIngredientIndex(index)) return;
 
         if (this.transmutationTicks[index] != 0 || this.totalTransmutationTicks[index] != 100 || this.activeTransmutations[index]) {
             this.transmutationTicks[index] = 0;
@@ -557,7 +739,7 @@ public abstract class AbstractTransmutationProcessorBlockEntity extends Abstract
     }
 
     public void resetAllTransmutations() {
-        for (int i = 0; i < transmutationTicks.length; i++) {
+        for (int i = 0; i < getIngredientSlotCount(); i++) {
             resetTransmutation(i);
         }
     }
@@ -567,7 +749,7 @@ public abstract class AbstractTransmutationProcessorBlockEntity extends Abstract
 
 
 
-    // --- CONTAINER DELEGATION ---
+    // --- CONTAINER ---
     // by default not accepting anything
 
     @Override
@@ -673,27 +855,36 @@ public abstract class AbstractTransmutationProcessorBlockEntity extends Abstract
     @Override
     public void load(@NotNull CompoundTag tag) {
         super.load(tag);
-        // read capacity first
+
+        // Read capacity and fluid level first
         if (tag.contains("MaxFluidLevel")) {
             this.maxFluidLevel = tag.getInt("MaxFluidLevel");
         }
         if (tag.contains("ExtraSlotCount")) {
             this.extraSlotCount = tag.getInt("ExtraSlotCount");
         }
+        this.fluidLevel = tag.getInt("FluidLevel");
+        this.boilingTicks = tag.getInt("BoilingTicks");
 
-        // so items list has correct capacity
-        this.ingredientSlotCount = this.maxFluidLevel * this.ingredientsPerFluidLevel;
+        // Calculate true ingredient count
+        this.ingredientSlotCount = getExpectedIngredientCount(getCurrentFluid(), this.maxFluidLevel);
         int totalSlots = this.extraSlotCount + this.ingredientSlotCount;
+
+        // Re-allocate items list
         if (this.items.size() != totalSlots) {
             this.items = NonNullList.withSize(totalSlots, ItemStack.EMPTY);
         } else {
             this.items.clear();
         }
-        // load items now safely
         ContainerHelper.loadAllItems(tag, this.items);
-        this.fluidLevel = tag.getInt("FluidLevel");
-        this.boilingTicks = tag.getInt("BoilingTicks");
 
+        // Re-allocate progress arrays to match loaded ingredientSlotCount
+        this.transmutationTicks = new int[this.ingredientSlotCount];
+        this.totalTransmutationTicks = new int[this.ingredientSlotCount];
+        java.util.Arrays.fill(this.totalTransmutationTicks, 100); // Default total ticks to 100
+        this.activeTransmutations = new boolean[this.ingredientSlotCount];
+
+        // Populate arrays
         if (tag.contains("TransmutationTicks")) {
             int[] ticks = tag.getIntArray("TransmutationTicks");
             System.arraycopy(ticks, 0, this.transmutationTicks, 0, Math.min(ticks.length, this.ingredientSlotCount));

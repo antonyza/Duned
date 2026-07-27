@@ -56,6 +56,7 @@ public class SpiceMelange extends Item {
         }
     }
 
+
     // add tag when item entity spawns from mining
     @Override
     public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {
@@ -115,6 +116,7 @@ public class SpiceMelange extends Item {
             return TICKS_TO_OXIDIZE; // For inventory display default
         }
 
+        assert stack.getTag() != null;
         long creationDayTicks = stack.getTag().getLong("creationDay") * 24000L; // In ticks
         long currentDayTicks = level.getDayTime();
         long ageTicks = currentDayTicks - creationDayTicks;
@@ -136,13 +138,13 @@ public class SpiceMelange extends Item {
 
 
 
-    private void initFreshSpiceTag(ItemStack stack, Level level){
+    public static void initFreshSpiceTag(ItemStack stack, Level level){
         if (isOxidized(stack)) return;
 
         CompoundTag tag = stack.getOrCreateTag();
         tag.putLong("creationDay", getCurrentDay(level));
     }
-    private void removeFreshSpiceTag(ItemStack stack){
+    public static void removeFreshSpiceTag(ItemStack stack){
         if (!hasNBT(stack)) return;
 
         CompoundTag tag = stack.getTag();
@@ -153,7 +155,7 @@ public class SpiceMelange extends Item {
         }
     }
 
-    private long getCurrentDay(Level level){
+    public static long getCurrentDay(Level level){
         if (level == null) return 0;
         return level.getDayTime() / 24000L; // In game time
     }

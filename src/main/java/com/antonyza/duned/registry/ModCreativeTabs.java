@@ -61,6 +61,7 @@ public class ModCreativeTabs {
                         output.accept(ModBlocks.BASIN_VALVE.get());
                         output.accept(ModBlocks.SOLAR_PANEL.get());
                         output.accept(ModItems.SOLAR_WAND.get());
+                        output.accept(ModItems.SPICE_MASS.get());
                         output.accept(ModItems.SWEAT_BUCKET.get());
                     })
                     .build());

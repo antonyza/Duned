@@ -55,6 +55,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleItem(ModItems.STILLSUIT_ATTACHMENT_CRAMPONS);
         simpleItem(ModItems.STILLSUIT_ATTACHMENT_KINETIC_SOLES);
         simpleItem(ModItems.SOLAR_WAND);
+        simpleItem(ModItems.SPICE_MASS);
 
         simpleBlockItem(ModBlocks.STILLSUIT_UPGRADER);
 

@@ -1,18 +1,36 @@
 package com.antonyza.duned.features.campfirepot;
 
+import com.antonyza.duned.config.DunedConfig;
+import com.antonyza.duned.features.transmutation.ModStrands;
+import com.antonyza.duned.features.transmutation.SpiceWeavingResolver;
+import com.antonyza.duned.features.transmutation.SpiceWeavingStrand;
 import com.antonyza.duned.features.transmutation.TransmutationFluid;
 import com.antonyza.duned.features.campfirepot.block.entity.CampfirePotBlockEntity;
 import com.antonyza.duned.features.spice.item.SpiceMelange;
-import com.antonyza.duned.features.transmutation.recipe.BoilingRecipe;
+import com.antonyza.duned.features.transmutation.block.entity.AbstractTransmutationProcessorBlockEntity;
+import com.antonyza.duned.features.transmutation.item.SpiceMassItem;
+import com.antonyza.duned.features.transmutation.recipe.boiling.BoilingRecipe;
+import com.antonyza.duned.features.transmutation.recipe.spicebinding.SpiceBindingRecipe;
+import com.antonyza.duned.features.transmutation.recipe.spiceweaving.SpiceWeavingRecipe;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,33 +39,9 @@ import java.util.Optional;
 public class CampfirePotRecipeHandler {
 
     public static void process(Level level, BlockPos pos, CampfirePotBlockEntity be) {
-        processFluidTransmutation(level, pos, be);
         processItemTransmutations(level, pos, be);
     }
 
-
-    // Purified Water -> Spice Resin or Spice Essence
-    private static void processFluidTransmutation(Level level, BlockPos pos, CampfirePotBlockEntity be) {
-        if (!be.isReadyForFluidTransmutation()) return; // must be purified water + have correct temp
-
-        AABB boundingBox = new AABB(pos.getX() + 0.2, pos.getY() + 0.3, pos.getZ() + 0.2, pos.getX() + 0.8, pos.getY() + 0.9, pos.getZ() + 0.8);
-        List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, boundingBox);
-
-        for (ItemEntity itemEntity : items) {
-            ItemStack stack = itemEntity.getItem();
-            if (SpiceMelange.isOxidized(stack)) {
-                consumeItemEntity(itemEntity);
-                be.setCurrentFluid(TransmutationFluid.SPICE_RESIN);
-                level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0F, 1.0F);
-                return;
-            } else if (SpiceMelange.isFresh(stack)) {
-                consumeItemEntity(itemEntity);
-                be.setCurrentFluid(TransmutationFluid.SPICE_ESSENCE);
-                level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0F, 0.5F);
-                return;
-            }
-        }
-    }
 
 
     // Item Recipes in Purified Water, Spice Resin or Spice Essence
@@ -71,8 +65,8 @@ public class CampfirePotRecipeHandler {
 
     // Purified Water -> 1:1 recipes per slot
     private static void processPurifiedRecipes(Level level, BlockPos pos, CampfirePotBlockEntity be) {
-        int ingredientCount = be.getIngredientSlotCount();
-        for (int i = 0; i < ingredientCount; i++) {
+        int slotCount = be.getIngredientSlotCount();
+        for (int i = 0; i < slotCount; i++) {
             ItemStack stack = be.getIngredientItem(i);
 
             if (stack.isEmpty()) { // empty -> reset
@@ -89,7 +83,7 @@ public class CampfirePotRecipeHandler {
             if (match.isPresent()) {
                 BoilingRecipe recipe = match.get();
 
-                // has correct environment?
+                // has correct environment? -> start ticking
                 if (recipe.matchesEnvironment(be)) {
                     be.setTotalTransmutationTicks(i, recipe.getTicksRequired());
 
@@ -97,13 +91,11 @@ public class CampfirePotRecipeHandler {
                     if (recipeDone) {
                         ItemStack result = recipe.assemble(singleSlotContainer, level.registryAccess());
 
-                        // remove item & fluid (depending on cost)
+                        // remove item & finish recipe
                         stack.shrink(1);
                         be.setIngredientItem(i, stack);
-                        be.addFluidLevel(-be.getFluidCost(TransmutationFluid.PURIFIED_WATER));
 
-                        level.addFreshEntity(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, result));
-                        level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5F, 1.0F);
+                        finishRecipe(level, pos, be, result, recipe.getExperienceGained());
 
                         be.resetTransmutation(i);
                     }
@@ -118,24 +110,171 @@ public class CampfirePotRecipeHandler {
 
 
     private static void processResinRecipes(Level level, BlockPos pos, CampfirePotBlockEntity be) {
+        // Add all inserted ingredient items in a list
+        int slotCount = be.getIngredientSlotCount();
+        List<ItemStack> insertedItems = new ArrayList<>();
+        for (int i = 0; i < slotCount; i++) {
+            ItemStack stack = be.getIngredientItem(i);
 
+            if (!stack.isEmpty()) {
+                insertedItems.add(stack);
+            } else { // empty slot -> reset
+                be.resetTransmutation(i);
+            }
+        }
+        if (insertedItems.isEmpty()) {
+            be.resetAllTransmutations();
+            return;
+        }
+
+        // check if inserted items match a recipe
+        SimpleContainer ingredientsContainer = be.getIngredientsContainer();
+        Optional<SpiceBindingRecipe> match = level.getRecipeManager().getRecipeFor(SpiceBindingRecipe.Type.INSTANCE, ingredientsContainer, level);
+
+        // MATCHES -> start ticking
+        // items must exist in a recipe ++++ have the correct environment
+        if (match.isPresent()) {
+            SpiceBindingRecipe recipe = match.get();
+
+            // has correct environment? -> start ticking
+            if (recipe.matchesEnvironment(be)) {
+                be.setAllTotalTransmutationTicks(recipe.getTicksRequired());
+
+                boolean recipeDone = be.advanceAllTransmutations();
+                if (recipeDone) {
+                    ItemStack result = recipe.assemble(ingredientsContainer, level.registryAccess());
+
+                    // remove items & finish recipe
+                    for (int i = 0; i < slotCount; i++) {
+                        ItemStack stack = be.getIngredientItem(i);
+                        if (!stack.isEmpty()) {
+                            stack.shrink(1);
+                            be.setIngredientItem(i, stack);
+                        }
+                    }
+
+                    finishRecipe(level, pos, be, result, recipe.getExperienceGained());
+
+                    be.resetAllTransmutations();
+                }
+            } else { // recipe exists but not the correct environment -> cooldown all
+                be.cooldownAllTransmutations();
+            }
+        } else { // no recipe for inserted items -> reset all
+            be.resetAllTransmutations();
+        }
     }
 
 
     private static void processEssenceRecipes(Level level, BlockPos pos, CampfirePotBlockEntity be) {
+        int slotCount = be.getIngredientSlotCount();
+        for (int i = 0; i < slotCount; i++) {
+            ItemStack ingredient = be.getIngredientItem(i);
+            ItemStack catalyst = be.getCatalystItem();
 
+            if (ingredient.isEmpty()) { // empty -> reset
+                be.resetTransmutation(i);
+                continue;
+            }
+
+            // check if ingredient + catalyst match a recipe
+            // logic flow:
+            // 1. spice mass + catalyst (recipe match) -> a new bounded spice mass
+            // 2. bound spice mass + no catalyst -> converge spice mass
+            // 3. unbound spice mass or any other item + no catalyst -> random from all items
+
+            SimpleContainer container = new SimpleContainer(ingredient, catalyst);
+            Optional<SpiceWeavingRecipe> match = level.getRecipeManager().getRecipeFor(SpiceWeavingRecipe.Type.INSTANCE, container, level);
+            if (match.isEmpty()) {
+                // need empty catalyst if no match for convergence or random
+                if (!catalyst.isEmpty()) {
+                    be.resetTransmutation(i);
+                    continue;
+                }
+            }
+
+            int ticksRequired;
+            float experience = 0.0f;
+            boolean matchesEnvironment;
+            if (match.isPresent()) {
+                // logic 1: SPICE WEAVING RECIPE MATCH (spice mass + catalyst -> new bounded spice mass)
+                SpiceWeavingRecipe recipe = match.get();
+                ticksRequired = recipe.getTicksRequired();
+                if (!SpiceMassItem.hasStrand(ingredient, recipe.getResultStrand())) experience = recipe.getExperienceGained(); // if strand already exists -> no exp
+                matchesEnvironment = recipe.matchesEnvironment(be);
+            } else if (SpiceMassItem.isBounded(ingredient)) {
+                // logic 2: CONVERGENCE (Bounded Spice Mass collapsing without catalyst)
+                ticksRequired = 100;
+                experience = 1.0f;
+                matchesEnvironment = be.matchesEnvironment(TransmutationFluid.SPICE_ESSENCE, DunedConfig.MINIMUM_SPICE_LIQUIDS_TEMPERATURE.get());
+            } else {
+                // logic 3: CHAOTIC FALLBACK (Unbound Spice Mass OR Other item dropped into Essence without catalyst)
+                ticksRequired = 200;
+                matchesEnvironment = be.matchesEnvironment(TransmutationFluid.SPICE_ESSENCE, DunedConfig.MINIMUM_SPICE_LIQUIDS_TEMPERATURE.get());
+            }
+
+            // TICKING LOGIC
+            // has correct environment? -> start ticking
+            if (matchesEnvironment) {
+                be.setTotalTransmutationTicks(i, ticksRequired);
+
+                boolean recipeDone = be.advanceTransmutation(i);
+                if (recipeDone) {
+                    ItemStack result;
+                    if (match.isPresent()) {
+                        // logic 1
+                        SpiceWeavingRecipe recipe = match.get();
+                        result = recipe.assemble(container, level.registryAccess());
+
+                        // consume catalyst as well
+                        if (!catalyst.isEmpty()) {
+                            catalyst.shrink(1);
+                            be.setCatalystItem(catalyst.isEmpty() ? ItemStack.EMPTY : catalyst);
+                        }
+                    } else  {
+                        // logic 2 & 3
+                        result = SpiceWeavingResolver.resolveConvergence(ingredient, level, level.random);
+                    }
+
+                    // remove ingredient & finish recipe
+                    ingredient.shrink(1);
+                    be.setIngredientItem(i, ingredient);
+
+                    finishRecipe(level, pos, be, result, experience);
+
+                    be.resetTransmutation(i);
+                }
+            } else { // not the correct environment -> reset entire process
+                be.resetTransmutation(i);
+            }
+        }
     }
 
 
 
+    public static boolean isCatalystInAnyStrand(ItemStack catalyst) {
+        if (catalyst.isEmpty() || ModStrands.REGISTRY.get() == null) return false;
+
+        for (SpiceWeavingStrand strand : ModStrands.REGISTRY.get()) {
+            TagKey<Item> tag = strand.getCatalystTag();
+            if (tag != null && catalyst.is(tag)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
 
 
-    private static void consumeItemEntity(ItemEntity itemEntity) {
-        ItemStack stack = itemEntity.getItem();
-        if (!stack.isEmpty()) {
-            stack.shrink(1);
-            if (stack.isEmpty()) itemEntity.discard();
+    private static void finishRecipe(Level level, BlockPos pos, CampfirePotBlockEntity be, ItemStack result, float experience) {
+        be.addFluidLevel(-be.getCurrentFluidCost());
+
+        level.addFreshEntity(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, result));
+        level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5F, 1.0F);
+
+        if (level instanceof ServerLevel serverLevel && experience > 0.0f) {
+            ExperienceOrb.award(serverLevel, new Vec3(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5), (int) experience);
         }
     }
 }

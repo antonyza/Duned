@@ -1,6 +1,6 @@
 package com.antonyza.duned.features.transmutation.recipe;
 
-import com.antonyza.duned.features.transmutation.AbstractTransmutationProcessorBlockEntity;
+import com.antonyza.duned.features.transmutation.block.entity.AbstractTransmutationProcessorBlockEntity;
 import com.antonyza.duned.features.transmutation.TransmutationFluid;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
@@ -28,9 +28,9 @@ public abstract class AbstractTransmutationRecipe implements Recipe<Container> {
         this.experienceGained = experienceGained;
     }
 
-    // does the transmutation processor have correct fluid, temperature and enough fluid?
+    // does the transmutation processor have the correct fluid, fluid level and temperature?
     public boolean matchesEnvironment(@NotNull AbstractTransmutationProcessorBlockEntity be) {
-        return be.getCurrentFluid() == fluidRequired && be.getIntTemperature() >= minTemperature && be.getFluidLevel() >= be.getFluidCost(fluidRequired);
+        return be.matchesEnvironment(this.fluidRequired, this.minTemperature);
     }
 
 

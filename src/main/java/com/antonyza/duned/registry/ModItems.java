@@ -8,6 +8,7 @@ import com.antonyza.duned.features.stillsuit.item.StillsuitArmorItem;
 import com.antonyza.duned.features.stillsuit.item.StillsuitAttachmentItem;
 import com.antonyza.duned.features.stillsuit.item.StillsuitSmithingTemplateItem;
 import com.antonyza.duned.features.stillsuit.item.StillsuitUpgradeItem;
+import com.antonyza.duned.features.transmutation.item.SpiceMassItem;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.*;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -98,6 +99,10 @@ public class ModItems {
             () -> new StillsuitAttachmentItem(new Item.Properties().stacksTo(1), StillsuitAttachmentItem.Attachment.CRAMPONS));
     public static final RegistryObject<Item> STILLSUIT_ATTACHMENT_KINETIC_SOLES = ITEMS.register("stillsuit_attachment_kinetic_soles",
             () -> new StillsuitAttachmentItem(new Item.Properties().stacksTo(1), StillsuitAttachmentItem.Attachment.KINETIC_SOLES));
+
+
+    public static final RegistryObject<Item> SPICE_MASS = ITEMS.register("spice_mass",
+            () -> new SpiceMassItem(new Item.Properties().stacksTo(64)));
 
 
     public static final RegistryObject<Item> SOLAR_WAND = ITEMS.register("solar_wand",

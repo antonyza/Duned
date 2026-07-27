@@ -1,7 +1,7 @@
 package com.antonyza.duned.features.campfirepot.block.entity;
 
 import com.antonyza.duned.config.DunedConfig;
-import com.antonyza.duned.features.transmutation.AbstractTransmutationProcessorBlockEntity;
+import com.antonyza.duned.features.transmutation.block.entity.AbstractTransmutationProcessorBlockEntity;
 import com.antonyza.duned.features.transmutation.TransmutationFluid;
 import com.antonyza.duned.features.campfirepot.CampfireConversionHandler;
 import com.antonyza.duned.features.campfirepot.CampfirePotRecipeHandler;
@@ -20,14 +20,15 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.Container;
-import net.minecraft.world.ContainerHelper;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
+
+import java.util.List;
 
 
 public class CampfirePotBlockEntity extends AbstractTransmutationProcessorBlockEntity {
@@ -35,8 +36,9 @@ public class CampfirePotBlockEntity extends AbstractTransmutationProcessorBlockE
     private int burnTicks = 6000;
 
     // inventory
-    public static final int EXTRA_SLOTS = 1;
+    public static final int EXTRA_SLOTS = 2;
     public static final int FUEL_INDEX = 0;
+    public static final int CATALYST_INDEX = 1;
 
 
     public CampfirePotBlockEntity(BlockPos pos, BlockState state) {
@@ -59,7 +61,10 @@ public class CampfirePotBlockEntity extends AbstractTransmutationProcessorBlockE
         // Process the boiling of Dirty Water
         be.handleBoilingProcess(level, pos, () -> level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.75F, 1.0F));
 
-        // Process fluid transmutations (Purified -> Spice Liquids) and/or item recipes with Purified Water, Spice Resin or Spice Essence
+        // Process item entities inside the pot for fluid transmutations or catalyst additions
+        be.handleItemEntitiesInsidePot(level, pos);
+
+        // Process item transmutation recipes with Purified Water, Spice Resin or Spice Essence
         CampfirePotRecipeHandler.process(level, pos, be);
     }
 
@@ -89,11 +94,95 @@ public class CampfirePotBlockEntity extends AbstractTransmutationProcessorBlockE
     }
 
 
+    // Handles item entities inside the campfire pot. Specifically:
+    // Purified Water -> Spice Resin or Spice Essence (via spice melange)
+    // Add catalyst items (if Spice Essence)
+    private void handleItemEntitiesInsidePot(Level level, BlockPos pos) {
+        AABB boundingBox = new AABB(
+                pos.getX() + 0.2, pos.getY() + 0.5, pos.getZ() + 0.2,
+                pos.getX() + 0.8, pos.getY() + 0.95, pos.getZ() + 0.8
+        );
+        List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, boundingBox);
+        if (items.isEmpty()) return;
+
+        TransmutationFluid currentFluid = getCurrentFluid();
+
+        // --- PURIFIED WATER -> SPICE RESIN / ESSENCE VIA SPICE MELANGE ---
+        if (currentFluid == TransmutationFluid.PURIFIED_WATER && isReadyForFluidTransmutation()) {
+            for (ItemEntity itemEntity : items) {
+                ItemStack stack = itemEntity.getItem();
+
+                if (SpiceMelange.isOxidized(stack)) {
+                    consumeItemEntity(itemEntity);
+                    setCurrentFluid(TransmutationFluid.SPICE_RESIN);
+                    level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    return;
+                } else if (SpiceMelange.isFresh(stack)) {
+                    consumeItemEntity(itemEntity);
+                    setCurrentFluid(TransmutationFluid.SPICE_ESSENCE);
+                    level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0F, 0.5F);
+                    return;
+                }
+            }
+        }
+
+        // --- SPICE ESSENCE -> CATALYST INSERTION & REPLACEMENT ---
+        else if (currentFluid == TransmutationFluid.SPICE_ESSENCE) {
+            for (ItemEntity itemEntity : items) {
+                ItemStack stack = itemEntity.getItem();
+                if (stack.isEmpty()) continue;
+
+                // Normal insertion
+                if (canAcceptCatalyst(stack)) {
+                    if (tryInsertCatalyst(stack)) {
+                        level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5F, 1.2F);
+                        if (stack.isEmpty()) {
+                            itemEntity.discard();
+                        }
+                        this.markUpdated();
+                        return;
+                    }
+                }
+                // Catalyst replacement
+                else if (hasCatalystSlot()) {
+                    ItemStack currentCat = getCatalystItem();
+                    if (!currentCat.isEmpty() && !ItemStack.isSameItemSameTags(currentCat, stack)) {
+                        // drop old
+                        dropStack(currentCat);
+
+                        // put new
+                        setCatalystItem(stack.split(1));
+                        resetAllTransmutations();
+
+                        level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5F, 1.2F);
+                        if (stack.isEmpty()) {
+                            itemEntity.discard();
+                        }
+                        this.markUpdated();
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    private static void consumeItemEntity(ItemEntity itemEntity) {
+        ItemStack stack = itemEntity.getItem();
+        if (!stack.isEmpty()) {
+            stack.shrink(1);
+            if (stack.isEmpty()) itemEntity.discard();
+        }
+    }
+
+
+
+
 
     // --- VISUALS ---
 
     public static void particleTick(Level level, BlockPos pos, BlockState state, CampfirePotBlockEntity potBE) {
         RandomSource random = level.random;
+        TransmutationFluid fluid = potBE.getCurrentFluid();
 
         // black smoke particles around campfire always if lit regardless of temperature or water
         if (potBE.isLit()) {
@@ -113,18 +202,24 @@ public class CampfirePotBlockEntity extends AbstractTransmutationProcessorBlockE
             }
         }
 
-        // smoke above pot only when an active transmutation is happening
+        // smoke above pot only when a transmutation is happening
         // aka boiling water or item transmutation
         if (potBE.isReadyForBoiling() || potBE.isTransmutingAny()) {
-            if (random.nextFloat() < 0.05F) {
+            boolean isSpiceEssence = fluid == TransmutationFluid.SPICE_ESSENCE;
+            float chance = isSpiceEssence ? 0.15F : 0.05F;
+            if (random.nextFloat() < chance) {
                 double x = (double) pos.getX() + (double) 0.5F + (random.nextDouble() * 0.4 - 0.2);
                 double y = (double) pos.getY() + (double) 0.875F;
                 double z = (double) pos.getZ() + (double) 0.5F + (random.nextDouble() * 0.4 - 0.2);
                 double motionY = random.nextBoolean() ? 0.015 : 0.005;
 
-                ParticleOptions particle = ModParticles.STEAM.get();
-                if (potBE.getCurrentFluid() == TransmutationFluid.SPICE_RESIN || potBE.getCurrentFluid() == TransmutationFluid.SPICE_ESSENCE) {
+                ParticleOptions particle;
+                if (fluid == TransmutationFluid.PURIFIED_WATER) {
+                    particle = ModParticles.STEAM.get();;
+                } else if (fluid == TransmutationFluid.SPICE_RESIN) {
                     particle = ModParticles.SPICY_STEAM.get();
+                } else {
+                    particle = ParticleTypes.WITCH;
                 }
                 level.addParticle(particle, x, y, z, 0.0, motionY, 0.0);
             }
@@ -132,7 +227,7 @@ public class CampfirePotBlockEntity extends AbstractTransmutationProcessorBlockE
 
         // bubble pop only when ready for item recipes or fluid transmutations
         if (potBE.isReadyForFluidTransmutation() || potBE.isReadyForItemRecipes()) {
-            boolean isSpicyWater = potBE.getCurrentFluid() == TransmutationFluid.SPICE_RESIN || potBE.getCurrentFluid() == TransmutationFluid.SPICE_ESSENCE;
+            boolean isSpicyWater = fluid == TransmutationFluid.SPICE_RESIN || fluid == TransmutationFluid.SPICE_ESSENCE;
             float chance = isSpicyWater ? 0.1F : 0.2F;
             if (random.nextFloat() < chance) {
                 double x = (double) pos.getX() + (double) 0.5F + (random.nextDouble() * 0.4 - 0.2);
@@ -140,9 +235,9 @@ public class CampfirePotBlockEntity extends AbstractTransmutationProcessorBlockE
                 double z = (double) pos.getZ() + (double) 0.5F + (random.nextDouble() * 0.4 - 0.2);
 
                 ParticleOptions particle;
-                if (potBE.getCurrentFluid() == TransmutationFluid.SPICE_ESSENCE) {
+                if (fluid == TransmutationFluid.SPICE_ESSENCE) {
                     particle = new DustParticleOptions(new Vector3f(0.65F, 0.10F, 0.85F), 0.6F);
-                } else if (potBE.getCurrentFluid() == TransmutationFluid.SPICE_RESIN) {
+                } else if (fluid == TransmutationFluid.SPICE_RESIN) {
                     particle = ModParticles.SPICE_RESIN_BUBBLE_POP.get();
                 } else {
                     particle = ParticleTypes.BUBBLE_POP;
@@ -151,6 +246,9 @@ public class CampfirePotBlockEntity extends AbstractTransmutationProcessorBlockE
             }
         }
     }
+
+
+
 
 
 
@@ -170,6 +268,8 @@ public class CampfirePotBlockEntity extends AbstractTransmutationProcessorBlockE
         int maxTicks = (int) ((double) DunedConfig.POT_BOIL_TIME.get() * 20 / getBoilingSpeedup());
         return maxTicks == 0 ? 1 : maxTicks;
     }
+
+
 
 
 
@@ -230,6 +330,9 @@ public class CampfirePotBlockEntity extends AbstractTransmutationProcessorBlockE
 
 
 
+
+
+
     // ---- TRANSMUTATION ----
 
     @Override
@@ -241,6 +344,29 @@ public class CampfirePotBlockEntity extends AbstractTransmutationProcessorBlockE
             default -> 0;
         };
     }
+
+    @Override
+    public int getExpectedIngredientCount(TransmutationFluid fluid, int maxFluidLevel) {
+        if (fluid == TransmutationFluid.SPICE_ESSENCE) {
+            return 1; // catalyst is an extra
+        }
+        // EMPTY, DIRTY_WATER, PURIFIED_WATER, SPICE_RESIN
+        return 3;
+    }
+
+    @Override
+    public int getCatalystIndex() {
+        return CATALYST_INDEX;
+    }
+
+    @Override
+    public int getMaxCatalystStackSize() {
+        return 1;
+    }
+
+
+
+
 
 
 
@@ -268,6 +394,8 @@ public class CampfirePotBlockEntity extends AbstractTransmutationProcessorBlockE
     public boolean canTakeItemThroughFace(int slot, @NotNull ItemStack stack, @NotNull Direction direction) {
         return false; // cant pull out
     }
+
+
 
 
 

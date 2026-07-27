@@ -1,5 +1,6 @@
 package com.antonyza.duned.features.campfirepot.block;
 
+import com.antonyza.duned.config.DunedConfig;
 import com.antonyza.duned.features.transmutation.TransmutationFluid;
 import com.antonyza.duned.features.campfirepot.BoilingPotInteractionHandler;
 import com.antonyza.duned.features.campfirepot.CampfireConversionHandler;
@@ -12,15 +13,20 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -41,8 +47,11 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public class CampfirePotBlock extends AbstractTransmutationProcessorBlock {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
@@ -72,34 +81,30 @@ public class CampfirePotBlock extends AbstractTransmutationProcessorBlock {
         ItemStack heldItem = player.getItemInHand(hand);
         double hitY = hit.getLocation().y - pos.getY();
 
-        // all campfire conversion methods below check held item, if true then it was successful
-        // ON POT
-        if (hitY >= POT_START_Y && CampfireConversionHandler.tryPickupPot(level, pos, player, state, hand)) {
-            return InteractionResult.sidedSuccess(level.isClientSide);
-        }
-
-        // ON CAMPFIRE
-        if (hitY < POT_START_Y && CampfireConversionHandler.tryTogglePotSpicy(level, pos, player, heldItem, state)) {
-            return InteractionResult.sidedSuccess(level.isClientSide);
-        }
-
-        // ON CAMPFIRE
-        if (hitY < POT_START_Y && CampfireConversionHandler.tryTogglePotVanilla(level, pos, player, heldItem, state, hand)) {
-            return InteractionResult.sidedSuccess(level.isClientSide);
-        }
-
-        // Extinguish with shovel
-        // ON CAMPFIRE
-        if (hitY < POT_START_Y && heldItem.is(ItemTags.SHOVELS) && state.hasProperty(CampfirePotBlock.LIT) && state.getValue(CampfirePotBlock.LIT)) {
-            dowse(player, level, pos, state);
-            if (!level.isClientSide && !player.isCreative()){
-                heldItem.hurtAndBreak(1, player, (p) -> p.broadcastBreakEvent(hand));
+        // CAMPFIRE BASE INTERACTIONS (Pickup pot, toggle spicy fire, extinguish)
+        if (hitY < POT_START_Y) {
+            if (CampfireConversionHandler.tryTogglePotSpicy(level, pos, player, heldItem, state)) {
+                return InteractionResult.sidedSuccess(level.isClientSide);
             }
+            if (CampfireConversionHandler.tryTogglePotVanilla(level, pos, player, heldItem, state, hand)) {
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
+            if (heldItem.is(ItemTags.SHOVELS) && state.getValue(LIT)) {
+                dowse(player, level, pos, state);
+                if (!level.isClientSide && !player.isCreative()) {
+                    heldItem.hurtAndBreak(1, player, (p) -> p.broadcastBreakEvent(hand));
+                }
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
+            return InteractionResult.PASS;
+        }
+
+        // POT PICKUP
+        if (CampfireConversionHandler.tryPickupPot(level, pos, player, state, hand)) {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
-
-        // Bottle logic (recipes handled dynamically in BlockEntity Tick)
+        // Bottle logic
         // ON POT
         if (hitY >= POT_START_Y) {
             InteractionResult result = BoilingPotInteractionHandler.handleWaterInteractions(level, pos, player, hand, potBE.getFluidLevel(), 3, potBE.getCurrentFluid(), (newLevel, newFluid) -> {
@@ -110,18 +115,32 @@ public class CampfirePotBlock extends AbstractTransmutationProcessorBlock {
         }
 
 
-
-        // Item recipes (insert/extract with main hand)
+        // INGREDIENT INTERACTIONS (Main Hand Only & RIGHT CLICK)
         // ON POT
-        if (hand == InteractionHand.MAIN_HAND && hitY >= POT_START_Y) {
-            if (!heldItem.isEmpty()) { // try INSERT with stack in hand
+        if (hitY >= POT_START_Y && hand == InteractionHand.MAIN_HAND) {
+            // PLACING (Hand is not empty)
+            if (!heldItem.isEmpty() && !isBlacklistedItem(heldItem)) {
                 if (potBE.tryInsertIngredient(heldItem)) {
-                    level.playSound(null, pos, SoundEvents.SPLASH_POTION_BREAK, SoundSource.BLOCKS, 0.5f, 1.2f);
+                    SoundEvent sound;
+                    if (potBE.getCurrentFluid() == TransmutationFluid.EMPTY) {
+                        sound = SoundEvents.END_PORTAL_FRAME_FILL;
+                    } else if (potBE.getCurrentFluid() == TransmutationFluid.DIRTY_WATER || potBE.getCurrentFluid() == TransmutationFluid.PURIFIED_WATER) {
+                        sound = SoundEvents.BUCKET_FILL_AXOLOTL;
+                    } else { // spice resin/essence
+                        sound = SoundEvents.INK_SAC_USE;
+
+                    }
+                    level.playSound(null, pos, sound, SoundSource.BLOCKS, 0.8f, 1.3f);
                     return InteractionResult.sidedSuccess(level.isClientSide);
                 }
-            } else { // try EXTRACT with empty hands
+            }
+            // REMOVING AN ITEM (Hand is empty)
+            else if (heldItem.isEmpty()) {
                 if (potBE.tryExtractIngredient(player)) {
-                    level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5f, 1.2f);
+                    level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5f, 1.0f);
+                    if (potBE.getCurrentFluid() != TransmutationFluid.EMPTY) {
+                        level.playSound(null, pos, SoundEvents.POINTED_DRIPSTONE_DRIP_WATER_INTO_CAULDRON, SoundSource.BLOCKS, 0.4f, 1.6f);
+                    }
                     return InteractionResult.sidedSuccess(level.isClientSide);
                 }
             }
@@ -155,6 +174,34 @@ public class CampfirePotBlock extends AbstractTransmutationProcessorBlock {
             ((CampfirePotBlockEntity)blockentity).dowse();
         }
     }
+
+
+    public static boolean isBlacklistedItem(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+
+        List<? extends String> blacklistedItems = DunedConfig.CAMPFIRE_POT_BLACKLISTED_ITEMS.get();
+        for (String itemStr : blacklistedItems) {
+            if (itemStr.startsWith("#")) { // TAG
+                String tagStr = itemStr.substring(1);
+                ResourceLocation tagLoc = ResourceLocation.tryParse(tagStr);
+                if (tagLoc != null) {
+                    TagKey<Item> tagKey = TagKey.create(Registries.ITEM, tagLoc);
+                    if (stack.is(tagKey)) return true;
+                }
+            } else { // EXACT ITEM
+                ResourceLocation itemLoc = ResourceLocation.tryParse(itemStr);
+                if (itemLoc != null) {
+                    ResourceLocation stackLoc = ForgeRegistries.ITEMS.getKey(stack.getItem());
+                    if (itemLoc.equals(stackLoc)) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
 
     @Override
     @SuppressWarnings("deprecation")

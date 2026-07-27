@@ -1,7 +1,11 @@
 package com.antonyza.duned.datagen;
 
 import com.antonyza.duned.DunedMod;
-import com.antonyza.duned.features.transmutation.recipe.BoilingRecipeBuilder;
+import com.antonyza.duned.features.transmutation.ModStrands;
+import com.antonyza.duned.features.transmutation.SpiceWeavingStrand;
+import com.antonyza.duned.features.transmutation.recipe.spicebinding.SpiceBindingRecipeBuilder;
+import com.antonyza.duned.features.transmutation.recipe.spiceweaving.SpiceWeavingRecipe;
+import com.antonyza.duned.features.transmutation.recipe.spiceweaving.SpiceWeavingRecipeBuilder;
 import com.antonyza.duned.registry.ModBlocks;
 import com.antonyza.duned.registry.ModItems;
 import com.antonyza.duned.registry.ModRecipes;
@@ -16,6 +20,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 public class ModRecipeProvider extends RecipeProvider {
@@ -89,13 +94,50 @@ public class ModRecipeProvider extends RecipeProvider {
 
 
         // BOILING
-        BoilingRecipeBuilder.create(
+//        BoilingRecipeBuilder.create(
+//                "test",
+//                100,
+//                100,
+//                Ingredient.of(Items.BEEF),
+//                new ItemStack(Items.COOKED_BEEF, 1)
+//        ).save(consumer);
+
+        // SPICE BINDING
+        SpiceBindingRecipeBuilder.create(
                 "test",
                 100,
-                Ingredient.of(Items.BEEF),
-                new ItemStack(Items.COOKED_BEEF, 1),
-                100,
-                1
+                300,
+                1.0F,
+                List.of(Ingredient.of(Items.CACTUS), Ingredient.of(Items.SLIME_BALL)),
+                new ItemStack(Items.SLIME_BALL, 2)
+        ).save(consumer);
+
+        // SPICE WEAVING
+        SpiceWeavingRecipeBuilder.create(
+                "wood_strand",
+                200,
+                300,
+                1.0F,
+                Ingredient.of(ModStrands.WOOD.get().getCatalystTag()),
+                ModStrands.WOOD.get()
+        ).save(consumer);
+
+        SpiceWeavingRecipeBuilder.create(
+                "overworld_strand",
+                200,
+                300,
+                1.0F,
+                Ingredient.of(ModStrands.OVERWORLD.get().getCatalystTag()),
+                ModStrands.OVERWORLD.get()
+        ).save(consumer);
+
+        SpiceWeavingRecipeBuilder.create(
+                "food_strand",
+                200,
+                300,
+                1.0F,
+                Ingredient.of(ModStrands.FOOD.get().getCatalystTag()),
+                ModStrands.FOOD.get()
         ).save(consumer);
     }
 }

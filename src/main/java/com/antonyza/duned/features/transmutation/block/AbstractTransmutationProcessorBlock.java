@@ -1,10 +1,8 @@
 package com.antonyza.duned.features.transmutation.block;
 
-import com.antonyza.duned.features.transmutation.AbstractTransmutationProcessorBlockEntity;
+import com.antonyza.duned.features.transmutation.block.entity.AbstractTransmutationProcessorBlockEntity;
 import com.antonyza.duned.features.transmutation.TransmutationFluid;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.Container;
-import net.minecraft.world.Containers;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;

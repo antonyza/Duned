@@ -1,5 +1,6 @@
 package com.antonyza.duned;
 
+import com.antonyza.duned.features.transmutation.ModStrands;
 import com.antonyza.duned.registry.ModBlockEntities;
 import com.antonyza.duned.registry.ModBlocks;
 import com.antonyza.duned.features.stillsuit.client.screen.StillsuitUpgraderScreen;
@@ -51,6 +52,7 @@ public class DunedMod
         ModFluids.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         ModFeatures.register(modEventBus);
+        ModStrands.register(modEventBus);
 
         // Third-Party Plugins
         GeckoLib.initialize();

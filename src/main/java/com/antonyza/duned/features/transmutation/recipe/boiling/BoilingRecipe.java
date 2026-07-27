@@ -1,8 +1,11 @@
-package com.antonyza.duned.features.transmutation.recipe;
+package com.antonyza.duned.features.transmutation.recipe.boiling;
 
 import com.antonyza.duned.DunedMod;
 import com.antonyza.duned.features.transmutation.TransmutationFluid;
+import com.antonyza.duned.features.transmutation.recipe.AbstractTransmutationRecipe;
+import com.antonyza.duned.features.transmutation.recipe.AbstractTransmutationRecipeSerializer;
 import com.google.gson.JsonObject;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -17,32 +20,37 @@ import net.minecraftforge.common.crafting.CraftingHelper;
 import org.jetbrains.annotations.NotNull;
 
 public class BoilingRecipe extends AbstractTransmutationRecipe {
-    private final Ingredient itemInput;
-    private final ItemStack itemOutput;
+    private final Ingredient ingredient;
+    private final ItemStack result;
 
-    public BoilingRecipe(ResourceLocation id, int ticksRequired, Ingredient itemInput, ItemStack itemOutput, int minTemperature, float experienceGained) {
+    public BoilingRecipe(ResourceLocation id, int ticksRequired, @NotNull Ingredient ingredient, @NotNull ItemStack result, int minTemperature, float experienceGained) {
         super(id, ticksRequired, TransmutationFluid.PURIFIED_WATER, minTemperature, experienceGained);
-        this.itemInput = itemInput;
-        this.itemOutput = itemOutput;
+        this.ingredient = ingredient;
+        this.result = result;
     }
 
-    public Ingredient getItemInput() {
-        return this.itemInput;
+    public @NotNull Ingredient getIngredient() {
+        return this.ingredient;
+    }
+
+    @Override
+    public @NotNull NonNullList<Ingredient> getIngredients() {
+        return NonNullList.of(getIngredient());
     }
 
     @Override
     public boolean matches(@NotNull Container container, @NotNull Level level) {
-        return this.itemInput.test(container.getItem(0));
+        return this.ingredient.test(container.getItem(0));
     }
 
     @Override
     public @NotNull ItemStack assemble(@NotNull Container container, @NotNull RegistryAccess registryAccess) {
-        return this.itemOutput.copy();
+        return this.result.copy();
     }
 
     @Override
     public @NotNull ItemStack getResultItem(@NotNull RegistryAccess registryAccess) {
-        return this.itemOutput;
+        return this.result;
     }
 
     @Override
@@ -78,8 +86,8 @@ public class BoilingRecipe extends AbstractTransmutationRecipe {
 
         @Override
         protected void writeToNetwork(FriendlyByteBuf buffer, BoilingRecipe recipe) {
-            recipe.getItemInput().toNetwork(buffer);
-            buffer.writeItem(recipe.itemOutput);
+            recipe.getIngredient().toNetwork(buffer);
+            buffer.writeItem(recipe.result);
         }
     }
 
