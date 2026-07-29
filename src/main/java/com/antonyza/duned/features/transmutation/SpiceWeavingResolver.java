@@ -16,11 +16,11 @@ import java.util.*;
 public class SpiceWeavingResolver {
 
     // Resolves a Spice Mass into its converged item result based on the intersection of all its woven strand item pool tags.
-    // Junk if no intersection.
+    // Nothing (air) if no intersection.
     // Random item if unbound spice mass or any other item.
     public static ItemStack resolveConvergence(ItemStack spiceMass, Level level, RandomSource random) {
         List<SpiceWeavingStrand> strands = SpiceMassItem.getStrands(spiceMass);
-        if (strands.isEmpty()) {
+        if (strands.isEmpty()) { // unbound or other item
             return getRandomItemStack(level);
         }
 
@@ -38,7 +38,7 @@ public class SpiceWeavingResolver {
 
         // If intersection is empty (no overlapping items) -> junk
         if (possibleItems.isEmpty()) {
-            possibleItems = Set.of(Items.DIRT);
+            return ItemStack.EMPTY;
         }
 
         // Choose a random item from the intersection

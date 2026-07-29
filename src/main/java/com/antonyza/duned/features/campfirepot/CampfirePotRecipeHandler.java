@@ -14,6 +14,7 @@ import com.antonyza.duned.features.transmutation.recipe.spicebinding.SpiceBindin
 import com.antonyza.duned.features.transmutation.recipe.spiceweaving.SpiceWeavingRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -178,7 +179,7 @@ public class CampfirePotRecipeHandler {
             }
 
             // check if ingredient + catalyst match a recipe
-            // logic flow:
+            // cases:
             // 1. spice mass + catalyst (recipe match) -> a new bounded spice mass
             // 2. bound spice mass + no catalyst -> converge spice mass
             // 3. unbound spice mass or any other item + no catalyst -> random from all items
@@ -202,14 +203,10 @@ public class CampfirePotRecipeHandler {
                 ticksRequired = recipe.getTicksRequired();
                 if (!SpiceMassItem.hasStrand(ingredient, recipe.getResultStrand())) experience = recipe.getExperienceGained(); // if strand already exists -> no exp
                 matchesEnvironment = recipe.matchesEnvironment(be);
-            } else if (SpiceMassItem.isBounded(ingredient)) {
-                // logic 2: CONVERGENCE (Bounded Spice Mass collapsing without catalyst)
-                ticksRequired = 100;
-                experience = 1.0f;
-                matchesEnvironment = be.matchesEnvironment(TransmutationFluid.SPICE_ESSENCE, DunedConfig.MINIMUM_SPICE_LIQUIDS_TEMPERATURE.get());
             } else {
-                // logic 3: CHAOTIC FALLBACK (Unbound Spice Mass OR Other item dropped into Essence without catalyst)
-                ticksRequired = 200;
+                // logic 2/3: CONVERGENCE (no catalyst)
+                ticksRequired = DunedConfig.SPICE_WEAVING_CONVERGENCE_TICKS.get();
+                if (SpiceMassItem.isBounded(ingredient)) experience = 1.0f;
                 matchesEnvironment = be.matchesEnvironment(TransmutationFluid.SPICE_ESSENCE, DunedConfig.MINIMUM_SPICE_LIQUIDS_TEMPERATURE.get());
             }
 
@@ -236,7 +233,7 @@ public class CampfirePotRecipeHandler {
                         result = SpiceWeavingResolver.resolveConvergence(ingredient, level, level.random);
                     }
 
-                    // remove ingredient & finish recipe
+                    // remove ingredient & finish recipe (handles failed convergence)
                     ingredient.shrink(1);
                     be.setIngredientItem(i, ingredient);
 
@@ -251,30 +248,38 @@ public class CampfirePotRecipeHandler {
     }
 
 
-
-    public static boolean isCatalystInAnyStrand(ItemStack catalyst) {
-        if (catalyst.isEmpty() || ModStrands.REGISTRY.get() == null) return false;
-
-        for (SpiceWeavingStrand strand : ModStrands.REGISTRY.get()) {
-            TagKey<Item> tag = strand.getCatalystTag();
-            if (tag != null && catalyst.is(tag)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-
-
     private static void finishRecipe(Level level, BlockPos pos, CampfirePotBlockEntity be, ItemStack result, float experience) {
         be.addFluidLevel(-be.getCurrentFluidCost());
 
-        level.addFreshEntity(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, result));
-        level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5F, 1.0F);
+        double x = pos.getX() + 0.5;
+        double y = pos.getY() + 1.0;
+        double z = pos.getZ() + 0.5;
+        if (!result.isEmpty()) {
+            level.addFreshEntity(new ItemEntity(level, x, y, z, result));
+            level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5F, 1.0F);
 
-        if (level instanceof ServerLevel serverLevel && experience > 0.0f) {
-            ExperienceOrb.award(serverLevel, new Vec3(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5), (int) experience);
+            if (level instanceof ServerLevel serverLevel && experience > 0.0f) {
+                ExperienceOrb.award(serverLevel, new Vec3(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5), (int) experience);
+            }
+        } else { // empty result -> failed recipe (convergence)
+            level.playSound(null, pos, SoundEvents.SQUID_SQUIRT, SoundSource.BLOCKS, 0.5F, 0.8F);
+            if (level instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(
+                        ParticleTypes.SQUID_INK,
+                        x, y, z,
+                        10,
+                        0.1, 0.05, 0.1,
+                        0.04
+                );
+
+                serverLevel.sendParticles(
+                        ParticleTypes.LARGE_SMOKE,
+                        x, y, z,
+                        6,
+                        0.15, 0.1, 0.15,
+                        0.02
+                );
+            }
         }
     }
 }

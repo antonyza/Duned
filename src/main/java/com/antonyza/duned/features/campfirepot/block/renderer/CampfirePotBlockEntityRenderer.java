@@ -1,6 +1,5 @@
 package com.antonyza.duned.features.campfirepot.block.renderer;
 
-import com.antonyza.duned.features.campfirepot.CampfirePotRecipeHandler;
 import com.antonyza.duned.features.general.GeneralUtils;
 import com.antonyza.duned.features.transmutation.ModStrands;
 import com.antonyza.duned.features.transmutation.SpiceWeavingStrand;
@@ -19,8 +18,12 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -30,7 +33,6 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 import java.util.Map;
-import java.util.Random;
 import java.util.WeakHashMap;
 
 public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<CampfirePotBlockEntity> {
@@ -91,6 +93,24 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
     }
 
 
+
+
+    private final Map<CampfirePotBlockEntity, IngredientAnimationState> ingredientStates = new WeakHashMap<>();
+    private static class IngredientAnimationState {
+        double angle = -1.0;
+        double lastTime = -1.0;
+        double speed = 0.5;
+        boolean wasConverging = false;
+        double convergenceStartTime = -1.0;
+        ConvergenceSoundInstance soundInstance = null;
+
+        void stopSound() {
+            if (soundInstance != null) {
+                soundInstance.stopSound();
+                soundInstance = null;
+            }
+        }
+    }
     private void renderIngredients(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, CampfirePotBlockEntity be, float partialTick) {
         int fluidLevel = be.getFluidLevel();
 
@@ -109,23 +129,139 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
         int slotCount = be.getIngredientSlotCount();
         float angleStep = 360.0F / Math.max(1, slotCount);
 
+        boolean hasIngredients = false;
         for (int i = 0; i < slotCount; i++) {
             ItemStack stack = be.getIngredientItem(i);
             if (stack.isEmpty()) continue;
 
+            hasIngredients = true;
             poseStack.pushPose();
 
             if (slotCount == 1) { // SPICE ESSENCE
-                // ingredient on pot center
                 assert be.getLevel() != null;
-                float startAngle = getPseudoRandomFloat(be.getBlockPos().asLong(), 1) * 360.0F;
-                float spin = startAngle + (be.getLevel().getGameTime() + partialTick) * 0.5F;
+                double time = (be.getLevel().getGameTime() % 240000L) + partialTick;
 
-                poseStack.translate(0.5F, itemY, 0.5F);
-                poseStack.mulPose(Axis.YP.rotationDegrees(spin)); // rotation around itself
+                IngredientAnimationState state = ingredientStates.computeIfAbsent(be, k -> new IngredientAnimationState());
+                if (state.lastTime < 0) {
+                    state.lastTime = time;
+                    state.angle = getPseudoRandomFloat(be.getBlockPos().asLong(), 1) * 360.0;
+                }
+
+                double deltaTicks = time - state.lastTime;
+                if (deltaTicks < 0 || deltaTicks > 10.0) {
+                    deltaTicks = 0.05;
+                }
+                state.lastTime = time;
+
+                boolean isConverging = be.isTransmuting(i) && be.getCatalystItem().isEmpty();
+                double targetSpeed;
+                if (isConverging) {
+                    if (!state.wasConverging) {
+                        state.convergenceStartTime = time;
+                        state.wasConverging = true;
+                    }
+
+                    double totalTicks = Math.max(1.0, be.getTotalTransmutationTicks(i));
+                    double clientProgress = GeneralUtils.clamp(0.0, (time - state.convergenceStartTime) / totalTicks, 1.0);
+
+                    // Speed ramps from 1.0 to 200.0 deg/tick
+                    targetSpeed = 1.0 + (199.0 * clientProgress * clientProgress);
+                } else {
+                    state.wasConverging = false;
+                    targetSpeed = 0.5; // Idle spin
+                }
+
+                state.speed += (targetSpeed - state.speed) * Math.min(1.0, deltaTicks * 0.15);
+                state.angle = (state.angle + (state.speed * deltaTicks)) % 360.0;
+                float spin = (float) state.angle;
+                float speedFactor = GeneralUtils.clamp(0.0f, (float)((state.speed - 1.0) / 199.0), 1.0f);
+
+                double x = 0.5;
+                itemY += (float) (0.4 * speedFactor);
+                double z = 0.5;
+
+                double worldX = be.getBlockPos().getX() + x;
+                double worldY = be.getBlockPos().getY() + itemY;
+                double worldZ = be.getBlockPos().getZ() + z;
+
+                RandomSource random = be.getLevel().getRandom();
+
+                // ---- 1. LOOPING SPEED-BASED AUDIO ----
+                if (isConverging) {
+                    if (state.soundInstance == null || state.soundInstance.isStopped()) {
+                        state.soundInstance = new ConvergenceSoundInstance(be);
+                        Minecraft.getInstance().getSoundManager().play(state.soundInstance);
+                    }
+                    state.soundInstance.updateState(speedFactor, worldX, worldY, worldZ);
+                } else {
+                    state.stopSound();
+                }
+
+                // ---- 2. INWARD PORTAL SUCTION PARTICLES ----
+                if (isConverging) {
+                    // Spawns 1 to 3 suction particles per tick as speed increases
+                    int suctionCount = (int) Math.ceil(deltaTicks * (0.8 + 2.2 * speedFactor));
+                    for (int p = 0; p < suctionCount; p++) {
+                        double pAngle = random.nextDouble() * Math.PI * 2.0;
+                        double radius = 0.35 + (random.nextDouble() * 0.25); // Outer rim of pot
+
+                        // Spawn offset relative to center coordinates
+                        double ox = Math.cos(pAngle) * radius;
+                        double oy = (random.nextDouble() - 0.3) * 0.25;
+                        double oz = Math.sin(pAngle) * radius;
+
+                        // ParticleTypes.PORTAL travels FROM (worldX + ox, worldY + oy, worldZ + oz) TO (worldX, worldY, worldZ)
+                        Minecraft.getInstance().particleEngine.createParticle(
+                                ParticleTypes.PORTAL,
+                                worldX, worldY, worldZ,
+                                ox, oy, oz
+                        );
+                    }
+                }
+
+                // ---- 3. HIGH SPEED FOCUSING BEAM PARTICLES ----
+                if (state.speed >= 130.0) {
+                    int hexColor = TransmutationFluid.SPICE_ESSENCE.getHexColor();
+                    float baseR = ((hexColor >> 16) & 0xFF) / 255.0F;
+                    float baseG = ((hexColor >> 8) & 0xFF) / 255.0F;
+                    float baseB = (hexColor & 0xFF) / 255.0F;
+
+                    float beamFactor = (float) GeneralUtils.clamp(0.0, (state.speed - 130.0) / (180.0 - 130.0), 1.0);
+                    double spreadFactor = Math.pow(1.0 - beamFactor, 2.0);
+                    double horizontalSpread = 0.45 * spreadFactor;
+
+                    double vy = 0.02 + (0.33 * beamFactor) + (random.nextDouble() * 0.03);
+                    double vx = (random.nextDouble() - 0.5) * horizontalSpread;
+                    double vz = (random.nextDouble() - 0.5) * horizontalSpread;
+
+                    int particleCount = (int) Math.ceil(deltaTicks * (2.0 + 3.0 * beamFactor));
+
+                    for (int p = 0; p < particleCount; p++) {
+                        float pr = GeneralUtils.clamp(0.0F, baseR * (0.85F + random.nextFloat() * 0.30F), 1.0F);
+                        float pg = GeneralUtils.clamp(0.0F, baseG * (0.85F + random.nextFloat() * 0.30F), 1.0F);
+                        float pb = GeneralUtils.clamp(0.0F, baseB * (0.85F + random.nextFloat() * 0.30F), 1.0F);
+
+                        if (random.nextFloat() < (0.15F + 0.30F * beamFactor)) {
+                            pr = Math.min(1.0F, pr + 0.40F);
+                            pg = Math.min(1.0F, pg + 0.40F);
+                            pb = Math.min(1.0F, pb + 0.40F);
+                        }
+
+                        Particle particle = Minecraft.getInstance().particleEngine.createParticle(ParticleTypes.GLOW, worldX, worldY, worldZ, 0, 0, 0);
+                        if (particle != null) {
+                            particle.setColor(pr, pg, pb);
+                            particle.setParticleSpeed(vx, vy, vz);
+                        }
+                    }
+                }
+
+                poseStack.translate(x, itemY, z);
+                poseStack.mulPose(Axis.YP.rotationDegrees(spin));
                 poseStack.mulPose(Axis.XP.rotationDegrees(tiltAngle));
                 poseStack.scale(0.35F, 0.35F, 0.35F);
+
             } else { // OTHER FLUIDS
+
                 // all ingredients on pot walls
                 float angle = i * angleStep;
                 float rad = (float) Math.toRadians(angle);
@@ -154,11 +290,20 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
 
             poseStack.popPose();
         }
+
+        // Clean up ingredient state when pot is empty
+        if (!hasIngredients) {
+            IngredientAnimationState state = ingredientStates.get(be);
+            if (state != null) {
+                state.stopSound();
+            }
+            ingredientStates.remove(be);
+        }
     }
 
 
-    private final Map<CampfirePotBlockEntity, ClientAnimationState> animStates = new WeakHashMap<>();
-    private static class ClientAnimationState {
+    private final Map<CampfirePotBlockEntity, CatalystAnimationState> catalystStates = new WeakHashMap<>();
+    private static class CatalystAnimationState {
         double angle = -1.0;
         double lastTime = -1.0;
         double currentSpeed = 1.0; // Dynamic degrees per tick
@@ -171,7 +316,7 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
     private void renderCatalyst(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, CampfirePotBlockEntity be, float partialTick) {
         ItemStack catalyst = be.getCatalystItem();
         if (catalyst.isEmpty() || be.getLevel() == null) {
-            animStates.remove(be);
+            catalystStates.remove(be);
             return;
         }
 
@@ -181,7 +326,7 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
         // ---- CATALYST STACK ANIMATION ----
 
         // Fetch or create client animation state for this specific BlockEntity instance
-        ClientAnimationState state = animStates.computeIfAbsent(be, k -> new ClientAnimationState());
+        CatalystAnimationState state = catalystStates.computeIfAbsent(be, k -> new CatalystAnimationState());
         // Initial setup on first render frame
         if (state.lastTime < 0) {
             state.lastTime = time;
@@ -360,6 +505,65 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
         h = h ^ (h >>> 31);
         return (float) ((h & 0xFFFFFF) / (double) 0x1000000);
     }
+
+
+
+
+
+    public static class ConvergenceSoundInstance extends AbstractTickableSoundInstance {
+        private final CampfirePotBlockEntity be;
+        private float targetPitch = 0.5F;
+        private float targetVolume = 0.5F;
+        private int ticksSinceUpdate = 0;
+
+        public ConvergenceSoundInstance(CampfirePotBlockEntity be) {
+            super(SoundEvents.ELYTRA_FLYING, SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
+            this.be = be;
+            this.looping = true;
+            this.delay = 0;
+            this.volume = 0.5F;
+            this.pitch = 0.5F;
+            this.x = be.getBlockPos().getX() + 0.5;
+            this.y = be.getBlockPos().getY() + 0.8;
+            this.z = be.getBlockPos().getZ() + 0.5;
+        }
+
+        public void updateState(float speedFactor, double worldX, double worldY, double worldZ) {
+            this.x = worldX;
+            this.y = worldY;
+            this.z = worldZ;
+
+            // Reset watchdog timer on every render frame update
+            this.ticksSinceUpdate = 0;
+
+            // Pitch ramps from 0.5F (deep resonant hum) to 1.8F (bright spinning turbine)
+            this.targetPitch = 0.5F + (1.3F * speedFactor);
+
+            // Volume scales smoothly from 0.4F to 1.0F
+            this.targetVolume = 0.4F + (0.6F * speedFactor);
+        }
+
+        @Override
+        public void tick() {
+            this.ticksSinceUpdate++;
+
+            // Stop if block entity is removed, unloaded, or renderer hasn't updated in > 5 ticks (frustum culling)
+            if (this.be.isRemoved() || this.be.getLevel() == null || this.ticksSinceUpdate > 5) {
+                this.stop();
+                return;
+            }
+            // Smoothly blend pitch and volume towards targets
+            this.pitch += (this.targetPitch - this.pitch) * 0.2F;
+            this.volume += (this.targetVolume - this.volume) * 0.2F;
+        }
+
+        public void stopSound() {
+            this.stop();
+        }
+    }
+
+
+
 
     private static class AlphaVertexConsumer implements VertexConsumer {
         private final VertexConsumer wrapped;
