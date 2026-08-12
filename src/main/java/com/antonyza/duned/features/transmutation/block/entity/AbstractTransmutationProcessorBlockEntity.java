@@ -406,7 +406,7 @@ public abstract class AbstractTransmutationProcessorBlockEntity extends Abstract
         }
 
         // Validate that the item belongs to a valid Strand catalyst tag
-        if (ModStrands.getByItem(stack) == null) {
+        if (ModStrands.getByCatalyst(stack) == null) {
             return false;
         }
 
@@ -610,6 +610,16 @@ public abstract class AbstractTransmutationProcessorBlockEntity extends Abstract
     public boolean isTransmutingAny() {
         for (int i = 0; i < getIngredientSlotCount(); i++) {
             if (isTransmuting(i)) return true;
+        }
+        return false;
+    }
+
+    public boolean isConverging(int index) {
+        return isTransmuting(index) && getCatalystItem().isEmpty();
+    }
+    public boolean isConvergingAny() {
+        for (int i = 0; i < getIngredientSlotCount(); i++) {
+            if (isConverging(i)) return true;
         }
         return false;
     }

@@ -46,6 +46,7 @@ public class SpiceWeavingStrand {
         return this.itemPoolTag;
     }
 
+
     public String getSerializedName() {
         ResourceLocation id = getId();
         return id != null ? id.toString() : "duned:none";

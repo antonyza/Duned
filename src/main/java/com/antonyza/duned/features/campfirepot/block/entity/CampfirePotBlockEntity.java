@@ -214,7 +214,7 @@ public class CampfirePotBlockEntity extends AbstractTransmutationProcessorBlockE
                 double motionY = random.nextBoolean() ? 0.015 : 0.005;
 
                 ParticleOptions particle;
-                if (fluid == TransmutationFluid.PURIFIED_WATER) {
+                if (fluid == TransmutationFluid.DIRTY_WATER || fluid == TransmutationFluid.PURIFIED_WATER) {
                     particle = ModParticles.STEAM.get();;
                 } else if (fluid == TransmutationFluid.SPICE_RESIN) {
                     particle = ModParticles.SPICY_STEAM.get();

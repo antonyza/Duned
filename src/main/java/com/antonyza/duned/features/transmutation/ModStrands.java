@@ -46,7 +46,7 @@ public class ModStrands {
     }
 
     @Nullable
-    public static SpiceWeavingStrand getByItem(ItemStack catalyst) {
+    public static SpiceWeavingStrand getByCatalyst(ItemStack catalyst) {
         if (catalyst.isEmpty() || REGISTRY.get() == null) {
             return null;
         }

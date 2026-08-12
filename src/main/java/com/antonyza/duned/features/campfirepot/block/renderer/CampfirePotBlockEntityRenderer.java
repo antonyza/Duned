@@ -10,17 +10,22 @@ import com.antonyza.duned.features.campfirepot.block.entity.CampfirePotBlockEnti
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -38,9 +43,14 @@ import java.util.WeakHashMap;
 public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<CampfirePotBlockEntity> {
 
     private final ItemRenderer itemRenderer;
+    private final EntityRenderDispatcher entityRenderDispatcher;
+    private final Font font;
 
     public CampfirePotBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
         this.itemRenderer = context.getItemRenderer();
+        this.entityRenderDispatcher = context.getEntityRenderer();
+        this.font = context.getFont();
+
     }
 
     @Override
@@ -153,7 +163,7 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
                 }
                 state.lastTime = time;
 
-                boolean isConverging = be.isTransmuting(i) && be.getCatalystItem().isEmpty();
+                boolean isConverging = be.isConvergingAny();
                 double targetSpeed;
                 if (isConverging) {
                     if (!state.wasConverging) {
@@ -177,7 +187,6 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
                 float speedFactor = GeneralUtils.clamp(0.0f, (float)((state.speed - 1.0) / 199.0), 1.0f);
 
                 double x = 0.5;
-                itemY += (float) (0.4 * speedFactor);
                 double z = 0.5;
 
                 double worldX = be.getBlockPos().getX() + x;
@@ -186,7 +195,7 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
 
                 RandomSource random = be.getLevel().getRandom();
 
-                // ---- 1. LOOPING SPEED-BASED AUDIO ----
+                // ---- LOOPING SPEED-BASED AUDIO ----
                 if (isConverging) {
                     if (state.soundInstance == null || state.soundInstance.isStopped()) {
                         state.soundInstance = new ConvergenceSoundInstance(be);
@@ -197,7 +206,7 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
                     state.stopSound();
                 }
 
-                // ---- 2. INWARD PORTAL SUCTION PARTICLES ----
+                // ---- INWARD PORTAL SUCTION PARTICLES ----
                 if (isConverging) {
                     // Spawns 1 to 3 suction particles per tick as speed increases
                     int suctionCount = (int) Math.ceil(deltaTicks * (0.8 + 2.2 * speedFactor));
@@ -210,7 +219,6 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
                         double oy = (random.nextDouble() - 0.3) * 0.25;
                         double oz = Math.sin(pAngle) * radius;
 
-                        // ParticleTypes.PORTAL travels FROM (worldX + ox, worldY + oy, worldZ + oz) TO (worldX, worldY, worldZ)
                         Minecraft.getInstance().particleEngine.createParticle(
                                 ParticleTypes.PORTAL,
                                 worldX, worldY, worldZ,
@@ -219,16 +227,16 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
                     }
                 }
 
-                // ---- 3. HIGH SPEED FOCUSING BEAM PARTICLES ----
-                if (state.speed >= 130.0) {
+                // ---- HIGH SPEED FOCUSING BEAM PARTICLES ----
+                if (state.speed >= 150.0) {
                     int hexColor = TransmutationFluid.SPICE_ESSENCE.getHexColor();
                     float baseR = ((hexColor >> 16) & 0xFF) / 255.0F;
                     float baseG = ((hexColor >> 8) & 0xFF) / 255.0F;
                     float baseB = (hexColor & 0xFF) / 255.0F;
 
-                    float beamFactor = (float) GeneralUtils.clamp(0.0, (state.speed - 130.0) / (180.0 - 130.0), 1.0);
+                    float beamFactor = (float) GeneralUtils.clamp(0.0, (state.speed - 150.0) / (180.0 - 150.0), 1.0);
                     double spreadFactor = Math.pow(1.0 - beamFactor, 2.0);
-                    double horizontalSpread = 0.45 * spreadFactor;
+                    double horizontalSpread = 0.05 * spreadFactor;
 
                     double vy = 0.02 + (0.33 * beamFactor) + (random.nextDouble() * 0.03);
                     double vx = (random.nextDouble() - 0.5) * horizontalSpread;
@@ -241,7 +249,7 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
                         float pg = GeneralUtils.clamp(0.0F, baseG * (0.85F + random.nextFloat() * 0.30F), 1.0F);
                         float pb = GeneralUtils.clamp(0.0F, baseB * (0.85F + random.nextFloat() * 0.30F), 1.0F);
 
-                        if (random.nextFloat() < (0.15F + 0.30F * beamFactor)) {
+                        if (random.nextFloat() < (0.1F + 0.25F * beamFactor)) {
                             pr = Math.min(1.0F, pr + 0.40F);
                             pg = Math.min(1.0F, pg + 0.40F);
                             pb = Math.min(1.0F, pb + 0.40F);
@@ -386,7 +394,7 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
             float peakAlpha = 0.85F;
 
             // Math.cos(0) = 1.0 starts the pulse at peakAlpha (0.85F) and smoothly decays
-            float pulseShape = (float) Math.pow(Math.abs(Math.cos(cycleProgress * Math.PI)), 4.0);
+            float pulseShape = (float) Math.pow(Math.abs(Math.cos(cycleProgress * Math.PI)), 3.0);
             targetAlpha = minAlpha + pulseShape * (peakAlpha - minAlpha);
         }
 
@@ -429,7 +437,7 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
             double worldZ = be.getBlockPos().getZ() + z;
 
             // Particle color = strand color
-            SpiceWeavingStrand strand = ModStrands.getByItem(catalyst);
+            SpiceWeavingStrand strand = ModStrands.getByCatalyst(catalyst);
             int hexColor = (strand != null) ? strand.getHexColor() : 0xE65EFF;
             float baseR = ((hexColor >> 16) & 0xFF) / 255.0F;
             float baseG = ((hexColor >> 8) & 0xFF) / 255.0F;
@@ -466,15 +474,17 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
 
 
 
-
-        // ---- RENDER CATALYST STACK ----
+        // ---- RENDER CATALYST ----
         poseStack.pushPose();
 
+        // common for stack and nametag
         poseStack.translate(x, y, z);
-        poseStack.mulPose(Axis.YP.rotationDegrees((float) (-currentAngle - 90.0))); // look towards the center
-        poseStack.mulPose(Axis.XP.rotationDegrees(30.0F)); // look slightly downwards
         poseStack.scale(0.32F, 0.32F, 0.32F);
 
+        // CATALYST STACK
+        poseStack.pushPose();
+        poseStack.mulPose(Axis.YP.rotationDegrees((float) (-currentAngle - 90.0))); // look towards the center
+        poseStack.mulPose(Axis.XP.rotationDegrees(30.0f)); // look slightly downwards
         // alpha channel
         MultiBufferSource alphaBuffer = renderType -> new AlphaVertexConsumer(
                 bufferSource.getBuffer(RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS)),
@@ -491,10 +501,52 @@ public class CampfirePotBlockEntityRenderer implements BlockEntityRenderer<Campf
                 be.getLevel(),
                 0
         );
+        poseStack.popPose();
+
+        // CATALYST STRAND NAME TAG (when idle)
+        if (!be.isTransmutingAny()) {
+            SpiceWeavingStrand strand = ModStrands.getByCatalyst(catalyst);
+            String descId = strand == null ? "strand.duned.none" : strand.getDescriptionId();
+            Style style = strand == null ? Style.EMPTY.withColor(0xFFFFFF) : Style.EMPTY.withColor(strand.getHexColor());
+            renderStrandNameTag(be, Component.translatable(descId).withStyle(style), poseStack, bufferSource, packedLight);
+        }
 
         poseStack.popPose();
     }
 
+
+
+
+
+
+    protected void renderStrandNameTag(CampfirePotBlockEntity be, Component strandName, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+        // Only render if within normal entity look/render distance bounds
+        double distanceSq = entityRenderDispatcher.distanceToSqr(be.getBlockPos().getX() + 0.5D, be.getBlockPos().getY() + 0.5D, be.getBlockPos().getZ() + 0.5D);
+        if (distanceSq > 4096.0D) { // 64 blocks max distance
+            return;
+        }
+        poseStack.pushPose();
+
+        // Translate to the middle-top and horizontally
+        poseStack.translate(0.0F, 1.0F, 0.0F);
+
+        // Face the player
+        poseStack.mulPose(entityRenderDispatcher.cameraOrientation());
+
+        // Shrink down text and invert screen matrix vectors so text prints correctly
+        poseStack.scale(-0.05F, -0.05F, 0.05F);
+
+        // Calculate transparency settings and alignment adjustments
+        float backgroundOpacity = Minecraft.getInstance().options.getBackgroundOpacity(0.25F);
+        int backgroundColor = (int)(backgroundOpacity * 255.0F) << 24;
+        float xOffset = (float)(-this.font.width(strandName) / 2);
+
+        Matrix4f matrix4f = poseStack.last().pose();
+        this.font.drawInBatch(strandName, xOffset, 0.0F, 553648127, false, matrix4f, bufferSource, Font.DisplayMode.SEE_THROUGH, backgroundColor, packedLight);
+        this.font.drawInBatch(strandName, xOffset, 0.0F, -1, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, packedLight);
+
+        poseStack.popPose();
+    }
 
 
 
